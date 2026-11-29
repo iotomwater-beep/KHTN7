@@ -257,6 +257,10 @@ const BANK_RAW = [
 ['c3',3,'Hai xe xuất phát cùng lúc từ A và B cách nhau 120 km, đi ngược chiều với tốc độ 40 km/h và 20 km/h. Sau bao lâu hai xe gặp nhau?',['2 giờ','3 giờ','6 giờ','1,5 giờ'],'Mỗi giờ khoảng cách giảm 40 + 20 = 60 km → t = 120 : 60 = 2 h.'],
 ['c3',3,'Hai xe đi cùng chiều từ A, xe 1 đi trước 1 giờ với 30 km/h, xe 2 đuổi theo với 45 km/h. Xe 2 đuổi kịp xe 1 sau khi xuất phát:',['2 giờ','1 giờ','3 giờ','1,5 giờ'],'Khi xe 2 xuất phát, xe 1 đã cách 30 km. Mỗi giờ xe 2 rút ngắn 15 km → t = 30 : 15 = 2 h.'],
 ['c3',3,'Một đoàn tàu dài 200 m chạy qua một cây cầu dài 400 m với tốc độ 36 km/h. Thời gian tàu qua hết cầu là:',['60 s','40 s','20 s','11,1 s'],'Quãng đường = 400 + 200 = 600 m; v = 10 m/s → t = 60 s.'],
+['c3',3,'Một người đi 1/3 quãng đường đầu với tốc độ v₁; quãng còn lại đi 2/3 thời gian với tốc độ v₂ và thời gian cuối với tốc độ v₃. Tốc độ trung bình trên cả quãng đường là:',['3v₁(2v₂ + v₃) / (6v₁ + 2v₂ + v₃)','(v₁ + 2v₂ + v₃) / 4','3v₁(v₂ + 2v₃) / (6v₁ + v₂ + 2v₃)','v₁(2v₂ + v₃) / (2v₁ + 2v₂ + v₃)'],'Quãng còn lại chia theo thời gian: v′ = (2v₂ + v₃)/3. Tổng thời gian s/(3v₁) + 2s/(2v₂ + v₃) → v_tb = 3v₁(2v₂ + v₃)/(6v₁ + 2v₂ + v₃).'],
+['c3',3,'Một thuyền xuôi dòng mất thời gian t₁, ngược dòng mất t₂ trên cùng quãng sông. Thả thuyền trôi theo dòng nước thì mất thời gian:',['t = 2t₁t₂ / (t₂ − t₁)','t = t₁t₂ / (t₂ − t₁)','t = 2t₁t₂ / (t₁ + t₂)','t = (t₁ + t₂) / 2'],'v + u = s/t₁; v − u = s/t₂ → 2u = s/t₁ − s/t₂ → t = s/u = 2t₁t₂/(t₂ − t₁).'],
+['c3',2,'Ca nô có tốc độ v khi nước yên lặng, nước chảy với tốc độ u (u < v). Biểu thức đúng là:',['v_xuôi = v + u và v_ngược = v − u','v_xuôi = v − u và v_ngược = v + u','v_xuôi = v + 2u và v_ngược = v − 2u','v_xuôi = v_ngược = v vì nước không ảnh hưởng'],'Xuôi dòng nước đẩy thêm, ngược dòng nước cản lại.'],
+['c3',3,'Một ô tô đi nửa đoạn đường đầu với tốc độ v₁; nửa đoạn sau đi nửa thời gian với v₂, nửa thời gian còn lại với v₃. Tốc độ trung bình là:',['2v₁(v₂ + v₃) / (2v₁ + v₂ + v₃)','(2v₁ + v₂ + v₃) / 4','v₁(v₂ + v₃) / (2v₁ + v₂ + v₃)','2v₁(v₂ + v₃) / (v₁ + v₂ + v₃)'],'Nửa đoạn sau: v′ = (v₂ + v₃)/2. Hai nửa quãng đường: v_tb = 2v₁v′/(v₁ + v′) = 2v₁(v₂ + v₃)/(2v₁ + v₂ + v₃).'],
 
 // ===== c4 ÂM THANH =====
 ['c4',1,'Âm thanh được tạo ra khi vật:',['Dao động','Nóng lên','Phát sáng','Đứng yên'],'Các vật phát ra âm (nguồn âm) đều dao động.'],
@@ -513,6 +517,8 @@ const CTOP={
  'ly7-at':{tr:'ly',g:'7',name:'Tốc độ và an toàn giao thông',f:'Quãng đường phản ứng = v · t_phản ứng · quãng đường dừng = phản ứng + phanh'},
  'ly7-song':{tr:'ly',g:'7',name:'Xuôi dòng, ngược dòng, thang cuốn (nâng cao)',f:'v_xuôi = v_thuyền + v_nước · v_ngược = v_thuyền − v_nước · thang cuốn: t = t₁t₂ / (t₁ + t₂)'},
  'ly7-vong':{tr:'ly',g:'7',name:'Chạy vòng tròn, hẹn giờ',f:'Ngược chiều gặp nhau sau C / (v₁ + v₂) · cùng chiều vượt 1 vòng sau C / (v₁ − v₂)'},
+ 'ly7-vtbx':{tr:'ly',g:'7',name:'Chuỗi bài nâng cao: tốc độ trung bình nhiều chặng (bài 1.12, 1.13)',f:'Tổng quãng đường : tổng thời gian · chia theo thời gian → trung bình theo thời gian · chia theo quãng đường → 2v₁v₂/(v₁+v₂)'},
+ 'ly7-songx':{tr:'ly',g:'7',name:'Chuỗi bài nâng cao: thuyền và dòng nước (bài 1.14, 1.15)',f:'v_xuôi = v + u · v_ngược = v − u · u = (v_xuôi − v_ngược)/2 · trôi theo dòng: t = s/u = 2t₁t₂/(t₂ − t₁)'},
  'ly7-am':{tr:'ly',g:'7',name:'Âm: tần số, tiếng vang, đo độ sâu',f:'f = số dao động / thời gian · Tiếng vang, siêu âm: 2d = v · t'},
  'ly7-as':{tr:'ly',g:'7',name:'Ánh sáng: phản xạ, gương phẳng',f:'i = i′ · quay gương α → tia phản xạ quay 2α · hai gương hợp góc α: n = 360°/α − 1'},
  'ly8-D':{tr:'ly',g:'8',name:'Khối lượng riêng, trọng lượng',f:'D = m / V · P = 10m · d = 10D'},
@@ -714,6 +720,58 @@ CGADD('ly7-song',3,()=>{ const D=PK([45,60,90,120]), vb=PK([20,25,30]), [ums,uk]
 CGADD('ly7-song',3,()=>{ const [t1,t2]=PK([[2,3],[1,2],[3,4],[2,4],[1,1.5],[1.5,2.5]]); const a=2*t1*t2/(t2-t1);
  return {q:`Một chiếc thuyền khi xuôi dòng mất ${NF(t1)} giờ, ngược dòng mất ${NF(t2)} giờ trên cùng một quãng sông. Hỏi nếu thuyền tắt máy, trôi theo dòng nước trên quãng đường đó thì mất bao nhiêu giờ?`,a,u:'h',d:2,
   steps:[`Gọi quãng sông là s: v + u = s/${NF(t1)}; v − u = s/${NF(t2)} (v: tốc độ thuyền, u: tốc độ nước).`,`Trừ vế: 2u = s/${NF(t1)} − s/${NF(t2)} → u = s(${NF(t2)} − ${NF(t1)}) / (2 · ${NF(t1)} · ${NF(t2)}).`,`Thời gian trôi: t = s / u = 2 · ${NF(t1)} · ${NF(t2)} / (${NF(t2)} − ${NF(t1)}) = ${NF(a)} h.`],w:[t2-t1,t1+t2,(t1+t2)/2]}; });
+
+// ===== Chuỗi bậc thang theo bài sách nâng cao 1.12 – 1.15 (dễ → khó) =====
+// Chuỗi A: Tốc độ trung bình nhiều chặng (dẫn tới bài 1.12, 1.13)
+CGADD('ly7-vtbx',1,()=>{ const s1=PK([20,30,40,60]), t1=PK([0.5,1,2]), s2=PK([30,45,60,90]), t2=PK([1,1.5,2]); const a=(s1+s2)/(t1+t2);
+ return {q:`Một ô tô đi ${s1} km trong ${NF(t1)} h, sau đó đi tiếp ${s2} km trong ${NF(t2)} h. Tính tốc độ trung bình của ô tô trên cả quãng đường.`,a,u:'km/h',d:2,
+  steps:['Bước 1 – nhớ công thức: v_tb = tổng quãng đường : tổng thời gian.',`Tổng quãng đường: ${s1} + ${s2} = ${s1+s2} km; tổng thời gian: ${NF(t1)} + ${NF(t2)} = ${NF(t1+t2)} h.`,`v_tb = ${s1+s2} : ${NF(t1+t2)} = ${NF(a)} km/h.`],w:[(s1/t1+s2/t2)/2,(s1+s2)/2,s1/t1+s2/t2]}; });
+CGADD('ly7-vtbx',1,()=>{ const v1=PK([15,20,30,40]), v2=PK([45,50,60]); const a=(v1+v2)/2;
+ return {q:`Một xe đi nửa thời gian đầu với tốc độ ${v1} km/h, nửa thời gian sau với tốc độ ${v2} km/h. Tốc độ trung bình của xe là bao nhiêu?`,a,u:'km/h',d:2,
+  steps:['Gọi nửa thời gian là t: s = '+v1+'t + '+v2+'t.',`v_tb = (${v1}t + ${v2}t) / 2t = (${v1} + ${v2}) / 2 = ${NF(a)} km/h.`,'Ghi nhớ: chia NỬA THỜI GIAN → trung bình cộng.'],w:[2*v1*v2/(v1+v2),v1+v2,v2-v1]}; });
+CGADD('ly7-vtbx',2,()=>{ const v1=PK([20,30,40,60]), v2=PK([15,30,45]); const a=2*v1*v2/(v1+v2);
+ return {q:`Một xe đi nửa quãng đường đầu với tốc độ ${v1} km/h, nửa quãng đường sau với tốc độ ${v2} km/h. Tính tốc độ trung bình trên cả quãng đường.`,a,u:'km/h',d:2,
+  steps:['Gọi cả quãng đường là s: t₁ = (s/2)/'+v1+'; t₂ = (s/2)/'+v2+'.',`v_tb = s/(t₁ + t₂) = 2 · ${v1} · ${v2} / (${v1} + ${v2}) = ${NF(a)} km/h.`,'Ghi nhớ: chia NỬA QUÃNG ĐƯỜNG → không lấy trung bình cộng.'],w:[(v1+v2)/2,v1+v2,Math.abs(v1-v2)]}; });
+CGADD('ly7-vtbx',2,()=>{ const [v2,v3]=PK([[15,45],[20,40],[30,50],[20,60],[10,50]]); const a=(v2+v3)/2;
+ return {q:`Trên nửa quãng đường sau, một ô tô chạy với tốc độ ${v2} km/h trong nửa thời gian đầu và ${v3} km/h trong nửa thời gian sau. Tính tốc độ trung bình của ô tô trên nửa quãng đường sau đó. (Đây là bước 1 của bài 1.12.)`,a,u:'km/h',d:2,
+  steps:['Đoạn này chia đôi theo THỜI GIAN.',`v′ = (${v2} + ${v3}) / 2 = ${NF(a)} km/h.`,'Bước tiếp theo của bài 1.12: ghép với nửa quãng đường đầu bằng công thức nửa quãng đường.'],w:[2*v2*v3/(v2+v3),v2+v3,v3-v2]}; });
+CGADD('ly7-vtbx',2,()=>{ const v1=PK([30,40,60]), v2=PK([15,20,30,45].filter(x=>x!==v1)); const a=(v1+2*v2)/3;
+ return {q:`Một người đi 1/3 thời gian đầu với tốc độ ${v1} km/h và 2/3 thời gian còn lại với tốc độ ${v2} km/h. Tính tốc độ trung bình. (Bước chuẩn bị cho bài 1.13.)`,a,u:'km/h',d:2,
+  steps:['Gọi tổng thời gian là T: s = '+v1+' · T/3 + '+v2+' · 2T/3.',`v_tb = s/T = (${v1} + 2 · ${v2}) / 3 = ${NF(a)} km/h.`,'Chia theo thời gian → trung bình có trọng số theo thời gian.'],w:[(v1+v2)/2,(2*v1+v2)/3,3*v1*v2/(v2+2*v1)]}; });
+CGADD('ly7-vtbx',3,()=>{ const v1=PK([40,60]), [v2,v3]=PK([[15,45],[20,40],[30,50],[20,60]]); const vp=(v2+v3)/2, a=2*v1*vp/(v1+vp);
+ return {q:`Một ô tô chuyển động trên nửa đầu đoạn đường với tốc độ ${v1} km/h. Phần còn lại, nó chạy ${v2} km/h trong nửa thời gian đầu và ${v3} km/h trong nửa thời gian sau. Tìm tốc độ trung bình trên cả đoạn đường. (Dạng bài 1.12)`,a,u:'km/h',d:2,
+  steps:[`Bước 1: nửa đoạn sau chia đôi thời gian → v′ = (${v2} + ${v3}) / 2 = ${NF(vp)} km/h.`,`Bước 2: cả đoạn gồm hai nửa quãng đường đi với ${v1} và ${NF(vp)} km/h.`,`v_tb = 2 · ${v1} · ${NF(vp)} / (${v1} + ${NF(vp)}) = ${NF(a)} km/h.`],w:[(v1+v2+v3)/3,(v1+vp)/2,vp]}; });
+CGADD('ly7-vtbx',3,()=>{ const v1=PK([20,30,40,60]), [v2,v3]=PK([[30,15],[45,30],[40,10],[20,50]]); const vp=(2*v2+v3)/3, a=3*v1*vp/(vp+2*v1);
+ return {q:`Một người đi từ A đến B. 1/3 quãng đường đầu đi với tốc độ ${v1} km/h; quãng còn lại: 2/3 thời gian đầu đi ${v2} km/h, thời gian cuối đi ${v3} km/h. Tính tốc độ trung bình trên cả quãng đường. (Dạng bài 1.13)`,a,u:'km/h',d:2,
+  steps:[`Bước 1: quãng còn lại chia theo thời gian → v′ = (2 · ${v2} + ${v3}) / 3 = ${NF(vp)} km/h.`,`Bước 2: t₁ = (s/3)/${v1}; t₂ = (2s/3)/${NF(vp)}.`,`v_tb = s/(t₁ + t₂) = 3 · ${v1} · ${NF(vp)} / (${NF(vp)} + 2 · ${v1}) = ${NF(a)} km/h.`],w:[(v1+v2+v3)/3,(v1+2*vp)/3,(v1+vp)/2]}; });
+CGADD('ly7-vtbx',3,()=>{ const [v1,v2,v3]=PK([[20,30,60],[30,60,20],[12,20,30],[40,60,120]]); const a=3/(1/v1+1/v2+1/v3);
+ return {q:`Một xe đi ba đoạn đường dài bằng nhau với tốc độ lần lượt ${v1} km/h, ${v2} km/h và ${v3} km/h. Tính tốc độ trung bình trên cả quãng đường.`,a,u:'km/h',d:2,
+  steps:['Mỗi đoạn dài s: t = s/'+v1+' + s/'+v2+' + s/'+v3+'.',`v_tb = 3s / t = 3 / (1/${v1} + 1/${v2} + 1/${v3}) = ${NF(a)} km/h.`],w:[(v1+v2+v3)/3,v1+v2+v3,Math.max(v1,v2,v3)]}; });
+// Chuỗi B: Thuyền và dòng nước (dẫn tới bài 1.14, 1.15)
+CGADD('ly7-songx',1,()=>{ const vb=PK([12,15,18,20,25]), u=PK([2,3,4,5]); const up=Math.random()<.5;
+ return {q:`Ca nô có tốc độ ${vb} km/h khi nước yên lặng, nước chảy ${u} km/h. Tốc độ của ca nô khi đi ${up?'xuôi':'ngược'} dòng là bao nhiêu?`,a:up?vb+u:vb-u,u:'km/h',d:2,
+  steps:['Xuôi dòng: nước đẩy thêm → v_xuôi = v_ca nô + v_nước. Ngược dòng: nước cản → v_ngược = v_ca nô − v_nước.',`v = ${vb} ${up?'+':'−'} ${u} = ${up?vb+u:vb-u} km/h.`],w:[up?vb-u:vb+u,vb,u]}; });
+CGADD('ly7-songx',1,()=>{ const vb=PK([12,15,18,20]), u=PK([2,3,4]), t=PK([1,1.5,2,3]); const D=(vb+u)*t;
+ return {q:`Ca nô có tốc độ ${vb} km/h khi nước yên lặng, nước chảy ${u} km/h. Ca nô đi xuôi dòng quãng sông dài ${NF(D)} km hết bao lâu?`,a:t,u:'h',d:2,
+  steps:[`v_xuôi = ${vb} + ${u} = ${vb+u} km/h.`,`t = ${NF(D)} : ${vb+u} = ${NF(t)} h.`],w:[D/vb,D/(vb-u),D/u]}; });
+CGADD('ly7-songx',1,()=>{ const u=PK([2,3,4,5]), D=u*PK([4,6,8,10,12]); const a=D/u;
+ return {q:`Một bè gỗ (không có máy) thả trôi theo dòng nước chảy với tốc độ ${u} km/h. Bè trôi hết quãng sông dài ${D} km mất bao lâu?`,a,u:'h',d:2,
+  steps:['Bè trôi tự do nên tốc độ của bè bằng tốc độ dòng nước.',`t = ${D} : ${u} = ${NF(a)} h.`],w:[D*u,D/(2*u),a/2]}; });
+CGADD('ly7-songx',2,()=>{ const [p,m]=PK([[18,12],[20,14],[24,16],[30,20],[25,15]]); const u=(p-m)/2;
+ return {q:`Một ca nô chạy xuôi dòng với tốc độ ${p} km/h và ngược dòng với tốc độ ${m} km/h. Tốc độ dòng nước là bao nhiêu?`,a:u,u:'km/h',d:2,
+  steps:['v_xuôi − v_ngược = (v + u) − (v − u) = 2u.',`u = (${p} − ${m}) : 2 = ${NF(u)} km/h.`],w:[p-m,(p+m)/2,m/2]}; });
+CGADD('ly7-songx',2,()=>{ const D=PK([45,60,90,120]), vb=PK([20,25,30]), [ums,uk]=PK(UMS); const a=D/(vb-uk);
+ return {q:`Một ca nô chạy giữa hai bến sông cách nhau ${D} km. Tốc độ ca nô đối với nước là ${vb} km/h, nước chảy ${NF(ums)} m/s. Tìm thời gian ca nô đi ngược dòng. (Dạng bài 1.14a)`,a,u:'h',d:2,
+  steps:[`Đổi: ${NF(ums)} m/s · 3,6 ≈ ${uk} km/h.`,`v_ngược = ${vb} − ${uk} = ${vb-uk} km/h → t = ${D} : ${vb-uk} = ${NF(a)} h.`],w:[D/(vb+uk),D/(vb-ums),D/vb]}; });
+CGADD('ly7-songx',3,()=>{ const [p,m]=PK([[12,8],[15,9],[18,12],[20,12],[24,16]]), D=LCM(p,m)*PK([1,2]); const t1=D/p, t2=D/m, u=(p-m)/2;
+ return {q:`Một thuyền máy đi xuôi dòng quãng sông dài ${D} km hết ${NF(t1)} h, ngược dòng hết ${NF(t2)} h. Tính tốc độ dòng nước.`,a:u,u:'km/h',d:2,
+  steps:[`v_xuôi = ${D} : ${NF(t1)} = ${p} km/h; v_ngược = ${D} : ${NF(t2)} = ${m} km/h.`,`u = (${p} − ${m}) : 2 = ${NF(u)} km/h.`],w:[p-m,(p+m)/2,m/2]}; });
+CGADD('ly7-songx',3,()=>{ const D=PK([45,60,90,120]), vb=PK([20,25,30]), [ums,uk]=PK(UMS); const a=D/(vb-uk)+D/(vb+uk);
+ return {q:`Ca nô chạy giữa hai bến sông cách nhau ${D} km, tốc độ đối với nước ${vb} km/h, nước chảy ${NF(ums)} m/s. Không nghỉ ở bến, tính thời gian đi và về. (Dạng bài 1.14b)`,a,u:'h',d:2,
+  steps:[`Đổi ${NF(ums)} m/s ≈ ${uk} km/h.`,`Xuôi: ${D} : ${vb+uk} = ${NF(D/(vb+uk))} h; ngược: ${D} : ${vb-uk} = ${NF(D/(vb-uk))} h.`,`Tổng: ${NF(a)} h.`],w:[2*D/vb,2*D/(vb-uk),D/(vb-uk)]}; });
+CGADD('ly7-songx',3,()=>{ const [t1,t2]=PK([[2,3],[1,2],[3,4],[2,4],[1,1.5],[1.5,2.5]]); const a=2*t1*t2/(t2-t1);
+ return {q:`Một chiếc thuyền xuôi dòng mất ${NF(t1)} h, ngược dòng mất ${NF(t2)} h trên cùng một quãng sông. Nếu thuyền trôi theo dòng nước thì mất bao lâu? (Dạng bài 1.15)`,a,u:'h',d:2,
+  steps:[`v + u = s/${NF(t1)}; v − u = s/${NF(t2)}.`,`2u = s/${NF(t1)} − s/${NF(t2)} → u = s(${NF(t2)} − ${NF(t1)}) / (2 · ${NF(t1)} · ${NF(t2)}).`,`t = s/u = 2 · ${NF(t1)} · ${NF(t2)} / (${NF(t2)} − ${NF(t1)}) = ${NF(a)} h.`],w:[t2-t1,t1+t2,(t1+t2)/2]}; });
 
 // ====================== TOÁN LÝ – MỞ RỘNG ======================
 CGADD('ly8-D',1,()=>{ const D=PK([2.7,7.8,8.9,11.3,1,0.8]), V=PK([10,20,25,40,50]); const m=D*V;
@@ -2721,6 +2779,8 @@ const THEORY={
  'ly7-do':['Đo tốc độ: đo quãng đường (khoảng cách hai cổng quang, hai vạch) và thời gian đi hết quãng đó, rồi tính v = s / t.','Camera bắn tốc độ: đổi m/s sang km/h (nhân 3,6) để so với biển báo.'],
  'ly7-at':['Quãng đường phản ứng = tốc độ × thời gian phản ứng (đổi km/h → m/s).','Quãng đường dừng xe = quãng đường phản ứng + quãng đường phanh.','Chạy càng nhanh, quãng đường dừng càng dài → phải giữ khoảng cách an toàn.'],
  'ly7-song':['Xuôi dòng: v_xuôi = v_thuyền + v_nước; ngược dòng: v_ngược = v_thuyền − v_nước.','v_thuyền = (v_xuôi + v_ngược) / 2; v_nước = (v_xuôi − v_ngược) / 2.','Thuyền trôi theo dòng: t = s / v_nước = 2t₁t₂ / (t₂ − t₁).','Thang cuốn: đi bộ trên thang đang chạy: t = t₁t₂ / (t₁ + t₂).'],
+ 'ly7-vtbx':['Bậc ①: v_tb = tổng s : tổng t; nửa thời gian → (v₁+v₂)/2.','Bậc ②: nửa quãng đường → 2v₁v₂/(v₁+v₂); 1/3 thời gian v₁, 2/3 thời gian v₂ → (v₁+2v₂)/3.','Bậc ③ (bài 1.12, 1.13): tách bài thành hai bước – đoạn chia theo THỜI GIAN thì tính tốc độ trung bình đoạn đó trước, rồi ghép các đoạn chia theo QUÃNG ĐƯỜNG.','Kết quả 1.13 (dạng chữ): v_tb = 3v₁(2v₂ + v₃) / (6v₁ + 2v₂ + v₃).'],
+ 'ly7-songx':['Bậc ①: v_xuôi = v + u; v_ngược = v − u; bè trôi: v = u.','Bậc ②: u = (v_xuôi − v_ngược)/2; nhớ đổi m/s → km/h (× 3,6).','Bậc ③ (bài 1.14, 1.15): tính v_xuôi, v_ngược từ s và t; thuyền trôi: t = s/u = 2t₁t₂/(t₂ − t₁).'],
  'ly7-vong':['Đường tròn chu vi C, ngược chiều: gặp nhau sau t = C / (v₁ + v₂).','Cùng chiều: người nhanh vượt người chậm đúng một vòng sau t = C / (v₁ − v₂).','Hẹn giờ: thời gian có được = giờ phải đến − giờ xuất phát; v = s / t.']
 };
 const WS_LV={1:'① Thuộc công thức',2:'② Tính toán – vận dụng',3:'③ Nâng cao – trình bày'};
@@ -2784,7 +2844,9 @@ const BUOI=[
  {id:'b5',name:'Xuất phát lệch giờ, chạy vòng tròn',lab:'lech',tops:[{t:'ly7-gap',n:3,minLv:3},{t:'ly7-vong',n:3}],goal:'Lập phương trình s₁ = s₂ khi xuất phát không cùng lúc; gặp nhau trên đường tròn; hẹn giờ.'},
  {id:'b6',name:'Tàu qua cầu, qua hầm',lab:'tau',tops:[{t:'ly7-tau',n:5}],goal:'Tính đúng quãng đường khi vật có chiều dài: qua cầu, nằm trọn trong hầm, hai tàu vượt nhau.'},
  {id:'b7',name:'Xuôi dòng, ngược dòng, thang cuốn',lab:'song',tops:[{t:'ly7-song',n:5}],goal:'Cộng, trừ tốc độ dòng nước; tìm tốc độ nước, thuyền trôi; bài thang cuốn.'},
- {id:'b8',name:'Ôn tập tổng hợp – nâng cao HSG',lab:'tb',tops:[{t:'ly7-vtb',n:2,minLv:3},{t:'ly7-gap',n:2,minLv:3},{t:'ly7-tau',n:1,minLv:3},{t:'ly7-song',n:2,minLv:3},{t:'ly7-vong',n:1,minLv:3},{t:'ly7-at',n:1,minLv:3}],goal:'Tổng hợp các dạng khó, luyện trình bày đầy đủ như bài thi học sinh giỏi.'}
+ {id:'b8',name:'Ôn tập tổng hợp – nâng cao HSG',lab:'tb',tops:[{t:'ly7-vtb',n:2,minLv:3},{t:'ly7-gap',n:2,minLv:3},{t:'ly7-tau',n:1,minLv:3},{t:'ly7-song',n:2,minLv:3},{t:'ly7-vong',n:1,minLv:3},{t:'ly7-at',n:1,minLv:3}],goal:'Tổng hợp các dạng khó, luyện trình bày đầy đủ như bài thi học sinh giỏi.'},
+ {id:'b9',name:'Nâng cao (sách 1.12, 1.13): tốc độ trung bình nhiều chặng',lab:'tb',tops:[{t:'ly7-vtbx',n:8}],goal:'Bóc tách bài 1.12, 1.13 thành 8 bậc: ① tổng s : tổng t, nửa thời gian → ② nửa quãng đường, từng bước nhỏ → ③ giải trọn bài như trong sách.'},
+ {id:'b10',name:'Nâng cao (sách 1.14, 1.15): thuyền và dòng nước',lab:'song',tops:[{t:'ly7-songx',n:8}],goal:'Bóc tách bài 1.14, 1.15 thành 8 bậc: ① v_xuôi, v_ngược, bè trôi → ② tìm tốc độ nước, đổi m/s → ③ đi về, thuyền trôi như trong sách.'}
 ];
 const BS={id:null,de:1,ans:{}};
 function buoiSeed(id,de){ let h=0; for(const ch of id) h=h*31+ch.charCodeAt(0); return h*1000+de*7919; }

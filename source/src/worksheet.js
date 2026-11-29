@@ -9,6 +9,8 @@ const THEORY={
  'ly7-do':['Đo tốc độ: đo quãng đường (khoảng cách hai cổng quang, hai vạch) và thời gian đi hết quãng đó, rồi tính v = s / t.','Camera bắn tốc độ: đổi m/s sang km/h (nhân 3,6) để so với biển báo.'],
  'ly7-at':['Quãng đường phản ứng = tốc độ × thời gian phản ứng (đổi km/h → m/s).','Quãng đường dừng xe = quãng đường phản ứng + quãng đường phanh.','Chạy càng nhanh, quãng đường dừng càng dài → phải giữ khoảng cách an toàn.'],
  'ly7-song':['Xuôi dòng: v_xuôi = v_thuyền + v_nước; ngược dòng: v_ngược = v_thuyền − v_nước.','v_thuyền = (v_xuôi + v_ngược) / 2; v_nước = (v_xuôi − v_ngược) / 2.','Thuyền trôi theo dòng: t = s / v_nước = 2t₁t₂ / (t₂ − t₁).','Thang cuốn: đi bộ trên thang đang chạy: t = t₁t₂ / (t₁ + t₂).'],
+ 'ly7-vtbx':['Bậc ①: v_tb = tổng s : tổng t; nửa thời gian → (v₁+v₂)/2.','Bậc ②: nửa quãng đường → 2v₁v₂/(v₁+v₂); 1/3 thời gian v₁, 2/3 thời gian v₂ → (v₁+2v₂)/3.','Bậc ③ (bài 1.12, 1.13): tách bài thành hai bước – đoạn chia theo THỜI GIAN thì tính tốc độ trung bình đoạn đó trước, rồi ghép các đoạn chia theo QUÃNG ĐƯỜNG.','Kết quả 1.13 (dạng chữ): v_tb = 3v₁(2v₂ + v₃) / (6v₁ + 2v₂ + v₃).'],
+ 'ly7-songx':['Bậc ①: v_xuôi = v + u; v_ngược = v − u; bè trôi: v = u.','Bậc ②: u = (v_xuôi − v_ngược)/2; nhớ đổi m/s → km/h (× 3,6).','Bậc ③ (bài 1.14, 1.15): tính v_xuôi, v_ngược từ s và t; thuyền trôi: t = s/u = 2t₁t₂/(t₂ − t₁).'],
  'ly7-vong':['Đường tròn chu vi C, ngược chiều: gặp nhau sau t = C / (v₁ + v₂).','Cùng chiều: người nhanh vượt người chậm đúng một vòng sau t = C / (v₁ − v₂).','Hẹn giờ: thời gian có được = giờ phải đến − giờ xuất phát; v = s / t.']
 };
 const WS_LV={1:'① Thuộc công thức',2:'② Tính toán – vận dụng',3:'③ Nâng cao – trình bày'};
@@ -72,7 +74,9 @@ const BUOI=[
  {id:'b5',name:'Xuất phát lệch giờ, chạy vòng tròn',lab:'lech',tops:[{t:'ly7-gap',n:3,minLv:3},{t:'ly7-vong',n:3}],goal:'Lập phương trình s₁ = s₂ khi xuất phát không cùng lúc; gặp nhau trên đường tròn; hẹn giờ.'},
  {id:'b6',name:'Tàu qua cầu, qua hầm',lab:'tau',tops:[{t:'ly7-tau',n:5}],goal:'Tính đúng quãng đường khi vật có chiều dài: qua cầu, nằm trọn trong hầm, hai tàu vượt nhau.'},
  {id:'b7',name:'Xuôi dòng, ngược dòng, thang cuốn',lab:'song',tops:[{t:'ly7-song',n:5}],goal:'Cộng, trừ tốc độ dòng nước; tìm tốc độ nước, thuyền trôi; bài thang cuốn.'},
- {id:'b8',name:'Ôn tập tổng hợp – nâng cao HSG',lab:'tb',tops:[{t:'ly7-vtb',n:2,minLv:3},{t:'ly7-gap',n:2,minLv:3},{t:'ly7-tau',n:1,minLv:3},{t:'ly7-song',n:2,minLv:3},{t:'ly7-vong',n:1,minLv:3},{t:'ly7-at',n:1,minLv:3}],goal:'Tổng hợp các dạng khó, luyện trình bày đầy đủ như bài thi học sinh giỏi.'}
+ {id:'b8',name:'Ôn tập tổng hợp – nâng cao HSG',lab:'tb',tops:[{t:'ly7-vtb',n:2,minLv:3},{t:'ly7-gap',n:2,minLv:3},{t:'ly7-tau',n:1,minLv:3},{t:'ly7-song',n:2,minLv:3},{t:'ly7-vong',n:1,minLv:3},{t:'ly7-at',n:1,minLv:3}],goal:'Tổng hợp các dạng khó, luyện trình bày đầy đủ như bài thi học sinh giỏi.'},
+ {id:'b9',name:'Nâng cao (sách 1.12, 1.13): tốc độ trung bình nhiều chặng',lab:'tb',tops:[{t:'ly7-vtbx',n:8}],goal:'Bóc tách bài 1.12, 1.13 thành 8 bậc: ① tổng s : tổng t, nửa thời gian → ② nửa quãng đường, từng bước nhỏ → ③ giải trọn bài như trong sách.'},
+ {id:'b10',name:'Nâng cao (sách 1.14, 1.15): thuyền và dòng nước',lab:'song',tops:[{t:'ly7-songx',n:8}],goal:'Bóc tách bài 1.14, 1.15 thành 8 bậc: ① v_xuôi, v_ngược, bè trôi → ② tìm tốc độ nước, đổi m/s → ③ đi về, thuyền trôi như trong sách.'}
 ];
 const BS={id:null,de:1,ans:{}};
 function buoiSeed(id,de){ let h=0; for(const ch of id) h=h*31+ch.charCodeAt(0); return h*1000+de*7919; }
