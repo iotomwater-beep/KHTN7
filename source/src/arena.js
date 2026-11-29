@@ -4,7 +4,7 @@ const BOT_NAMES=['Bot Mầm','Bot Chồi','Bot Lá','Bot Hoa','Bot Quả','Bot C
 const BOT_EMO=['🌱','🌿','🍃','🌼','🍎','🌳','🌲','🏔️'];
 const KEYSETS=[['1','2','3','4'],['q','w','e','r'],['u','i','o','p'],['7','8','9','0']];
 const ARENA_TIME={1:15,2:25,3:40};
-const CALC_TIME={1:60,2:90,3:120}; // bài tính cần nhiều thời gian hơn
+const CALC_TIME={1:90,2:150,3:210}; // bài tính cần nhiều thời gian hơn
 function qTime(q,f){ return ((q&&q.calc?CALC_TIME:ARENA_TIME)[q&&q.lv]||20)*((f&&+f.tmul)||1); }
 function inMode(m){ return !!(m.cfg.filter&&m.cfg.filter.calcIn&&m.q&&m.q.calc); }
 function botSeat(l){ return {kind:'bot',lvl:l,name:BOT_NAMES[l-1],emo:BOT_EMO[l-1],elo:700+100*l}; }

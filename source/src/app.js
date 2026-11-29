@@ -101,10 +101,10 @@ function render(){
   const p=curP();
   $('#hdr').innerHTML=`<div class="logo">KHTN<span>·</span>7 <span>Đấu trường</span></div>
    <div class="row">${p?`<span class="chip" id="swp">${p.emo} ${esc(p.name)} · ${p.role&&p.role!=='hs'&&typeof ROLE_B!=='undefined'?ROLE_B[p.role]:'ELO '+p.elo}</span>`:`<button class="btn sm pri" id="swp">＋ Tạo hồ sơ</button>`}
-   <button class="chip" id="mus" title="Nhạc nền khi đấu">${DB.music?'🎵':'<s>🎵</s>'}</button><button class="chip" id="snd" title="Âm thanh, nhạc chiến thắng và lời chúc mừng">${DB.sound?'🔊':'🔇'}</button></div>`;
+   <button class="chip" id="mus" title="Nhạc nền khi đấu: tắt / nhỏ / vừa">${MUSIC_LBL[DB.music]||'<s>🎵</s>'}</button><button class="chip" id="snd" title="Âm thanh, nhạc chiến thắng và lời chúc mừng">${DB.sound?'🔊':'🔇'}</button></div>`;
   $('#swp').onclick=()=>p?switchProfile():profileDialog(()=>render());
   $('#snd').onclick=()=>{DB.sound=!DB.sound;save();render();};
-  $('#mus').onclick=e=>{DB.music=!DB.music; if(!DB.music) musicStop(); save(); e.currentTarget.innerHTML=DB.music?'🎵':'<s>🎵</s>'; toast(DB.music?'Đã bật nhạc nền khi đấu':'Đã tắt nhạc nền');};
+  $('#mus').onclick=e=>{DB.music=DB.music==='nho'?'vua':DB.music==='vua'?false:'nho'; musicStop(); save(); e.currentTarget.innerHTML=MUSIC_LBL[DB.music]||'<s>🎵</s>'; toast(DB.music?'Nhạc nền khi đấu: '+(DB.music==='nho'?'nhỏ':'vừa'):'Đã tắt nhạc nền');};
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${n}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   const v=$('#view'); v.innerHTML='';
@@ -277,7 +277,7 @@ const TF={}; function timeUI(id,f){ f.tmul=f.tmul||1; TF[id]=f; return `<div cla
   <label class="small">⏱ Thời gian mỗi câu <select data-tm>${[[1,'Bình thường'],[1.5,'Gấp rưỡi (×1,5)'],[2,'Gấp đôi (×2)'],[3,'Gấp ba (×3)']].map(([v,n])=>`<option value="${v}" ${+f.tmul===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <label class="small">🧮 Bài tính <select data-ci><option value="">Trắc nghiệm A B C D</option><option value="1" ${f.calcIn?'selected':''}>Tự điền đáp số</option></select></label>
   <label class="small">⭐ Ngôi sao hy vọng <select data-st><option value="">Tắt</option><option value="1" ${f.star?'selected':''}>Bật cho bài tính về đích</option></select></label>
-  <span class="small muted" style="flex-basis:100%">Bình thường: câu lý thuyết 15–40 giây, bài tính 60–120 giây tuỳ mức. "Tự điền đáp số" chỉ áp dụng cho bài tính.</span></div>`; }
+  <span class="small muted" style="flex-basis:100%">Bình thường: câu lý thuyết 15–40 giây, bài tính 90–210 giây tuỳ mức (1 phút rưỡi – 3 phút rưỡi). "Tự điền đáp số" chỉ áp dụng cho bài tính.</span></div>`; }
 document.addEventListener('change',e=>{ const sel=e.target; const box=sel.closest&&sel.closest('[id]'); if(!box) return;
   const f=TF[box.id]; if(!f||!['at','ht','tt'].includes(box.id)) return;
   if(sel.matches('[data-tm]')) f.tmul=+sel.value; if(sel.matches('[data-ci]')) f.calcIn=!!sel.value; if(sel.matches('[data-st]')) f.star=!!sel.value; });

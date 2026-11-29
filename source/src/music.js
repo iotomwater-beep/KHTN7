@@ -1,6 +1,7 @@
 // ===================== NHẠC NỀN · NHẠC CHIẾN THẮNG · LỜI CHÚC MỪNG · PHÁO GIẤY =====================
 // Nhạc tự tổng hợp bằng Web Audio (không dùng bản nhạc có bản quyền). 🎵 bật/tắt nhạc nền, 🔊 bật/tắt hiệu ứng + giọng đọc.
-if(DB.music===undefined) DB.music=true;
+if(DB.music===undefined||DB.music===true) DB.music='nho'; // false | 'nho' | 'vua'
+const MUSIC_VOL={nho:0.035,vua:0.08}; const MUSIC_LBL={nho:'🎵 nhỏ',vua:'🎵 vừa'};
 const MU={on:false,timer:null,step:0,next:0,fast:false,cur:null,cel:null,gain:null};
 function muCtx(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }catch(e){ return null; } }
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
@@ -10,15 +11,15 @@ let NOISE=null; function hat(ctx,out,t,vol){ if(!NOISE){ NOISE=ctx.createBuffer(
   const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(); s.buffer=NOISE; f.type='highpass'; f.frequency.value=7000; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.04); s.connect(f); f.connect(g); g.connect(out); s.start(t); }
 // vòng hoà âm Am – F – C – G, bass + rải hợp âm + hi-hat
 const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
-function muSchedule(){ const ctx=AC; if(!ctx||!MU.on) return; const spb=60/(MU.fast?150:118)/4; // 1 phách 16
+function muSchedule(){ const ctx=AC; if(!ctx||!MU.on) return; const spb=60/(MU.fast?104:84)/4; // nhạc nền êm, chậm để các bạn tập trung
   while(MU.next<ctx.currentTime+0.15){ const st=MU.step%64, bar=Math.floor(st/16), ch=PROG[bar], t=MU.next, s16=st%16;
-    if(s16%4===0) tone(ctx,MU.gain,NOTE(ch[0]-24+(s16===8?12:0)),t,spb*3.2,'triangle',0.5);
-    const arp=[0,1,2,1,0,2,1,2][s16%8]; if(s16%2===0||MU.fast) tone(ctx,MU.gain,NOTE(ch[arp]+12),t,spb*0.9,'square',0.07);
-    if(s16%2===1) hat(ctx,MU.gain,t,MU.fast?0.18:0.1);
-    if(s16===0&&bar%2===0) tone(ctx,MU.gain,NOTE(ch[2]+24),t,spb*6,'sine',0.08);
+    if(s16===0||s16===8) tone(ctx,MU.gain,NOTE(ch[0]-24),t,spb*7,'sine',0.45);
+    if(s16%4===0){ const arp=[0,1,2,1][s16/4]; tone(ctx,MU.gain,NOTE(ch[arp]+12),t,spb*3.5,'sine',0.12); }
+    if(MU.fast&&s16%4===2) tone(ctx,MU.gain,NOTE(ch[2]+12),t,spb*1.5,'triangle',0.06);
+    if(s16===0) tone(ctx,MU.gain,NOTE(ch[1]+12),t,spb*15,'sine',0.05);
     MU.next+=spb; MU.step++; } }
 function musicStart(){ if(!DB.music) return; const ctx=muCtx(); if(!ctx) return; if(MU.on) return;
-  MU.gain=ctx.createGain(); MU.gain.gain.value=0.12; MU.gain.connect(ctx.destination); MU.on=true; MU.step=0; MU.next=ctx.currentTime+0.05; MU.timer=setInterval(muSchedule,40); }
+  MU.gain=ctx.createGain(); MU.gain.gain.value=MUSIC_VOL[DB.music]||0.035; MU.gain.connect(ctx.destination); MU.on=true; MU.step=0; MU.next=ctx.currentTime+0.05; MU.timer=setInterval(muSchedule,40); }
 function musicStop(){ if(!MU.on) return; MU.on=false; clearInterval(MU.timer); try{ const g=MU.gain; g.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); setTimeout(()=>g.disconnect(),800); }catch(e){} }
 function fanfare(big){ if(!DB.sound) return; const ctx=muCtx(); if(!ctx) return; const out=ctx.createGain(); out.gain.value=0.22; out.connect(ctx.destination); const t0=ctx.currentTime+0.05;
   const mel=big?[[67,0,.18],[72,.18,.18],[76,.36,.18],[79,.54,.36],[76,.9,.18],[79,1.08,1.1]]:[[72,0,.15],[76,.15,.15],[79,.3,.15],[84,.45,.9]];
