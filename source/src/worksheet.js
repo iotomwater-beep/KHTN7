@@ -75,8 +75,8 @@ const BUOI=[
  {id:'b6',name:'Tàu qua cầu, qua hầm',lab:'tau',tops:[{t:'ly7-tau',n:5}],goal:'Tính đúng quãng đường khi vật có chiều dài: qua cầu, nằm trọn trong hầm, hai tàu vượt nhau.'},
  {id:'b7',name:'Xuôi dòng, ngược dòng, thang cuốn',lab:'song',tops:[{t:'ly7-song',n:5}],goal:'Cộng, trừ tốc độ dòng nước; tìm tốc độ nước, thuyền trôi; bài thang cuốn.'},
  {id:'b8',name:'Ôn tập tổng hợp – nâng cao HSG',lab:'tb',tops:[{t:'ly7-vtb',n:2,minLv:3},{t:'ly7-gap',n:2,minLv:3},{t:'ly7-tau',n:1,minLv:3},{t:'ly7-song',n:2,minLv:3},{t:'ly7-vong',n:1,minLv:3},{t:'ly7-at',n:1,minLv:3}],goal:'Tổng hợp các dạng khó, luyện trình bày đầy đủ như bài thi học sinh giỏi.'},
- {id:'b9',name:'Nâng cao (sách 1.12, 1.13): tốc độ trung bình nhiều chặng',lab:'tb',tops:[{t:'ly7-vtbx',n:8}],goal:'Bóc tách bài 1.12, 1.13 thành 8 bậc: ① tổng s : tổng t, nửa thời gian → ② nửa quãng đường, từng bước nhỏ → ③ giải trọn bài như trong sách.'},
- {id:'b10',name:'Nâng cao (sách 1.14, 1.15): thuyền và dòng nước',lab:'song',tops:[{t:'ly7-songx',n:8}],goal:'Bóc tách bài 1.14, 1.15 thành 8 bậc: ① v_xuôi, v_ngược, bè trôi → ② tìm tốc độ nước, đổi m/s → ③ đi về, thuyền trôi như trong sách.'}
+ {id:'b9',name:'Nâng cao (sách 1.12, 1.13): tốc độ trung bình nhiều chặng',lab:'b112',tops:[{t:'ly7-vtbx',n:8}],goal:'Bóc tách bài 1.12, 1.13 thành 8 bậc: ① tổng s : tổng t, nửa thời gian → ② nửa quãng đường, từng bước nhỏ → ③ giải trọn bài như trong sách.'},
+ {id:'b10',name:'Nâng cao (sách 1.14, 1.15): thuyền và dòng nước',lab:'troi',tops:[{t:'ly7-songx',n:8}],goal:'Bóc tách bài 1.14, 1.15 thành 8 bậc: ① v_xuôi, v_ngược, bè trôi → ② tìm tốc độ nước, đổi m/s → ③ đi về, thuyền trôi như trong sách.'}
 ];
 const BS={id:null,de:1,ans:{}};
 function buoiSeed(id,de){ let h=0; for(const ch of id) h=h*31+ch.charCodeAt(0); return h*1000+de*7919; }

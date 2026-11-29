@@ -22,8 +22,8 @@ const LAB={
   yt:'KHTN 7 tốc độ trung bình nửa quãng đường nửa thời gian'},
  nguoc:{ic:'🤝',name:'Hai xe ngược chiều gặp nhau',
   ps:[['d','Khoảng cách AB (km)',60,240,20,120],['v1','Tốc độ xe từ A (km/h)',10,80,5,60],['v2','Tốc độ xe từ B (km/h)',10,80,5,40]],
-  make:p=>{ const tg=p.d/(p.v1+p.v2); return {L:p.d,T:tg*1.25,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:p.d,lb:'B'},{x:p.v1*tg,lb:'gặp',hot:1}],
-   bodies:[{emo:'🚗',lane:0,name:'Xe từ A',x:t=>Math.min(p.d,p.v1*t)},{emo:'🚙',lane:0,flip:1,name:'Xe từ B',x:t=>Math.max(0,p.d-p.v2*t)}],
+  make:p=>{ const tg=p.d/(p.v1+p.v2); return {L:p.d,T:tg,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:p.d,lb:'B'},{x:p.v1*tg,lb:'gặp',hot:1}],
+   bodies:[{emo:'🚗',lane:0,name:'Xe từ A',x:t=>Math.min(p.d,p.v1*t)},{emo:'🚙',lane:1,flip:1,name:'Xe từ B',x:t=>Math.max(0,p.d-p.v2*t)}],
    info:t=>`Mỗi giờ hai xe lại gần nhau <b>${p.v1} + ${p.v2} = ${p.v1+p.v2} km</b>. Gặp nhau sau <b>t = ${p.d} : ${p.v1+p.v2} = ${NF(tg,2)} h</b>, cách A <b>${NF(p.v1*tg,1)} km</b>.${t<tg?` Lúc này còn cách nhau ${NF(Math.max(0,p.d-(p.v1+p.v2)*t),1)} km.`:' ✅ Đã gặp nhau!'}`}; },
   idea:'Đi ngược chiều: khoảng cách giữa hai xe giảm đi bằng TỔNG hai tốc độ sau mỗi giờ.',
   f:'t_gặp = AB / (v₁ + v₂) · chỗ gặp cách A: s₁ = v₁ · t',
@@ -31,7 +31,7 @@ const LAB={
   yt:'KHTN 7 bài toán hai xe chuyển động ngược chiều gặp nhau'},
  cung:{ic:'🏁',name:'Cùng chiều: xe sau đuổi xe trước',
   ps:[['d','Xe B ở trước xe A (km)',10,80,5,30],['v1','Tốc độ xe A – phía sau (km/h)',20,90,5,60],['v2','Tốc độ xe B – phía trước (km/h)',10,80,5,20]],
-  make:p=>{ const ok=p.v1>p.v2, tg=ok?p.d/(p.v1-p.v2):2; const T=ok?tg*1.25:2; const L=Math.max(p.d+p.v2*T,p.v1*T);
+  make:p=>{ const ok=p.v1>p.v2, tg=ok?p.d/(p.v1-p.v2):2; const T=ok?tg:2; const L=Math.max(p.d+p.v2*T,p.v1*T);
    return {L,T,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:p.d,lb:'B'}].concat(ok?[{x:p.v1*tg,lb:'đuổi kịp',hot:1}]:[]),
    bodies:[{emo:'🚗',lane:0,name:'Xe A',x:t=>p.v1*t},{emo:'🚚',lane:1,name:'Xe B',x:t=>p.d+p.v2*t}],
    info:t=>ok?`Mỗi giờ xe A rút ngắn <b>${p.v1} − ${p.v2} = ${p.v1-p.v2} km</b>. Đuổi kịp sau <b>t = ${p.d} : ${p.v1-p.v2} = ${NF(tg,2)} h</b> (${NF(tg*60,0)} phút), cách A <b>${NF(p.v1*tg,1)} km</b>.${t<tg?` Còn cách ${NF(p.d-(p.v1-p.v2)*t,1)} km.`:' ✅ Đuổi kịp rồi!'}`:'⚠️ Xe phía sau chạy không nhanh hơn xe phía trước thì <b>không bao giờ đuổi kịp</b>. Tăng tốc độ xe A lên nhé!'}; },
@@ -41,7 +41,7 @@ const LAB={
   yt:'KHTN 7 bài toán chuyển động cùng chiều đuổi kịp'},
  lech:{ic:'⏰',name:'Xuất phát lệch giờ (xe máy – ô tô)',
   ps:[['v1','Tốc độ xe máy (km/h)',20,50,5,35],['v2','Tốc độ ô tô (km/h)',40,90,5,60],['dt','Ô tô xuất phát sau (h)',0.5,2,0.5,1]],
-  make:p=>{ const ok=p.v2>p.v1, tc=ok?p.v2*p.dt/(p.v2-p.v1):p.dt+2, T=tc*1.2, L=p.v1*T*1.05+5, h=7+tc;
+  make:p=>{ const ok=p.v2>p.v1, tc=ok?p.v2*p.dt/(p.v2-p.v1):p.dt+2, T=tc, L=p.v1*T*1.05+5, h=7+tc;
    return {L:Math.max(L,p.v2*(T-p.dt)),T,u:'km',tu:'h',t0lb:'7 giờ',marks:[{x:0,lb:'A'}].concat(ok?[{x:p.v1*tc,lb:'đuổi kịp',hot:1}]:[]),
    bodies:[{emo:'🛵',lane:0,name:'Xe máy (7 giờ)',x:t=>p.v1*t},{emo:'🚗',lane:1,name:`Ô tô (sau ${NF(p.dt)} h)`,x:t=>Math.max(0,p.v2*(t-p.dt))}],
    info:t=>ok?`Lúc ô tô xuất phát, xe máy đã đi trước <b>${NF(p.v1*p.dt,1)} km</b>. Gọi t₁ là thời gian xe máy đi: ${p.v1}t₁ = ${p.v2}(t₁ − ${NF(p.dt)}) → <b>t₁ = ${NF(tc,2)} h</b>. Gặp lúc <b>${Math.floor(h)} giờ ${Math.round((h-Math.floor(h))*60)} phút</b>, cách A <b>${NF(p.v1*tc,1)} km</b>.<br>Hiện tại (${NF(t,2)} h): hai xe cách nhau ${NF(Math.abs(p.v1*t-Math.max(0,p.v2*(t-p.dt))),1)} km.`:'⚠️ Ô tô phải nhanh hơn xe máy mới đuổi kịp.'}; },
@@ -71,6 +71,71 @@ const LAB={
   try:['Đặt tốc độ nước = 0: đi và về có mất bằng nhau không?','Tăng tốc độ nước lên 8: thời gian đi về tăng hay giảm?'],
   yt:'KHTN 7 bài toán ca nô xuôi dòng ngược dòng'}
 };
+
+// ---- Hoạt hình cho bài nâng cao 1.12, 1.13, 1.15
+LAB.b112={ic:'🧩',name:'Bài 1.12: nửa quãng đầu + nửa sau chia nửa thời gian',
+  ps:[['v1','Nửa quãng đầu v₁ (km/h)',20,80,5,60],['v2','Nửa sau – nửa thời gian đầu v₂',5,60,5,15],['v3','Nửa sau – nửa thời gian sau v₃',10,80,5,45],['L','Cả đoạn đường (km)',60,240,30,120]],
+  make:p=>{ const h=p.L/2, t1=h/p.v1, t2=h/((p.v2+p.v3)/2), T=t1+t2, x1=p.v2*t2/2, vp=(p.v2+p.v3)/2, vtb=p.L/T;
+   const x=t=>t<=t1?p.v1*t:t<=t1+t2/2?h+p.v2*(t-t1):Math.min(p.L,h+x1+p.v3*(t-t1-t2/2));
+   return {L:p.L,T,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:h,lb:'giữa đường'},{x:p.L,lb:'B'}],
+    bodies:[{emo:'🚗',lane:0,name:'Ô tô',x,segs:[{x0:0,x1:h,c:'#1d9bf0',lb:'v₁ = '+p.v1},{x0:h,x1:h+x1,c:'#f97316',lb:'v₂ = '+p.v2},{x0:h+x1,x1:p.L,c:'#17a34a',lb:'v₃ = '+p.v3}]}],
+    tl:[{t0:0,t1:t1,c:'#1d9bf0',lb:'t₁ = '+NF(t1,2)+' h'},{t0:t1,t1:t1+t2/2,c:'#f97316',lb:'t₂/2'},{t0:t1+t2/2,t1:T,c:'#17a34a',lb:'t₂/2'}],
+    cps:[{t:t1,txt:`Hết nửa quãng đầu (${NF(h,1)} km) với ${p.v1} km/h: t₁ = ${NF(h,1)} : ${p.v1} = ${NF(t1,2)} h.`},
+     {t:t1+t2/2,txt:`Nửa sau chia đôi THỜI GIAN: hai khúc cam và xanh lá đi trong thời gian bằng nhau nhưng dài khác nhau. Khúc cam chỉ ${NF(x1,1)} km vì chạy chậm.`},
+     {t:T,txt:`Về đích! Nửa sau: v′ = (${p.v2} + ${p.v3}) / 2 = ${NF(vp,2)} km/h. Cả đoạn: v_tb = 2 · ${p.v1} · ${NF(vp,2)} / (${p.v1} + ${NF(vp,2)}) = ${NF(vtb,2)} km/h.`}],
+    info:t=>`<b>Bước 1</b>: nửa đoạn sau chia đôi theo thời gian → v′ = (v₂ + v₃)/2 = <b>${NF(vp,2)} km/h</b>.<br><b>Bước 2</b>: hai nửa quãng đường đi với ${p.v1} và ${NF(vp,2)} km/h → v_tb = 2v₁v′/(v₁ + v′) = <b>${NF(vtb,2)} km/h</b>.<br><span class="small muted">Kiểm tra: ${p.L} km : ${NF(T,3)} h = ${NF(vtb,2)} km/h ✔</span>`}; },
+  idea:'Bài 1.12 có hai kiểu chia lẫn nhau: chia theo QUÃNG ĐƯỜNG (hai nửa đoạn đường) và bên trong nửa sau lại chia theo THỜI GIAN. Giải từ trong ra ngoài: tính tốc độ trung bình nửa sau trước, rồi ghép hai nửa quãng đường.',
+  f:'v′ = (v₂ + v₃)/2 → v_tb = 2v₁v′/(v₁ + v′) = 2v₁(v₂ + v₃)/(2v₁ + v₂ + v₃)',
+  try:['Nhìn thanh thời gian: hai khúc cam và xanh lá dài bằng nhau, nhưng trên đường thì khúc nào dài hơn?','Đặt đúng số liệu sách: 60, 15, 45 → v_tb = 40 km/h.'],
+  yt:'tốc độ trung bình nửa quãng đường nửa thời gian bài tập nâng cao lớp 7'};
+LAB.b113={ic:'🧩',name:'Bài 1.13: 1/3 quãng đầu, phần còn lại chia 2/3 – 1/3 thời gian',
+  ps:[['v1','1/3 quãng đầu v₁ (km/h)',10,80,5,30],['v2','2/3 thời gian còn lại v₂',10,80,5,45],['v3','Thời gian cuối v₃',5,80,5,15],['L','Cả quãng đường (km)',60,240,30,120]],
+  make:p=>{ const a=p.L/3, t1=a/p.v1, vp=(2*p.v2+p.v3)/3, T2=(2*p.L/3)/vp, T=t1+T2, xa=p.v2*T2*2/3, vtb=p.L/T;
+   const x=t=>t<=t1?p.v1*t:t<=t1+2*T2/3?a+p.v2*(t-t1):Math.min(p.L,a+xa+p.v3*(t-t1-2*T2/3));
+   return {L:p.L,T,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:a,lb:'1/3'},{x:p.L,lb:'B'}],
+    bodies:[{emo:'🚴',lane:0,name:'Người đi',x,segs:[{x0:0,x1:a,c:'#1d9bf0',lb:'v₁'},{x0:a,x1:a+xa,c:'#f97316',lb:'v₂'},{x0:a+xa,x1:p.L,c:'#17a34a',lb:'v₃'}]}],
+    tl:[{t0:0,t1:t1,c:'#1d9bf0',lb:'t₁'},{t0:t1,t1:t1+2*T2/3,c:'#f97316',lb:'2/3 thời gian còn lại'},{t0:t1+2*T2/3,t1:T,c:'#17a34a',lb:'1/3'}],
+    cps:[{t:t1,txt:`Xong 1/3 quãng đường (${NF(a,1)} km) với ${p.v1} km/h, mất t₁ = ${NF(t1,2)} h.`},
+     {t:t1+2*T2/3,txt:`Phần còn lại chia theo THỜI GIAN: khúc cam chiếm 2/3 thời gian, khúc xanh lá 1/3 thời gian. Tốc độ trung bình phần này v′ = (2v₂ + v₃)/3 = ${NF(vp,2)} km/h.`},
+     {t:T,txt:`Về đích! v_tb = 3v₁v′/(v′ + 2v₁) = ${NF(vtb,2)} km/h.`}],
+    info:t=>`<b>Bước 1</b>: phần còn lại (2/3 quãng đường) chia theo thời gian → v′ = (2 · ${p.v2} + ${p.v3})/3 = <b>${NF(vp,2)} km/h</b>.<br><b>Bước 2</b>: t = (s/3)/v₁ + (2s/3)/v′ → v_tb = 3v₁v′/(v′ + 2v₁) = <b>${NF(vtb,2)} km/h</b>.<br><span class="small muted">Công thức chữ: v_tb = 3v₁(2v₂ + v₃)/(6v₁ + 2v₂ + v₃).</span>`}; },
+  idea:'Giống bài 1.12 nhưng tỉ lệ khác: 1/3 quãng đường đầu, phần còn lại chia 2/3 và 1/3 THỜI GIAN. Vẫn giải từ trong ra ngoài.',
+  f:'v′ = (2v₂ + v₃)/3 → v_tb = 3v₁v′/(v′ + 2v₁) = 3v₁(2v₂ + v₃)/(6v₁ + 2v₂ + v₃)',
+  try:['Cho v₁ = v₂ = v₃: tốc độ trung bình có bằng chính tốc độ đó không?','So sánh khúc cam trên thanh thời gian và trên đường đi.'],
+  yt:'bài tập tốc độ trung bình 1/3 quãng đường nâng cao'};
+LAB.troi={ic:'🪵',name:'Bài 1.15: xuôi dòng, ngược dòng và thuyền trôi',
+  ps:[['vb','Tốc độ thuyền khi nước yên (km/h)',6,30,1,10],['u','Tốc độ dòng nước (km/h)',1,6,1,2],['D','Quãng sông (km)',12,60,6,24]],
+  make:p=>{ const vx=p.vb+p.u, vn=p.vb-p.u, t1=p.D/vx, t2=p.D/vn, tt=p.D/p.u, T=Math.min(tt,t2*1.8);
+   return {L:p.D,T,u:'km',tu:'h',water:p.u,marks:[{x:0,lb:'A'},{x:p.D,lb:'B'}],
+    bodies:[{emo:'🚤',lane:0,name:'Xuôi dòng',x:t=>Math.min(p.D,vx*t)},{emo:'⛵',lane:1,flip:1,name:'Ngược dòng (B→A)',x:t=>Math.max(0,p.D-vn*t)},{emo:'🪵',lane:2,name:'Bè trôi',x:t=>Math.min(p.D,p.u*t)}],
+    cps:[{t:t1,txt:`🚤 Xuôi dòng tới B sau t₁ = ${p.D} : ${vx} = ${NF(t1,2)} h (v + u = ${vx}).`},{t:t2,txt:`⛵ Ngược dòng tới A sau t₂ = ${p.D} : ${vn} = ${NF(t2,2)} h (v − u = ${vn}).`}].concat(tt<=T?[{t:tt,txt:`🪵 Bè trôi tới B sau ${NF(tt,2)} h.`}]:[]),
+    info:t=>`v + u = s/t₁ và v − u = s/t₂ → <b>u = (s/t₁ − s/t₂)/2</b>. Bè trôi đi với tốc độ nước nên t = s/u = <b>2t₁t₂/(t₂ − t₁) = 2 · ${NF(t1,2)} · ${NF(t2,2)} / (${NF(t2,2)} − ${NF(t1,2)}) = ${NF(tt,2)} h</b>.${tt>T?`<br><span class="small muted">(Bè trôi rất chậm – hoạt hình chỉ chiếu ${NF(T,1)} h đầu, bè còn trôi tiếp.)</span>`:''}`}; },
+  idea:'Bè (thuyền tắt máy) không tự chạy, chỉ trôi theo nước nên tốc độ của bè đúng bằng tốc độ dòng nước. Muốn biết bè trôi bao lâu, phải tìm tốc độ nước từ hai lần đi xuôi và ngược.',
+  f:'u = (v_xuôi − v_ngược)/2 = (s/t₁ − s/t₂)/2 → t_trôi = s/u = 2t₁t₂/(t₂ − t₁)',
+  try:['Tăng tốc độ nước: bè trôi nhanh hơn, còn thuyền ngược dòng thì sao?','Đặt thuyền 10, nước 2, quãng 24 km: t₁ = 2 h, t₂ = 3 h → bè trôi 12 h, đúng công thức.'],
+  yt:'bài toán thuyền trôi theo dòng nước xuôi dòng ngược dòng'};
+// ---- Mốc dừng giải thích + tô màu chặng cho các hoạt hình cũ
+const LABX={
+ v:(p,S)=>{ S.cps=[1,2,3].filter(h=>h<p.T).map(h=>({t:h,txt:`Sau ${h} h: s = ${p.v} · ${h} = ${p.v*h} km. Mỗi giờ thêm đúng ${p.v} km – đó chính là tốc độ.`})); },
+ tb:(p,S)=>{ const ta=p.L/2/p.v1, T2=2*p.L/(p.v1+p.v2), T1=ta+p.L/2/p.v2;
+   S.bodies[0].segs=[{x0:0,x1:p.L/2,c:'#1d9bf0',lb:'v₁'},{x0:p.L/2,x1:p.L,c:'#f97316',lb:'v₂'}];
+   S.bodies[1].segs=[{x0:0,x1:p.v1*T2/2,c:'#1d9bf0',lb:'v₁'},{x0:p.v1*T2/2,x1:p.L,c:'#f97316',lb:'v₂'}];
+   S.tl=[{t0:0,t1:ta,c:'#1d9bf0',lb:'xe đỏ: v₁',row:0},{t0:ta,t1:T1,c:'#f97316',lb:'v₂',row:0},{t0:0,t1:T2/2,c:'#1d9bf0',lb:'xe vàng: v₁',row:1},{t0:T2/2,t1:T2,c:'#f97316',lb:'v₂',row:1}];
+   S.cps=[{t:Math.min(ta,T2/2),txt:ta<T2/2?'Xe đỏ đã đi hết NỬA QUÃNG ĐƯỜNG và đổi tốc độ. Xe vàng vẫn chạy v₁ vì chưa hết nửa thời gian.':'Xe vàng đã hết NỬA THỜI GIAN và đổi tốc độ. Xe đỏ vẫn chạy v₁ vì chưa tới giữa đường.'},
+     {t:Math.max(ta,T2/2),txt:ta<T2/2?'Xe vàng hết nửa thời gian, giờ mới đổi tốc độ – để ý: lúc này nó đã qua giữa đường!':'Xe đỏ tới giữa đường mới đổi tốc độ.'},
+     {t:Math.min(T1,T2),txt:`${T2<T1?'Xe vàng (nửa thời gian)':'Xe đỏ (nửa quãng đường)'} về đích trước. So sánh hai thanh thời gian bên dưới.`}].filter(c=>c.t>0); },
+ nguoc:(p,S)=>{ const tg=p.d/(p.v1+p.v2); S.end='🤝 GẶP NHAU'; S.bodies[0].segs=[{x0:0,x1:p.v1*tg,c:'#1d9bf0',lb:'s₁'}]; S.bodies[1].segs=[{x0:p.v1*tg,x1:p.d,c:'#f97316',lb:'s₂'}];
+   S.cps=[{t:tg/2,txt:`Sau ${NF(tg/2,2)} h hai xe đã đi tổng cộng ${NF((p.v1+p.v2)*tg/2,1)} km – đúng một nửa khoảng cách.`},{t:tg,txt:`Gặp nhau! s₁ + s₂ = ${p.d} km → (${p.v1} + ${p.v2})·t = ${p.d} → t = ${NF(tg,2)} h. Đoạn xanh là s₁ = ${NF(p.v1*tg,1)} km.`}]; },
+ cung:(p,S)=>{ if(p.v1<=p.v2) return; const tg=p.d/(p.v1-p.v2); S.end='🏁 ĐUỔI KỊP'; S.bodies[0].segs=[{x0:0,x1:p.v1*tg,c:'#1d9bf0',lb:'s₁'}]; S.bodies[1].segs=[{x0:p.d,x1:p.v1*tg,c:'#f97316',lb:'s₂'}];
+   S.cps=[{t:tg/2,txt:`Khoảng cách đã giảm từ ${p.d} còn ${NF(p.d-(p.v1-p.v2)*tg/2,1)} km (mỗi giờ giảm ${p.v1-p.v2} km).`},{t:tg,txt:`Đuổi kịp! s₁ − s₂ = ${p.d} km → (${p.v1} − ${p.v2})·t = ${p.d} → t = ${NF(tg,2)} h.`}]; },
+ lech:(p,S)=>{ if(p.v2<=p.v1) return; const tc=p.v2*p.dt/(p.v2-p.v1); S.end='🏁 ĐUỔI KỊP';
+   S.tl=[{t0:0,t1:tc,c:'#1d9bf0',lb:'xe máy đi t₁',row:0},{t0:p.dt,t1:tc,c:'#f97316',lb:'ô tô đi t₁ − Δt',row:1}];
+   S.cps=[{t:p.dt,txt:`Ô tô bắt đầu chạy. Xe máy đã đi trước ${NF(p.v1*p.dt,1)} km. Thời gian ô tô đi = t₁ − ${NF(p.dt)}.`},{t:tc,txt:`Đuổi kịp! ${p.v1}·t₁ = ${p.v2}·(t₁ − ${NF(p.dt)}) → t₁ = ${NF(tc,2)} h, cách A ${NF(p.v1*tc,1)} km.`}]; },
+ tau:(p,S)=>{ const x0=p.Lt*0.1, c0=p.Lt*1.1, c1=c0+p.Lc, at=h=>(h-x0)/p.v;
+   S.cps=[{t:at(c0),txt:'Đầu tàu bắt đầu lên cầu – bấm giờ từ đây.'},{t:at(c0+p.Lt),txt:'Toa cuối vừa lên cầu: cả đoàn tàu nằm trên cầu.'},{t:at(c1),txt:'Đầu tàu rời cầu, nhưng toa cuối còn trên cầu – chưa qua hết!'},{t:at(c1+p.Lt),txt:`Toa cuối rời cầu: đầu tàu đã đi ${p.Lc} + ${p.Lt} = ${p.Lc+p.Lt} m.`}].filter(c=>c.t>0&&c.t<S.T).sort((a,b)=>a.t-b.t); },
+ song:(p,S)=>{ const vx=p.vb+p.u, vn=Math.max(0.5,p.vb-p.u), t1=p.D/vx; S.tl=[{t0:0,t1:t1,c:'#1d9bf0',lb:'xuôi '+NF(t1,2)+' h'},{t0:t1,t1:S.T,c:'#f97316',lb:'ngược '+NF(p.D/vn,2)+' h'}];
+   S.cps=[{t:t1,txt:`Tới bến B sau ${NF(t1,2)} h (xuôi: ${p.vb} + ${p.u} = ${vx} km/h). Quay về ngược dòng.`},{t:S.T,txt:`Về tới A. Ngược dòng chậm hơn (${p.vb} − ${p.u} = ${p.vb-p.u} km/h) nên lâu hơn: thanh cam dài hơn thanh xanh.`}]; }
+};
 let LABS={id:'tb',p:null,t:0,run:false,raf:0,last:0,spd:1};
 function viewLearn(v){
   LABS.mode=LABS.mode||'buoi';
@@ -82,7 +147,9 @@ function viewLearn(v){
   <div class="card"><h3 style="margin-top:0">${L.ic} ${L.name}</h3>
    <div class="ex" style="margin:0 0 10px">💡 ${esc(L.idea)}<br><b>📌 ${esc(L.f)}</b></div>
    <div class="grid g3">${L.ps.map(([k,lb,mn,mx,st])=>`<label class="small">${lb}: <b id="pv-${k}">${NF(LABS.p[k],2)}</b><input type="range" data-pk="${k}" min="${mn}" max="${mx}" step="${st}" value="${LABS.p[k]}" style="width:100%"></label>`).join('')}</div>
-   <canvas id="labc" style="width:100%;height:200px;display:block;margin-top:8px;border-radius:12px;background:#f3f7f4"></canvas>
+   <div class="row" style="margin-top:6px"><label class="small"><input type="checkbox" id="lstep" ${LABS.steps!==false?'checked':''}> ⏸ Dừng ở từng bước để giải thích</label><label class="small"><input type="checkbox" id="lnarr" ${LABS.narr?'checked':''}> 🔈 Đọc to lời giải thích</label></div>
+   <div id="lcap" class="ex" style="display:none;background:#fff3c4;font-size:16px;margin:6px 0 0"></div>
+   <canvas id="labc" style="width:100%;height:230px;display:block;margin-top:8px;border-radius:12px;background:#f3f7f4"></canvas>
    <canvas id="labg" style="width:100%;height:220px;display:block;margin-top:8px;border-radius:12px;background:#fff;border:1px solid #e4ece6"></canvas>
    <div class="row" style="margin-top:8px"><button class="btn pri" id="lplay">▶ Chạy</button><button class="btn ghost" id="lreset">⟲ Về đầu</button>
     <input type="range" id="lt" min="0" max="1000" value="0" style="flex:1;min-width:120px" title="Kéo để tua thời gian">
@@ -94,10 +161,11 @@ function viewLearn(v){
     <button class="btn" id="lpr">✍️ Luyện bài tính tốc độ</button><button class="btn" id="lws">📄 Xuất phiếu bài tập</button></div>
    <p class="small muted" style="margin:6px 0 0">Video YouTube do người khác đăng: phụ huynh nên xem cùng bé và chọn kênh của thầy cô, trường học uy tín.</p></div>`;
   $$('[data-lm]',v).forEach(t=>t.onclick=()=>{ labStop(); LABS.mode=t.dataset.lm; viewLearn(v); });
-  $$('[data-lab]',v).forEach(b=>b.onclick=()=>{ labStop(); LABS.id=b.dataset.lab; viewLearn(v); });
+  $$('[data-lab]',v).forEach(b=>b.onclick=()=>{ LABS.cap=''; labStop(); LABS.id=b.dataset.lab; viewLearn(v); });
   $$('[data-pk]',v).forEach(r=>r.oninput=()=>{ LABS.p[r.dataset.pk]=+r.value; $('#pv-'+r.dataset.pk).textContent=NF(+r.value,2); LABS.t=Math.min(LABS.t,labScene().T); labDraw(); });
   $('#lplay').onclick=()=>{ LABS.run?labStop():labRun(); };
-  $('#lreset').onclick=()=>{ labStop(); LABS.t=0; labDraw(); };
+  $('#lstep').onchange=e=>LABS.steps=e.target.checked; $('#lnarr').onchange=e=>LABS.narr=e.target.checked;
+  $('#lreset').onclick=()=>{ LABS.cap=''; labStop(); LABS.t=0; labDraw(); };
   $('#lt').oninput=e=>{ labStop(); LABS.t=labScene().T*(+e.target.value)/1000; labDraw(); };
   $('#lspd').onchange=e=>LABS.spd=+e.target.value;
   $('#lsay').onclick=()=>{ try{ sayVi(L.name+'. '+L.idea); }catch(e){} };
@@ -106,26 +174,37 @@ function viewLearn(v){
   cleanup=()=>labStop(); const ro=()=>labDraw(); window.addEventListener('resize',ro); const oc=cleanup; cleanup=()=>{ oc(); window.removeEventListener('resize',ro); };
   labDraw();
 }
-function labScene(){ return LAB[LABS.id].make(LABS.p); }
+function labScene(){ const S=LAB[LABS.id].make(LABS.p); if(LABX[LABS.id]) LABX[LABS.id](LABS.p,S); return S; }
 function labRun(){ const S=labScene(); if(LABS.t>=S.T) LABS.t=0; LABS.run=true; LABS.last=performance.now(); const b=$('#lplay'); if(b) b.textContent='⏸ Dừng';
-  const step=now=>{ if(!LABS.run) return; const dt=(now-LABS.last)/1000; LABS.last=now; const S=labScene(); LABS.t=Math.min(S.T,LABS.t+dt*S.T/8*LABS.spd); labDraw(); if(LABS.t>=S.T){ labStop(); try{ beep(true); }catch(e){} return; } LABS.raf=requestAnimationFrame(step); };
+  LABS.cap='';
+  const step=now=>{ if(!LABS.run) return; const dt=(now-LABS.last)/1000; LABS.last=now; const S=labScene(); const t0=LABS.t; let t=Math.min(S.T,t0+dt*S.T/8*LABS.spd);
+    const cp=LABS.steps!==false&&(S.cps||[]).find(c=>c.t>t0+1e-9&&c.t<=t+1e-9);
+    if(cp){ LABS.t=cp.t; LABS.cap=cp.txt; labDraw(); labStop(true); try{ if(LABS.narr) sayVi(cp.txt.replace(/<[^>]+>/g,'')); }catch(e){} return; }
+    LABS.t=t; labDraw(); if(LABS.t>=S.T){ labStop(); try{ beep(true); }catch(e){} return; } LABS.raf=requestAnimationFrame(step); };
   LABS.raf=requestAnimationFrame(step); }
-function labStop(){ LABS.run=false; cancelAnimationFrame(LABS.raf); const b=$('#lplay'); if(b) b.textContent='▶ Chạy'; }
+function labStop(atCp){ LABS.run=false; cancelAnimationFrame(LABS.raf); const b=$('#lplay'); if(b){ let end=false; try{ end=LABS.t>=labScene().T-1e-9; }catch(e){} b.textContent=end?'⟲ Chạy lại':atCp?'▶ Tiếp':'▶ Chạy'; } const c=$('#lcap'); if(c){ c.innerHTML=LABS.cap?'⏸ '+LABS.cap:''; c.style.display=LABS.cap?'':'none'; } }
 function labCv(id){ const c=document.getElementById(id); if(!c) return null; const r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; c.width=Math.max(10,r.width*d); c.height=r.height*d; const g=c.getContext('2d'); g.scale(d,d); return {g,w:r.width,h:r.height}; }
 function labDraw(){ const S=labScene(), t=LABS.t; const A=labCv('labc'); if(!A) return; const {g,w,h}=A;
-  const pad=36, X=x=>pad+(w-2*pad)*x/S.L, lanes=Math.max(1,...S.bodies.map(b=>b.lane+1)), laneY=i=>h*0.42+i*48-(lanes-1)*24;
+  const pad=36, X=x=>pad+(w-2*pad)*x/S.L, lanes=Math.max(1,...S.bodies.map(b=>b.lane+1)), laneY=i=>(S.tl?h*0.36:h*0.42)+i*(lanes>2?40:48)-(lanes-1)*(lanes>2?20:24);
   g.clearRect(0,0,w,h); g.font='12px system-ui';
   if(S.water){ g.fillStyle='#cfe8ff'; g.fillRect(pad-10,laneY(0)-26,w-2*pad+20,52); g.fillStyle='#4a90d9'; const off=(t*40)%60;
     for(let x=pad+off;x<w-pad;x+=60){ g.fillText('→',x,laneY(0)+22); } g.fillText(`dòng nước ${S.water} km/h →`,pad,laneY(0)-30); }
   (S.regions||[]).forEach(r=>{ g.fillStyle='#d9c8a6'; g.fillRect(X(r.x0),laneY(0)+12,X(r.x1)-X(r.x0),10); g.fillStyle='#7a5c2e'; g.fillText(r.lb,X(r.x0),laneY(0)+38); });
   for(let i=0;i<lanes;i++){ g.strokeStyle='#9bb5a3'; g.setLineDash([6,6]); g.beginPath(); g.moveTo(pad,laneY(i)+12); g.lineTo(w-pad,laneY(i)+12); g.stroke(); g.setLineDash([]); }
+  S.bodies.forEach(b=>(b.segs||[]).forEach(sg=>{ const y=laneY(b.lane)+12; const xs=Math.min(sg.x0,sg.x1), xe=Math.max(sg.x0,sg.x1); const cur=b.x(t); const lo=Math.min(xe,Math.max(xs,Math.min(cur,xe))), seen=b.flip||b.flipAt!==undefined?[xs,xe]:[xs,Math.max(xs,Math.min(xe,cur))];
+    g.globalAlpha=.25; g.fillStyle=sg.c; g.fillRect(X(xs),y-3,X(xe)-X(xs),6); g.globalAlpha=1; g.fillRect(X(seen[0]),y-3,X(seen[1])-X(seen[0]),6); g.fillStyle=sg.c; g.font='bold 11px system-ui'; g.fillText(sg.lb,(X(xs)+X(xe))/2-12,y+16); g.font='12px system-ui'; }));
+  if(S.tl){ const rows=Math.max(1,...S.tl.map(z=>(z.row||0)+1)), ty=h-16-rows*16, TX=x=>pad+(w-2*pad)*x/S.T; g.font='10px system-ui';
+    g.fillStyle='#345'; g.fillText('⏱ thanh thời gian',pad,ty-4);
+    S.tl.forEach(z=>{ const y=ty+(z.row||0)*16; const done=Math.max(z.t0,Math.min(z.t1,t)); g.globalAlpha=.25; g.fillStyle=z.c; g.fillRect(TX(z.t0),y,TX(z.t1)-TX(z.t0),12); g.globalAlpha=1; g.fillRect(TX(z.t0),y,TX(done)-TX(z.t0),12); g.fillStyle='#fff'; if(TX(z.t1)-TX(z.t0)>50) g.fillText(z.lb,TX(z.t0)+4,y+10); });
+    g.strokeStyle='#000'; g.beginPath(); g.moveTo(TX(t),ty-2); g.lineTo(TX(t),ty+rows*16); g.stroke(); g.font='12px system-ui'; }
   (S.marks||[]).forEach(m=>{ g.strokeStyle=m.hot?'#e0245e':'#567'; g.beginPath(); g.moveTo(X(m.x),18); g.lineTo(X(m.x),h-14); g.stroke(); g.fillStyle=m.hot?'#e0245e':'#345'; g.fillText(m.lb,X(m.x)-10,14); });
   g.fillStyle='#345'; g.fillText('0',pad-4,h-2); g.fillText(NF(S.L,0)+' '+S.u,w-pad-24,h-2);
   S.bodies.forEach(b=>{ const x=b.x(t), y=laneY(b.lane);
     if(b.len){ g.fillStyle='#2f6f4f'; g.fillRect(X(x-b.len),y-4,X(x)-X(x-b.len),14); g.fillStyle='#fff'; g.fillText(`tàu ${b.len} m`,X(x-b.len)+4,y+7); }
     g.save(); g.font='26px system-ui'; g.translate(X(x),y+4); const back=b.flip||(b.flipAt!==undefined&&t>b.flipAt); if(!back) g.scale(-1,1); g.textAlign='center'; g.fillText(b.emo,0,0); g.restore();
-    g.fillStyle='#234'; g.font='11px system-ui'; g.fillText(`${b.name}: ${NF(x,1)} ${S.u}`,Math.min(Math.max(pad,X(x)-30),w-150),y-20); g.font='12px system-ui'; });
+    const bi=S.bodies.indexOf(b); g.fillStyle='#234'; g.font='11px system-ui'; g.fillText(`${b.name}: ${NF(x,1)} ${S.u}`,Math.min(Math.max(pad,X(x)-30),w-150),bi%2?y+32:y-20); g.font='12px system-ui'; });
   g.fillStyle='#000'; g.font='bold 14px system-ui'; g.fillText(`t = ${NF(t,2)} ${S.tu}`,w-pad-80,16);
+  if(S.end&&t>=S.T-1e-9){ const mx=X(S.bodies[0].x(t)); g.font='bold 18px system-ui'; g.fillStyle='#e0245e'; g.textAlign='center'; g.fillText(S.end,Math.min(w-80,Math.max(80,mx)),36); g.textAlign='left'; const ly=S.bodies.map(b=>laneY(b.lane)); g.beginPath(); g.ellipse(mx,(Math.min(...ly)+Math.max(...ly))/2+4,26,(Math.max(...ly)-Math.min(...ly))/2+24,0,0,7); g.strokeStyle='#e0245e'; g.lineWidth=3; g.stroke(); g.lineWidth=1; }
   // đồ thị s–t
   const B=labCv('labg'); if(B){ const {g:q,w:W,h:H}=B, l=46,r=14,tp=24,bt=30, TX=x=>l+(W-l-r)*x/S.T, SY=y=>H-bt-(H-tp-bt)*y/S.L;
     q.clearRect(0,0,W,H); q.strokeStyle='#999'; q.beginPath(); q.moveTo(l,tp); q.lineTo(l,H-bt); q.lineTo(W-r,H-bt); q.stroke(); q.fillStyle='#345'; q.font='11px system-ui';
