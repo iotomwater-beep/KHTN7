@@ -183,6 +183,43 @@ CGADD('ly7-tau',3,()=>{ const Lt=PK([100,120,150]), Lh=PK([500,600,800,1000]), v
  return {q:`Một đoàn tàu dài ${Lt} m chạy ${v} km/h qua một đường hầm dài ${Lh} m. Toàn bộ đoàn tàu nằm trọn trong hầm trong bao lâu?`,a,u:'s',d:2,
   steps:[`Đổi v = ${NF(vs)} m/s.`,'Tàu nằm trọn trong hầm từ lúc toa cuối vào hầm đến lúc đầu tàu ra khỏi hầm: quãng = chiều dài hầm − chiều dài tàu.',`t = (${Lh} − ${Lt}) : ${NF(vs)} = ${NF(a)} s.`],w:[(Lh+Lt)/vs,Lh/vs,Lt/vs]}; });
 
+// ---- Bổ sung theo sách tham khảo: nửa thời gian, khoảng cách cùng chiều, xuất phát lệch giờ, vtb nhiều chặng, thuyền trôi
+CGADD('ly7-vtb',2,()=>{ const v1=PK([30,40,50,60]), v2=PK([20,40,60,70,80].filter(x=>x!==v1)); const a=(v1+v2)/2;
+ return {q:`Một ô tô chuyển động trong nửa thời gian đầu với tốc độ ${v1} km/h, nửa thời gian sau với tốc độ ${v2} km/h. Tính tốc độ trung bình của ô tô trên cả quãng đường.`,a,u:'km/h',d:2,
+  steps:['Gọi nửa thời gian là t: s₁ = '+v1+'t; s₂ = '+v2+'t.',`v_tb = (s₁ + s₂) / 2t = (${v1}t + ${v2}t) / 2t = (${v1} + ${v2}) / 2 = ${NF(a)} km/h.`,'Chú ý: chỉ khi chia NỬA THỜI GIAN mới được lấy trung bình cộng hai tốc độ (khác với chia nửa quãng đường).'],w:[2*v1*v2/(v1+v2),v1+v2,Math.abs(v1-v2)]}; });
+CGADD('ly7-gap',1,()=>{ const v1=PK([10,12,14]), v2=v1+PK([2,3,4,6]), t=PK([20,30,40,45,60]); const a=(v2-v1)*t/60;
+ return {q:`An và Nhi cùng đạp xe từ siêu thị về nhà trên cùng một con đường, cùng lúc xuất phát. Tốc độ của An là ${v1} km/h, của Nhi là ${v2} km/h. Sau ${t} phút hai bạn cách nhau bao nhiêu km?`,a,u:'km',d:2,
+  steps:[`Đổi ${t} phút = ${NF(t/60,3)} h.`,`s_An = ${v1} · ${NF(t/60,3)} = ${NF(v1*t/60)} km; s_Nhi = ${v2} · ${NF(t/60,3)} = ${NF(v2*t/60)} km.`,`Khoảng cách: Δs = ${NF(v2*t/60)} − ${NF(v1*t/60)} = ${NF(a)} km.`],w:[(v1+v2)*t/60,v2*t/60,(v2-v1)*t]}; });
+const LECH=[[35,60,1],[30,50,1],[40,60,1],[36,54,0.5],[30,45,1],[40,50,0.5]];
+CGADD('ly7-gap',2,()=>{ const [v1,v2,d]=PK(LECH); const tc=v2*d/(v2-v1); const T=PK([d+0.5,d+1].filter(x=>x<tc)); const a=v1*T-v2*(T-d);
+ return {q:`Lúc 7 giờ, một xe máy xuất phát từ A với tốc độ ${v1} km/h. Sau ${NF(d)} h, một ô tô cũng xuất phát từ A đuổi theo xe máy với tốc độ ${v2} km/h. Sau ${NF(T)} h kể từ khi xe máy xuất phát, xe máy và ô tô cách nhau bao nhiêu km?`,a,u:'km',d:2,
+  steps:[`Xe máy đi được: ${v1} · ${NF(T)} = ${NF(v1*T)} km.`,`Ô tô mới đi được ${NF(T-d)} h: ${v2} · ${NF(T-d)} = ${NF(v2*(T-d))} km.`,`Khoảng cách: ${NF(v1*T)} − ${NF(v2*(T-d))} = ${NF(a)} km.`],w:[v1*T-v2*T,v1*d,v2*(T-d)]}; });
+CGADD('ly7-gap',3,()=>{ const [v1,v2,d]=PK(LECH); const tc=v2*d/(v2-v1), s=v1*tc; const h=7+tc, hh=Math.floor(h), mm=Math.round((h-hh)*60);
+ return {q:`Lúc 7 giờ, một xe máy xuất phát từ A với tốc độ ${v1} km/h. Sau ${NF(d)} h, một ô tô cũng xuất phát từ A đuổi theo với tốc độ ${v2} km/h. Chỗ ô tô đuổi kịp xe máy cách A bao nhiêu km?`,a:s,u:'km',d:2,
+  steps:[`Gọi t₁ là thời gian xe máy đi đến lúc gặp: ô tô đi t₂ = t₁ − ${NF(d)} (h).`,`Gặp nhau khi s₁ = s₂: ${v1}t₁ = ${v2}(t₁ − ${NF(d)}) → t₁ = ${v2} · ${NF(d)} / (${v2} − ${v1}) = ${NF(tc)} h.`,`Vị trí gặp cách A: s = ${v1} · ${NF(tc)} = ${NF(s)} km (lúc ${hh} giờ ${mm} phút).`],w:[v2*tc,v1*(tc-d),v1*d*2]}; });
+CGADD('ly7-gap',2,()=>{ const AB=PK([20,30,40,45,60]), v1=PK([50,60,70]), v2=PK([20,30,40]); const t=AB/(v1-v2);
+ return {q:`Hai ô tô cùng khởi hành tại A và B cách nhau ${AB} km, chuyển động cùng chiều theo hướng từ A đến B. Xe từ A có tốc độ ${v1} km/h, xe từ B có tốc độ ${v2} km/h. Sau bao nhiêu phút hai xe gặp nhau?`,a:t*60,u:'phút',d:2,
+  steps:[`Cùng chiều: sau mỗi giờ xe A rút ngắn khoảng cách ${v1} − ${v2} = ${v1-v2} km.`,`t = ${AB} : ${v1-v2} = ${NF(t,3)} h = ${NF(t*60)} phút.`],w:[AB/(v1+v2)*60,t,AB/v1*60]}; });
+CGADD('ly7-gap',3,()=>{ const AB=PK([20,30,40,60]), v1=PK([50,60,70]), v2=PK([20,30,40]); const t=AB/(v1-v2), x=v1*t;
+ return {q:`Hai xe cùng khởi hành tại A và B cách nhau ${AB} km, chạy cùng chiều từ A về phía B với tốc độ ${v1} km/h (xe từ A) và ${v2} km/h (xe từ B). Chỗ hai xe gặp nhau cách A bao nhiêu km?`,a:x,u:'km',d:2,
+  steps:[`t = ${AB} / (${v1} − ${v2}) = ${NF(t,3)} h.`,`Xe từ A đi được: ${v1} · ${NF(t,3)} = ${NF(x)} km → chỗ gặp cách A ${NF(x)} km (cách B ${NF(x-AB)} km).`],w:[x-AB,v2*t,AB/(v1+v2)*v1]}; });
+CGADD('ly7-vtb',3,()=>{ const v1=PK([40,60]), [v2,v3]=PK([[15,45],[20,40],[30,50],[20,60]]); const vp=(v2+v3)/2, a=2*v1*vp/(v1+vp);
+ return {q:`Một ô tô chuyển động trên nửa đầu đoạn đường với tốc độ ${v1} km/h. Phần còn lại, nó chuyển động với tốc độ ${v2} km/h trong nửa thời gian đầu và ${v3} km/h trong nửa thời gian sau. Tìm tốc độ trung bình của ô tô trên cả đoạn đường.`,a,u:'km/h',d:2,
+  steps:[`Nửa đoạn sau chia đôi thời gian → tốc độ trung bình đoạn sau v′ = (${v2} + ${v3}) / 2 = ${NF(vp)} km/h.`,`Cả đoạn đường gồm hai nửa quãng: v_tb = 2 · ${v1} · ${NF(vp)} / (${v1} + ${NF(vp)}) = ${NF(a)} km/h.`],w:[(v1+v2+v3)/3,(v1+vp)/2,vp]}; });
+CGADD('ly7-vtb',3,()=>{ const v1=PK([20,30,40,60]), [v2,v3]=PK([[30,15],[45,30],[40,10],[20,50]]); const vp=(2*v2+v3)/3, a=3*v1*vp/(vp+2*v1);
+ return {q:`Một người đi từ A đến B. 1/3 quãng đường đầu người đó đi với tốc độ ${v1} km/h; trên quãng đường còn lại, 2/3 thời gian đầu đi với tốc độ ${v2} km/h, thời gian cuối đi với tốc độ ${v3} km/h. Tính tốc độ trung bình của người đó trên cả quãng đường.`,a,u:'km/h',d:2,
+  steps:[`Quãng còn lại (2/3 đường): 2/3 thời gian đi ${v2}, 1/3 thời gian đi ${v3} → v′ = (2 · ${v2} + ${v3}) / 3 = ${NF(vp)} km/h.`,`Tổng thời gian: (s/3)/${v1} + (2s/3)/${NF(vp)}.`,`v_tb = 3 · ${v1} · ${NF(vp)} / (${NF(vp)} + 2 · ${v1}) = ${NF(a)} km/h.`],w:[(v1+v2+v3)/3,(v1+2*vp)/3,(v1+vp)/2]}; });
+const UMS=[[1.39,5],[0.83,3],[1.11,4],[1.67,6]];
+CGADD('ly7-song',2,()=>{ const D=PK([45,60,90,120]), vb=PK([20,25,30]), [ums,uk]=PK(UMS); const a=D/(vb-uk);
+ return {q:`Một ca nô chạy giữa hai bến sông cách nhau ${D} km. Tốc độ của ca nô đối với nước là ${vb} km/h, tốc độ nước chảy là ${NF(ums)} m/s. Tìm thời gian ca nô đi ngược dòng từ bến này tới bến kia.`,a,u:'h',d:2,
+  steps:[`Đổi tốc độ nước: ${NF(ums)} m/s · 3,6 ≈ ${uk} km/h.`,`v_ngược = ${vb} − ${uk} = ${vb-uk} km/h.`,`t = ${D} : ${vb-uk} = ${NF(a)} h.`],w:[D/(vb+uk),D/(vb-ums),D/vb]}; });
+CGADD('ly7-song',3,()=>{ const D=PK([45,60,90,120]), vb=PK([20,25,30]), [ums,uk]=PK(UMS); const a=D/(vb-uk)+D/(vb+uk);
+ return {q:`Một ca nô chạy giữa hai bến sông cách nhau ${D} km, tốc độ ca nô đối với nước là ${vb} km/h, nước chảy với tốc độ ${NF(ums)} m/s. Không nghỉ ở bến, tính thời gian ca nô đi và về.`,a,u:'h',d:2,
+  steps:[`Đổi ${NF(ums)} m/s ≈ ${uk} km/h.`,`Xuôi: ${D} : (${vb} + ${uk}) = ${NF(D/(vb+uk))} h; ngược: ${D} : (${vb} − ${uk}) = ${NF(D/(vb-uk))} h.`,`Tổng: ${NF(a)} h.`],w:[2*D/vb,2*D/(vb-uk),D/(vb-uk)]}; });
+CGADD('ly7-song',3,()=>{ const [t1,t2]=PK([[2,3],[1,2],[3,4],[2,4],[1,1.5],[1.5,2.5]]); const a=2*t1*t2/(t2-t1);
+ return {q:`Một chiếc thuyền khi xuôi dòng mất ${NF(t1)} giờ, ngược dòng mất ${NF(t2)} giờ trên cùng một quãng sông. Hỏi nếu thuyền tắt máy, trôi theo dòng nước trên quãng đường đó thì mất bao nhiêu giờ?`,a,u:'h',d:2,
+  steps:[`Gọi quãng sông là s: v + u = s/${NF(t1)}; v − u = s/${NF(t2)} (v: tốc độ thuyền, u: tốc độ nước).`,`Trừ vế: 2u = s/${NF(t1)} − s/${NF(t2)} → u = s(${NF(t2)} − ${NF(t1)}) / (2 · ${NF(t1)} · ${NF(t2)}).`,`Thời gian trôi: t = s / u = 2 · ${NF(t1)} · ${NF(t2)} / (${NF(t2)} − ${NF(t1)}) = ${NF(a)} h.`],w:[t2-t1,t1+t2,(t1+t2)/2]}; });
+
 // ====================== TOÁN LÝ – MỞ RỘNG ======================
 CGADD('ly8-D',1,()=>{ const D=PK([2.7,7.8,8.9,11.3,1,0.8]), V=PK([10,20,25,40,50]); const m=D*V;
  return {q:`Một vật đặc có khối lượng ${NF(m)} g, thể tích ${V} cm³. Tính khối lượng riêng của vật ra kg/m³.`,a:D*1000,u:'kg/m³',d:0,

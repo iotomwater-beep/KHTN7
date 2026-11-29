@@ -46,7 +46,12 @@ function pool(f){ // f: {chs:[], lvs:[], mine:'all'|'only'|'none', srcs:[]}
 function prep(q){ // xáo đáp án → {.., opts, ans}
   const idx=shuffle([0,1,2,3].slice(0,q.opts.length)); return Object.assign({},q,{opts:idx.map(i=>q.opts[i]),ans:idx.indexOf(0)});
 }
-function makeDeck(f,n){ // trộn câu có sẵn + câu sinh tự động
+// Tăng dần độ khó: đầu buổi câu cơ bản, giữa buổi tư duy, cuối buổi HSG (m = số câu dự kiến)
+function rampDeck(arr,m){ m=Math.max(3,m||arr.length); const bk={1:[],2:[],3:[]}; arr.forEach(q=>(bk[q.lv]||bk[1]).push(q)); const out=[];
+  for(let i=0;i<arr.length;i++){ const want=Math.min(3,1+Math.floor(3*i/m)); const order=[want,want-1,want+1,want-2,want+2].filter(l=>l>=1&&l<=3);
+    const l=order.find(l=>bk[l].length); if(!l) break; out.push(bk[l].shift()); } return out; }
+function makeDeck(f,n){ const d=makeDeck0(f,n); return f.ramp===false?d:rampDeck(d,f.rampLen||n); }
+function makeDeck0(f,n){ // trộn câu có sẵn + câu sinh tự động
   if(f.bank==='calc') return calcDeck({trs:f.trs,grs:f.grs,lvs:f.lvs},n).map(calcToMCQ).map(prep);
   const base=shuffle(pool(f)); const out=[]; let bi=0, guard=0;
   while(out.length<n && guard++<n*6){
@@ -62,7 +67,8 @@ function lvTag(q){ const L=LEVELS[q.lv]||LEVELS[1]; return `${q.gr?`<span class=
 
 // ----- Bộ lọc chung (chương / mức / nguồn)
 function filterUI(id,f){ if(['af','hf','tf'].includes(id)) f.allowMix=1; return `<div id="${id}">${filterInner(f)}</div>`; }
-function filterInner(f){
+function filterInner(f){ return filterInner0(f)+`<div class="row" style="margin-top:8px"><span class="tog ${f.ramp!==false?'on':''}" data-ramp="1">📈 Tăng dần độ khó (dễ → khó)</span><span class="small muted">Bật: câu đầu cơ bản, càng về sau càng khó, cuối là câu HSG.</span></div>`; }
+function filterInner0(f){
   f.bank=f.bank||'khtn'; f.chs=f.chs||[]; f.lvs=f.lvs||[]; f.mine=f.mine||'all'; f.trs=f.trs||[]; f.grs=f.grs||['7'];
   const bank=`<label class="f">Kho câu hỏi</label><div class="row"><span class="tog ${f.bank==='khtn'?'on':''}" data-bank="khtn">📘 Trắc nghiệm KHTN 7</span><span class="tog ${f.bank==='calc'?'on':''}" data-bank="calc">🧮 Bài tính Lý · Hóa · Sinh</span>${f.allowMix?`<span class="tog ${f.bank==='mix'?'on':''}" data-bank="mix">🎯 Trộn: Trắc nghiệm + Bài tính về đích</span>`:''}</div>`;
   f.clvs=f.clvs||[];
@@ -76,7 +82,7 @@ function filterInner(f){
   if(f.bank==='calc') return bank+`<label class="f">Môn (bỏ trống = trộn)</label><div class="row">${Object.entries(CALC_TR).map(([k,t])=>`<span class="tog ${f.trs.includes(k)?'on':''}" data-tr="${k}">${t.ic} ${t.name}</span>`).join('')}</div>
    <label class="f">Khối</label><div class="row">${Object.entries(CALC_GR).map(([k,t])=>`<span class="tog ${f.grs.includes(k)?'on':''}" data-gr="${k}">${t}${k!=='7'?' (mở rộng)':''}</span>`).join('')}</div>
    <label class="f">Mức (bỏ trống = trộn)</label><div class="row">${[1,2,3].map(l=>`<span class="tog ${f.lvs.includes(l)?'on':''}" data-lv="${l}">${LVN[l]}</span>`).join('')}</div>
-   <p class="small muted">Bài tính: trắc nghiệm 4 đáp số (có đáp số sai theo lỗi thường gặp) hoặc tự điền đáp số. Thời gian mỗi câu: cơ bản 60 s, tư duy 90 s, HSG 120 s (có thể nhân thêm).</p>`;
+   <p class="small muted">Bài tính: trắc nghiệm 4 đáp số (có đáp số sai theo lỗi thường gặp) hoặc tự điền đáp số. Thời gian mỗi câu: cơ bản 90 s, tư duy 150 s, HSG 210 s (có thể nhân thêm).</p>`;
   return bank+`<label class="f">Chương (bỏ trống = tất cả)</label><div class="row">${CHAPTERS.map(c=>`<span class="tog ${f.chs.includes(c.id)?'on':''}" data-ch="${c.id}">${c.ic} ${c.short}</span>`).join('')}</div>
   <label class="f">Mức độ (bỏ trống = trộn)</label><div class="row">${[1,2,3].map(l=>`<span class="tog ${f.lvs.includes(l)?'on':''}" data-lv="${l}">${LEVELS[l].name}</span>`).join('')}</div>
   <label class="f">Nguồn câu hỏi</label><div class="row">${[['all','Câu có sẵn + câu của tôi'],['none','Chỉ câu có sẵn'],['only',`Chỉ câu của tôi (${DB.myQ.length})`],['class',`📚 Chỉ câu của lớp (${DB.myQ.filter(q=>q.shared).length})`]].map(([v,t])=>`<span class="tog ${f.mine===v?'on':''}" data-mine="${v}">${t}</span>`).join('')}</div>`;
@@ -90,6 +96,7 @@ function bindFilter(id,f,onchg){
   $$('[data-gr]',r).forEach(t=>t.onclick=()=>tgl(f.grs,t.dataset.gr,t));
   $$('[data-lv]',r).forEach(t=>t.onclick=()=>tgl(f.lvs,+t.dataset.lv,t));
   $$('[data-clv]',r).forEach(t=>t.onclick=()=>tgl(f.clvs,+t.dataset.clv,t));
+  $$('[data-ramp]',r).forEach(t=>t.onclick=()=>{ f.ramp=f.ramp===false; t.classList.toggle('on',f.ramp!==false); onchg&&onchg(); });
   $$('[data-mine]',r).forEach(t=>t.onclick=()=>{ f.mine=t.dataset.mine; $$('[data-mine]',r).forEach(x=>x.classList.toggle('on',x===t)); onchg&&onchg(); });
 }
 

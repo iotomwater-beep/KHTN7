@@ -14,8 +14,9 @@ class Match{
   constructor(cfg){ // cfg: {seats:{A1:{..},B1:{..},..}, target, filter, noDraw, onUpdate, onEnd}
     this.cfg=cfg; this.seats=cfg.seats; this.score={A:0,B:0}; this.qi=-1; this.q=null; this.phase='ready';
     this.cap=cfg.target*2+6; this.timers=[]; this.history=[]; this.extra=0; const f=cfg.filter||{};
-    if(f.bank==='mix'){ this.deck=makeDeck(Object.assign({},f,{bank:'khtn'}),this.cap+20); this.cdeck=calcDeck({trs:f.trs,grs:f.grs,lvs:f.clvs},this.cap+20).map(calcToMCQ).map(prep); this.ti=0; this.ci=0; }
-    else this.deck=makeDeck(f,this.cap+20);
+    const rl=Math.round(cfg.target*1.7)+1; // số câu dự kiến của một trận để tăng độ khó cho vừa
+    if(f.bank==='mix'){ this.deck=makeDeck(Object.assign({},f,{bank:'khtn',rampLen:rl}),this.cap+20); this.cdeck=calcDeck({trs:f.trs,grs:f.grs,lvs:f.clvs},this.cap+20).map(calcToMCQ).map(prep); if(f.ramp!==false) this.cdeck=rampDeck(this.cdeck,4); this.ti=0; this.ci=0; }
+    else this.deck=makeDeck(Object.assign({},f,{rampLen:rl}),this.cap+20);
     this.star={A:0,B:0}; this.starOn={};
     this.items=!!cfg.items&&Object.values(this.seats).some(s=>s&&s.kind==='bot'); this.itUsed={}; this.cut={}; this.shOn={};
   }
@@ -187,5 +188,5 @@ function viewArena(v){ musicStop();
   $('#anp').onclick=()=>profileDialog(()=>viewArena(v));
   bindFilter('af',ARF);
   $('#ago').onclick=()=>{ const vals=two?{A1:S.A1,A2:S.A2,B1:S.B1,B2:S.B2}:{A1:S.A1,B1:S.B1};
-    startLocalMatch(v,vals,{target:ARF.target,filter:{bank:ARF.bank,chs:ARF.chs,lvs:ARF.lvs,mine:ARF.mine,trs:ARF.trs,grs:ARF.grs,tmul:ARF.tmul,calcIn:ARF.calcIn,clvs:ARF.clvs,star:ARF.star},items:true,spin:true}); };
+    startLocalMatch(v,vals,{target:ARF.target,filter:{bank:ARF.bank,chs:ARF.chs,lvs:ARF.lvs,mine:ARF.mine,trs:ARF.trs,grs:ARF.grs,tmul:ARF.tmul,calcIn:ARF.calcIn,clvs:ARF.clvs,star:ARF.star,ramp:ARF.ramp},items:true,spin:true}); };
 }
