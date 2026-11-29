@@ -3,7 +3,7 @@
 const FB_DEFAULT={apiKey:"AIzaSyB-tjtnkJT9rIKBRIUDGAPRaRIn2b4fKRc",authDomain:"phan-cuong.firebaseapp.com",
   databaseURL:"https://phan-cuong-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"phan-cuong",
   storageBucket:"phan-cuong.firebasestorage.app",messagingSenderId:"55335718412",appId:"1:55335718412:web:ec4be30ecac7d7bb4aa829"};
-const FBV='10.12.2'; let FB=null, FBUID=null, FBP=null;
+const FBV='10.12.2'; let FB=null, FBUID=null, FBP=null, FBA=null;
 function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('Không tải được '+src)); document.head.appendChild(s); }); }
 function fbInit(){
   if(FBP) return FBP;
@@ -11,7 +11,9 @@ function fbInit(){
     const base=`https://www.gstatic.com/firebasejs/${FBV}/`;
     await loadScript(base+'firebase-app-compat.js'); await loadScript(base+'firebase-auth-compat.js'); await loadScript(base+'firebase-database-compat.js');
     const cfg=DB.fb||FB_DEFAULT; const app=firebase.apps.length?firebase.app():firebase.initializeApp(cfg);
-    const cred=await firebase.auth(app).signInAnonymously(); FBUID=cred.user.uid; FB=firebase.database(app); return FB;
+    const au=firebase.auth(app); FBA=au;
+    const cur=await new Promise(ok=>{ const un=au.onAuthStateChanged(u=>{ un(); ok(u); }); });
+    const u=cur||(await au.signInAnonymously()).user; FBUID=u.uid; FB=firebase.database(app); return FB;
   })().catch(e=>{ FBP=null; throw e; });
   return FBP;
 }
@@ -157,3 +159,17 @@ function guestView(v){
   if(!ON.keyBound){ ON.keyBound=true; const kh=e=>{ if(TAB!=='online'||ON.role!=='guest') return; if('1234'.includes(e.key)){ const gg=ON.room&&ON.room.g; if(gg) { const btn=$$('[data-c]')[+e.key-1]; if(btn&&!btn.disabled) btn.click(); } } };
     document.addEventListener('keydown',kh); ON.offs.push(()=>document.removeEventListener('keydown',kh)); }
 }
+
+// ===== Đăng nhập Google cho người lớn (quản lý, giáo viên, phụ huynh, thủ quỹ) =====
+// Liên kết tài khoản ẩn danh hiện tại với Google nên GIỮ NGUYÊN mã người dùng (uid): lớp cũ vẫn nhận chủ.
+// Đăng nhập Google trên máy khác cũng ra cùng uid → quyền đi theo người, không theo máy.
+function gUser(){ const u=FBA&&FBA.currentUser; return u&&!u.isAnonymous?u:null; }
+async function gLogin(){ await fbInit(); const pv=new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'});
+  const u=FBA.currentUser; let res;
+  try{ res=u&&u.isAnonymous?await u.linkWithPopup(pv):await FBA.signInWithPopup(pv); }
+  catch(e){ if(e.code==='auth/credential-already-in-use'&&e.credential){ res=await FBA.signInWithCredential(e.credential); } else throw e; }
+  FBUID=FBA.currentUser.uid; return FBA.currentUser; }
+async function gLogout(){ await fbInit(); await FBA.signOut(); const u=(await FBA.signInAnonymously()).user; FBUID=u.uid; }
+function gErr(e){ const c=e&&e.code||''; return c==='auth/unauthorized-domain'?'Tên miền này chưa được phép đăng nhập Google. Vào Firebase Console → Authentication → Settings → Authorized domains, thêm khtn7-dautruongnhi.vercel.app.'
+  :c==='auth/operation-not-allowed'?'Chưa bật đăng nhập Google. Vào Firebase Console → Authentication → Sign-in method → bật Google.'
+  :c==='auth/popup-blocked'?'Trình duyệt chặn cửa sổ đăng nhập – cho phép popup rồi bấm lại.':c==='auth/popup-closed-by-user'?'Đã đóng cửa sổ đăng nhập.':'Chưa đăng nhập được: '+(c||e.message); }

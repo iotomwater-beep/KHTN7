@@ -1,0 +1,86 @@
+// LUẬT BẢO MẬT – KHTN·7 Đấu trường (dự án phan-cuong)
+// • Phòng đấu online (mã 5 số): giữ như cũ, ai đăng nhập (kể cả ẩn danh) cũng dùng được.
+// • Lớp học (mã 6 số): quản lý / giáo viên / phụ huynh / thủ quỹ / học sinh – mỗi nhánh một quyền.
+// • Muốn quay lại như cũ: dán lại luật cũ đã sao lưu rồi bấm Publish.
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.length != 6",
+        ".write": "auth != null && $code.length != 6",
+        "info": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())))"
+        },
+        "inv": {
+          ".read": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))",
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))"
+        },
+        "invk": {
+          ".read": false,
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))"
+        },
+        "ownk": {
+          ".read": false,
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))"
+        },
+        "own": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('rooms').child($code).child('ownk').child(newData.val()).exists()"
+          }
+        },
+        "acl": {
+          ".read": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || (auth.uid === $uid && (!newData.exists() || (!data.exists() && !root.child('rooms').child($code).child('revu').child(auth.uid).exists() && newData.child('k').isString() && (newData.child('role').val() === 'gv' || newData.child('role').val() === 'ph') && root.child('rooms').child($code).child('invk').child(newData.child('k').val()).val() === newData.child('role').val()))))"
+          }
+        },
+        "quy": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))"
+        },
+        "revoked": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))"
+        },
+        "revu": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase()))"
+        },
+        "staff": {
+          ".read": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('acl').child(auth.uid).exists())",
+          "$pid": {
+            ".write": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || (root.child('rooms').child($code).child('acl').child(auth.uid).exists() && (!data.exists() || !data.child('u').exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)))"
+          }
+        },
+        "m": {
+          ".read": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('acl').child(auth.uid).exists())",
+          "$pid": {
+            ".read": "auth != null && data.child('u').val() === auth.uid",
+            ".write": "auth != null && root.child('rooms').child($code).child('info').exists() && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || ((!data.exists() || !data.child('u').exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)))"
+          }
+        },
+        "q": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('acl').child(auth.uid).child('role').val() === 'gv')"
+        },
+        "inbox": {
+          ".read": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('acl').child(auth.uid).child('role').val() === 'gv')",
+          "$k": {
+            ".write": "auth != null && (((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('acl').child(auth.uid).child('role').val() === 'gv') || (!data.exists() && newData.exists()))"
+          }
+        },
+        "fund": {
+          ".read": "auth != null && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('acl').child(auth.uid).exists())",
+          "$id": {
+            ".write": "auth != null && newData.exists() && ((root.child('rooms').child($code).child('info').child('owner').val() === auth.uid || root.child('rooms').child($code).child('own').child(auth.uid).exists() || (auth.token.email != null && root.child('rooms').child($code).child('info').child('oe').val() === auth.token.email.toLowerCase())) || root.child('rooms').child($code).child('quy').child(auth.uid).exists())",
+            ".validate": "newData.hasChildren(['k','a','d','t']) && newData.child('a').isNumber() && newData.child('a').val() >= 0 && (newData.child('k').val() === 'thu' || newData.child('k').val() === 'chi')"
+          }
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ function fundHTML(code,canEdit){
   const months=[...new Set(rows.map(r=>{ const d=new Date(r.d); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }))];
   const shown=rows.filter(r=>{ if(ym==='all') return true; const d=new Date(r.d); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===ym; });
   const batches={}; rows.forEach(r=>{ if(r.b&&!r.void){ (batches[r.b]=batches[r.b]||{name:r.bn||r.note,per:r.per||r.a,paid:new Set(),sum:0}); if(r.sid) batches[r.b].paid.add(r.sid); batches[r.b].sum+=r.a; } });
-  const stu=CV.data||{}, nStu=Object.keys(stu).length, qn=Object.keys((CV.info||{}).quy||{}).length;
+  const stu=CV.data||{}, nStu=Object.keys(stu).length, qn=Object.keys(CV.quy||{}).length;
   return `<div class="card" id="fundcard"><div class="row between"><h3 style="margin:0">💰 Sổ quỹ lớp</h3><span class="small muted">${canEdit?'Bạn được ghi sổ':'Chỉ xem'} · app không thu tiền, chỉ ghi chép công khai</span></div>
    <div class="grid g3" style="margin-top:10px"><div class="tile"><div class="small muted">Tổng thu</div><b style="font-size:20px;color:var(--ok)">${money(T.thu)}</b></div><div class="tile"><div class="small muted">Tổng chi</div><b style="font-size:20px;color:var(--bad)">${money(T.chi)}</b></div><div class="tile"><div class="small muted">Số dư</div><b style="font-size:22px;color:var(--pri)">${money(T.du)}</b></div></div>
    ${canEdit?`<div class="row" style="margin-top:10px"><button class="btn pri" id="fthu">＋ Ghi thu</button><button class="btn" id="fchi">－ Ghi chi</button><button class="btn" id="fdot">📋 Mở đợt thu theo danh sách</button><span style="flex:1"></span><button class="btn ghost sm" id="fcsv">⬇️ Xuất Excel</button></div>`
@@ -80,4 +80,4 @@ function bindFund(v,code,canEdit){ if(!$("#fundcard",v)) return;
 }
 function fundListen(code){ const r=FB.ref(`rooms/${code}/fund`); const h=r.on('value',s=>{ CV.fund=s.val()||{}; CV.redraw&&CV.redraw(); }); return ()=>{ r.off('value',h); CV.fund=null; }; }
 // Giao / bỏ quyền thủ quỹ cho một phụ huynh (chỉ quản lý)
-async function setTreasurer(code,pid,on){ await FB.ref(`rooms/${code}/info/quy/${pid}`).set(on?Date.now():null); toast(on?'Đã giao quyền thủ quỹ':'Đã bỏ quyền thủ quỹ'); }
+async function setTreasurer(code,uid,on){ await FB.ref(`rooms/${code}/quy/${uid}`).set(on?Date.now():null); toast(on?'Đã giao quyền thủ quỹ':'Đã bỏ quyền thủ quỹ'); }
