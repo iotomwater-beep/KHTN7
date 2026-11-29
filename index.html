@@ -2351,7 +2351,9 @@ async function classSync(){
   try{ localStorage.setItem(LSK,JSON.stringify(DB)); }catch(e){}
 }
 const ROLE_N={hs:'học sinh',gv:'giáo viên',ph:'phụ huynh',owner:'quản lý'};
-const ROLE_B={gv:'🧑‍🏫 Giáo viên',ph:'👪 Phụ huynh',owner:'⭐ Quản lý'};
+const ROLE_B={gv:'🧑‍🏫 Giáo viên',ph:'👪 Phụ huynh',owner:'⭐ Quản lý',quy:'💰 Thủ quỹ'};
+async function sha(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('khtn7:'+t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+const ownKey=()=>invCode()+'-'+invCode();
 const invCode=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
 function memberHTML(r){
   return `<div class="row small"><span class="chip">ELO ${r.elo}</span><span class="chip">T ${r.w} · H ${r.d} · B ${r.l}</span><span class="chip">${(r.log&&r.log[0])?'Luyện '+ago(r.log[0].t):'Chưa luyện'}</span></div>
@@ -2383,7 +2385,7 @@ function viewClass(v){
    <div class="card"><h3>⭐ Quản lý lớp (người tạo lớp)</h3>
     ${DB.adminClasses.length?DB.adminClasses.map(c=>`<div class="mrow"><div><b>${esc(c.name)}</b><div class="small muted">Mã lớp <b>${c.code}</b></div></div><div class="row"><button class="btn sm pri" data-open="${c.code}">Xem lớp</button><button class="btn sm ghost" data-forget="${c.code}">Ẩn</button></div></div>`).join(''):'<p class="small muted">Chưa có lớp nào trên máy này.</p>'}
     <label class="f">Tên lớp mới ${p?`<span class="muted">– hồ sơ quản lý: ${p.emo} ${esc(p.name)}</span>`:''}</label><div class="row"><input type="text" id="cname" placeholder="Ví dụ: 7A – KHTN" maxlength="40" style="flex:1;width:auto"><button class="btn" id="cnew">＋ Tạo lớp</button></div>
-    <details style="margin-top:8px"><summary class="small">Mở lớp đã tạo ở máy khác</summary><div class="row" style="margin-top:6px"><input type="text" id="cadd" maxlength="6" placeholder="Mã lớp" style="flex:1;width:auto"><button class="btn sm" id="caddb">Mở</button></div></details>
+    <details style="margin-top:8px"><summary class="small">Mở lớp đã tạo ở máy khác (cần mã quản lý)</summary><div class="row" style="margin-top:6px"><input type="text" id="cadd" maxlength="6" placeholder="Mã lớp" style="width:110px"><input type="text" id="caddk" maxlength="13" placeholder="Mã quản lý XXXXXX-XXXXXX" style="flex:1;width:auto;text-transform:uppercase"><button class="btn sm" id="caddb">Mở</button></div><p class="small muted" style="margin:4px 0 0">Mã quản lý xem ở máy đã tạo lớp: Lớp học → Xem lớp → Phân quyền. Giữ bí mật – ai có mã này là quản lý lớp.</p></details>
     <p class="small muted" id="cst"></p></div></div>
   ${bankBox('cbank')}
   <div class="card"><h3>👥 Tạo nhanh nhiều hồ sơ trên máy này</h3><p class="small muted">Dùng khi cả lớp chung một máy (máy phòng học, máy nhà). Gõ mỗi dòng một biệt danh. Mỗi bạn được một con vật riêng để dễ nhận ra mình${DB.adminClasses.length?', và tự vào lớp chọn dưới đây':''}.</p>
@@ -2412,10 +2414,13 @@ function viewClass(v){
   } else $('#cmk').onclick=()=>profileDialog(()=>render());
   $('#cnew').onclick=async()=>{ const name=$('#cname').value.trim()||'Lớp KHTN 7'; if(!await need()) return; st.textContent='⏳ Đang tạo lớp…';
     let code; for(let i=0;i<20;i++){ code='7'+String(Math.floor(Math.random()*100000)).padStart(5,'0'); if(!(await FB.ref('rooms/'+code).get()).exists()) break; }
-    await FB.ref(`rooms/${code}/info`).set({app:'khtn7class',name,created:Date.now(),owner:FBUID,inv:{gv:invCode(),ph:invCode()}});
-    DB.adminClasses.push({code,name}); if(p&&!p.cls){ p.cls=code; p.role='owner'; } save(); classSync(); CV.code=code; viewClass(v); };
-  $('#caddb').onclick=async()=>{ const c=$('#cadd').value.trim(); if(!/^7\d{5}$/.test(c)){ toast('Mã lớp gồm 6 số'); return; } if(!await need()) return; const s=await FB.ref(`rooms/${c}/info`).get();
-    if(!s.exists()){ toast('Không tìm thấy lớp'); return; } if(!DB.adminClasses.some(x=>x.code===c)) DB.adminClasses.push({code:c,name:s.val().name}); save(); CV.code=c; viewClass(v); };
+    const key=ownKey(); await FB.ref(`rooms/${code}/info`).set({app:'khtn7class',name,created:Date.now(),owner:FBUID,okh:await sha(key),inv:{gv:invCode(),ph:invCode()}});
+    DB.adminClasses.push({code,name,key}); if(p&&!p.cls){ p.cls=code; p.role='owner'; } save(); classSync(); CV.code=code; viewClass(v); };
+  $('#caddb').onclick=async()=>{ const c=$('#cadd').value.trim(), k=($('#caddk').value||'').trim().toUpperCase(); if(!/^7\d{5}$/.test(c)){ toast('Mã lớp gồm 6 số'); return; } if(!await need()) return; const s=await FB.ref(`rooms/${c}/info`).get();
+    if(!s.exists()){ toast('Không tìm thấy lớp'); return; } const inf=s.val();
+    const ok=inf.okh?(k&&await sha(k)===inf.okh):(inf.owner&&inf.owner===FBUID);
+    if(!ok){ toast(inf.okh?'Mã quản lý không đúng':'Lớp này chưa có mã quản lý. Mở lớp trên máy đã tạo lớp để lấy mã trước.',4500); return; }
+    const ex=DB.adminClasses.find(x=>x.code===c); if(ex) ex.key=k||ex.key; else DB.adminClasses.push({code:c,name:inf.name,key:k}); save(); CV.code=c; viewClass(v); };
   $$('[data-open]',v).forEach(b=>b.onclick=async()=>{ if(!await need()) return; CV.code=b.dataset.open; viewClass(v); });
   $$('[data-forget]',v).forEach(b=>b.onclick=()=>confirmBox('Ẩn lớp này khỏi máy? (Dữ liệu trên máy chủ vẫn còn, mở lại bằng mã lớp)',()=>{ DB.adminClasses=DB.adminClasses.filter(c=>c.code!==b.dataset.forget); save(); viewClass(v); }));
   $('#cbgo').onclick=()=>{ const names=$('#cbulk').value.split('\n').map(s=>s.trim()).filter(Boolean); if(!names.length){ toast('Gõ ít nhất một biệt danh'); return; }
@@ -2425,7 +2430,8 @@ function viewClass(v){
     save(); if(cls) classSync(); toast(`Đã tạo ${n} hồ sơ`); render(); };
 }
 function classPerm(code){ const cp=curP(); const owner=(DB.adminClasses||[]).some(c=>c.code===code)||(cp&&cp.cls===code&&cp.role==='owner');
-  return {owner, teacher:!owner&&cp&&cp.cls===code&&cp.role==='gv', parent:!owner&&cp&&cp.cls===code&&cp.role==='ph'}; }
+  const parent=!owner&&cp&&cp.cls===code&&cp.role==='ph';
+  return {owner, teacher:!owner&&cp&&cp.cls===code&&cp.role==='gv', parent, quy:!!(parent&&CV.info&&CV.info.quy&&CV.info.quy[cp.id])}; }
 async function pickKids(p,code,after){
   const s=await FB.ref(`rooms/${code}/m`).get(); const m=s.val()||{}; const ids=Object.keys(m);
   if(!ids.length){ toast('Lớp chưa có học sinh nào. Khi con vào lớp, bấm "Chọn lại con".',4500); after(); return; }
@@ -2437,22 +2443,35 @@ async function pickKids(p,code,after){
 }
 function parentDash(v,code){
   const cp=curP(); const kids=cp.kids||[];
-  const draw=()=>{ if(TAB!=='class'||CV.code!==code) return; const m=CV.data||{};
+  const draw=()=>{ if(TAB!=='class'||CV.code!==code) return; const m=CV.data||{}; const pm=classPerm(code);
     v.innerHTML=`<div class="card"><div class="row between"><div><h2 style="margin:0">👪 Kết quả của con – lớp ${code}</h2><div class="small muted">Chỉ xem, tự cập nhật mỗi khi con luyện xong.</div></div><div class="row"><button class="btn sm" id="pk">Chọn lại con</button><button class="btn sm ghost" id="dback">← Quay lại</button></div></div></div>
-     ${kids.length?kids.map(k=>m[k]?`<div class="card"><h3>${esc(m[k].e)} ${esc(m[k].n)}</h3>${memberHTML(m[k])}</div>`:`<div class="card small muted">Không tìm thấy hồ sơ ${esc(k)} (con đã rời lớp?)</div>`).join(''):'<div class="card">Chưa chọn con. Bấm "Chọn lại con".</div>'}`;
+     ${pm.quy?'<div class="card" style="background:#fff8e1">💰 Bạn được quản lý lớp giao quyền <b>Thủ quỹ</b>: ghi thu – chi vào sổ quỹ bên dưới.</div>':''}
+     ${kids.length?kids.map(k=>m[k]?`<div class="card"><h3>${esc(m[k].e)} ${esc(m[k].n)}</h3>${memberHTML(m[k])}</div>`:`<div class="card small muted">Không tìm thấy hồ sơ ${esc(k)} (con đã rời lớp?)</div>`).join(''):'<div class="card">Chưa chọn con. Bấm "Chọn lại con".</div>'}
+     ${CV.fund?fundHTML(code,pm.quy):'<div class="card small muted">⏳ Đang tải sổ quỹ…</div>'}`;
+    bindFund(v,code,pm.quy);
     $('#dback').onclick=()=>{ if(CV.off){CV.off();CV.off=null;} CV.code=null; CV.data=null; viewClass(v); };
     $('#pk').onclick=()=>pickKids(cp,code,()=>{ parentDash(v,code); });
   };
-  if(!CV.off){ const ref=FB.ref(`rooms/${code}/m`); const h=ref.on('value',s=>{ CV.data=s.val()||{}; draw(); }); CV.off=()=>ref.off('value',h); v.innerHTML='<div class="card">⏳ Đang tải…</div>'; } else draw();
+  CV.redraw=draw;
+  if(!CV.off){ const ref=FB.ref(`rooms/${code}/m`); const h=ref.on('value',s=>{ CV.data=s.val()||{}; draw(); });
+    const rf=FB.ref(`rooms/${code}/info`), hf=rf.on('value',s=>{ CV.info=s.val()||{}; draw(); }); const fo=fundListen(code);
+    CV.off=()=>{ ref.off('value',h); rf.off('value',hf); fo(); CV.info=null; CV.redraw=null; }; v.innerHTML='<div class="card">⏳ Đang tải…</div>'; } else draw();
 }
-function rolesHTML(code){ const inf=CV.info||{}, inv=inf.inv||{}; const staff=Object.entries(CV.staff||{});
+function rolesHTML(code){ const inf=CV.info||{}, inv=inf.inv||{}, quy=inf.quy||{}; const staff=Object.entries(CV.staff||{}); const mine=(DB.adminClasses||[]).find(c=>c.code===code)||{};
   return `<div class="card"><h3>🔑 Phân quyền</h3>
+   <table style="margin-bottom:10px"><tr><th class="l">Vai trò</th><th class="l">Vào bằng</th><th class="l">Được làm</th></tr>
+    <tr><td class="l">⭐ Quản lý (chú)</td><td class="l small">Máy tạo lớp, hoặc mã quản lý</td><td class="l small">Toàn quyền: phân quyền, thu hồi, kho câu, ghi sổ quỹ</td></tr>
+    <tr><td class="l">🧑‍🏫 Giáo viên</td><td class="l small">Mã lớp + mã mời GV</td><td class="l small">Xem cả lớp, duyệt câu, đưa câu vào kho; xem sổ quỹ</td></tr>
+    <tr><td class="l">💰 Thủ quỹ</td><td class="l small">Phụ huynh được quản lý giao</td><td class="l small">Như phụ huynh + ghi thu – chi sổ quỹ</td></tr>
+    <tr><td class="l">👪 Phụ huynh</td><td class="l small">Mã lớp + mã mời PH</td><td class="l small">Xem kết quả của con mình; xem sổ quỹ</td></tr>
+    <tr><td class="l">🧒 Học sinh</td><td class="l small">Mã lớp</td><td class="l small">Luyện tập, gửi kết quả; không thấy sổ quỹ, không thấy bạn khác</td></tr></table>
+   <div class="tile" style="background:#fff3c4;margin-bottom:10px"><b>🔐 Mã quản lý</b> <span class="small muted">(giữ bí mật – dùng để mở lớp này với quyền quản lý trên máy khác)</span><div class="code" style="font-size:24px">${mine.key?esc(mine.key):'—'}</div>${mine.key?'':'<div class="small muted">Máy này chưa giữ mã quản lý.</div>'}</div>
    <div class="grid g2"><div class="tile"><b>🧑‍🏫 Mã mời giáo viên</b><div class="code" style="font-size:28px">${inv.gv||'—'}</div><div class="small muted">Giáo viên: xem cả lớp, duyệt câu học sinh gửi, đưa câu và tài liệu thẳng vào kho lớp.</div></div>
     <div class="tile"><b>👪 Mã mời phụ huynh</b><div class="code" style="font-size:28px">${inv.ph||'—'}</div><div class="small muted">Phụ huynh: chỉ xem kết quả của con mình, gửi câu lên chờ duyệt.</div></div></div>
    <p class="small muted">Gửi mã lớp <b>${code}</b> kèm mã mời. Người nhận vào Lớp học → chọn vai trò → nhập hai mã. Lộ mã thì bấm Đổi mã mời: ai đã vào vẫn giữ quyền, người mới phải dùng mã mới.</p>
    <div class="row"><button class="btn sm" id="rinv">🔄 ${inv.gv?'Đổi':'Tạo'} mã mời</button><button class="btn sm ghost" id="rcopy">📋 Sao chép lời mời</button></div>
    <h3 style="margin-top:14px">Giáo viên, phụ huynh, quản lý (${staff.length})</h3>
-   ${staff.length?staff.map(([id,x])=>`<div class="mrow"><span>${esc(x.e)} <b>${esc(x.n)}</b> <span class="tag">${ROLE_B[x.role]||x.role}</span>${x.role==='ph'&&x.kids&&x.kids.length?` <span class="small muted">con: ${esc(x.kids.map(k=>(CV.data&&CV.data[k])?CV.data[k].n:'?').join(', '))}</span>`:''} <span class="small muted">· ${ago(x.t)}</span></span>${x.role!=='owner'?`<button class="btn sm ghost" data-rv="${id}">Thu hồi quyền</button>`:''}</div>`).join(''):'<p class="small muted">Chưa có ai.</p>'}</div>`; }
+   ${staff.length?staff.map(([id,x])=>`<div class="mrow"><span>${esc(x.e)} <b>${esc(x.n)}</b> <span class="tag">${ROLE_B[x.role]||x.role}</span>${quy[id]?' <span class="tag" style="background:#fff3c4">💰 Thủ quỹ</span>':''}${x.role==='ph'&&x.kids&&x.kids.length?` <span class="small muted">con: ${esc(x.kids.map(k=>(CV.data&&CV.data[k])?CV.data[k].n:'?').join(', '))}</span>`:''} <span class="small muted">· ${ago(x.t)}</span></span><span class="row">${x.role==='ph'?`<button class="btn sm ${quy[id]?'':'ghost'}" data-quy="${id}" data-on="${quy[id]?0:1}">${quy[id]?'💰 Bỏ thủ quỹ':'💰 Giao thủ quỹ'}</button>`:''}${x.role!=='owner'?`<button class="btn sm ghost" data-rv="${id}">Thu hồi quyền</button>`:''}</span></div>`).join(''):'<p class="small muted">Chưa có ai.</p>'}</div>`; }
 function classDash(v){
   const code=CV.code; const perm=classPerm(code);
   if(perm.parent) return parentDash(v,code);
@@ -2467,6 +2486,7 @@ function classDash(v){
     v.innerHTML=`<div class="card"><div class="row between"><div><h2 style="margin:0">👩‍🏫 ${esc(info.name)} <span class="tag">${perm.owner?'⭐ Quản lý':'🧑‍🏫 Giáo viên'}</span></h2><div class="small muted">Mã lớp <b style="font-size:18px;color:var(--pri)">${code}</b> – học sinh nhập mã này ở mục Lớp học · ${rows.length} bạn · ${rows.filter(r=>r.last>=today).length} bạn luyện hôm nay · tự cập nhật</div></div>
       <div class="row"><button class="btn sm ghost" id="dback">← Quay lại</button><button class="btn sm" id="dcopy">📋 Sao chép báo cáo</button></div></div></div>
      ${perm.owner?rolesHTML(code):''}
+     ${CV.fund?fundHTML(code,perm.owner):''}
      ${bankAdminHTML(code)}
      ${rows.length?`<div class="card"><h3>Cả lớp theo chương</h3><div class="grid g4">${CHAPTERS.concat(Object.entries(CALC_TR).map(([id,t])=>({id,short:t.name,ic:t.ic}))).map(c=>{ const x=chAgg[c.id]; const pct=x&&x.n?Math.round(x.ok/x.n*100):null;
         return `<div class="tile"><b>${c.ic} ${c.short}</b><div class="bar" style="margin:6px 0"><i style="width:${pct||0}%;background:${pct===null?'var(--line)':pct<50?'var(--bad)':pct<75?'var(--acc)':'var(--ok)'}"></i></div><div class="small" style="color:${pct===null?'var(--muted)':pct<50?'var(--bad)':pct<75?'var(--acc)':'var(--ok)'}">${pct===null?'Chưa ai luyện':`Đúng ${pct}% · ${x.n} câu`}</div></div>`; }).join('')}</div>
@@ -2476,7 +2496,7 @@ function classDash(v){
        ${rows.map(r=>{ const weak=Object.entries(r.pr||{}).filter(([,x])=>x.n>=3).map(([c,x])=>[c,x.ok/x.n]).sort((a,b)=>a[1]-b[1])[0];
          return `<tr><td class="l">${esc(r.e)} <b>${esc(r.n)}</b></td><td class="small">${r.last?ago(r.last):'chưa luyện'}</td><td>${r.s.n}</td><td><b style="color:${r.s.n?(r.s.pct<50?'var(--bad)':r.s.pct<75?'var(--acc)':'var(--ok)'):'inherit'}">${r.s.n?r.s.pct+'%':'—'}</b></td><td>${r.elo}</td><td class="small">${r.w}/${r.d}/${r.l}</td><td class="l small">${weak?`${chIc(weak[0])} ${chName(weak[0])} (${Math.round(weak[1]*100)}%)`:'—'}</td><td><button class="btn sm ghost" data-det="${r.id}">Chi tiết</button></td></tr>`; }).join('')}</table></div></div>`
      :`<div class="card" style="text-align:center"><div class="big">🕐</div><p>Chưa có bạn nào vào lớp.</p><p class="small muted">Các bạn mở app → <b>👩‍🏫 Lớp học</b> → vai trò Học sinh → nhập mã <b>${code}</b> → Vào lớp.</p></div>`}`;
-    bindBankAdmin(v,code);
+    bindBankAdmin(v,code); bindFund(v,code,perm.owner);
     $('#dback').onclick=()=>{ if(CV.off){CV.off();CV.off=null;} CV.code=null; CV.data=null; viewClass(v); };
     const ds=$('#dsort'); if(ds) ds.onchange=()=>{ CV.sort=ds.value; draw(); };
     $('#dcopy').onclick=()=>copyText(`📊 ${info.name} (mã ${code}) – ${new Date().toLocaleDateString('vi-VN')}\n`+rows.map((r,i)=>`${i+1}. ${r.e} ${r.n}: ${r.s.n} câu, đúng ${r.s.pct}%, ELO ${r.elo}, ${r.last?'luyện '+ago(r.last):'chưa luyện'}`).join('\n'),'Đã sao chép báo cáo');
@@ -2484,6 +2504,7 @@ function classDash(v){
     if(perm.owner){
       $('#rinv').onclick=()=>confirmBox('Tạo mã mời mới? Mã cũ sẽ không dùng được nữa.',async()=>{ await FB.ref(`rooms/${code}/info/inv`).set({gv:invCode(),ph:invCode()}); toast('Đã đổi mã mời'); });
       $('#rcopy').onclick=()=>{ const inv=(CV.info||{}).inv||{}; copyText(`Mời vào lớp "${info.name}" trên app KHTN·7 Đấu trường\n• Mã lớp: ${code}\n• Giáo viên dùng mã mời: ${inv.gv||'?'}\n• Phụ huynh dùng mã mời: ${inv.ph||'?'}\nCách vào: mở app → 👩‍🏫 Lớp học → chọn vai trò → nhập mã lớp và mã mời → Vào lớp.`,'Đã sao chép lời mời, dán vào Zalo gửi đi'); };
+      $$('[data-quy]',v).forEach(b=>b.onclick=()=>setTreasurer(code,b.dataset.quy,b.dataset.on==='1'));
       $$('[data-rv]',v).forEach(b=>b.onclick=()=>confirmBox('Thu hồi quyền người này? Lần đồng bộ sau họ sẽ tự rời lớp.',async()=>{ await FB.ref(`rooms/${code}/revoked/${b.dataset.rv}`).set(Date.now()); await FB.ref(`rooms/${code}/staff/${b.dataset.rv}`).remove(); toast('Đã thu hồi'); }));
     }
   };
@@ -2491,8 +2512,11 @@ function classDash(v){
     const ri=FB.ref(`rooms/${code}/inbox`), hi=ri.on('value',s=>{ CV.inbox=s.val()||{}; if(CV.data) draw(); });
     const rq=FB.ref(`rooms/${code}/q`), hq=rq.on('value',s=>{ CV.qn=Object.keys(s.val()||{}).length; if(CV.data) draw(); });
     const rs=FB.ref(`rooms/${code}/staff`), hs=rs.on('value',s=>{ CV.staff=s.val()||{}; if(CV.data) draw(); });
-    const rf=FB.ref(`rooms/${code}/info`), hf=rf.on('value',s=>{ CV.info=s.val()||{}; if(perm.owner&&CV.info.app&&!CV.info.inv) FB.ref(`rooms/${code}/info/inv`).set({gv:invCode(),ph:invCode()}); if(CV.data) draw(); });
-    CV.off=()=>{ ref.off('value',h); ri.off('value',hi); rq.off('value',hq); rs.off('value',hs); rf.off('value',hf); CV.staff=null; CV.info=null; };
+    const rf=FB.ref(`rooms/${code}/info`), hf=rf.on('value',async s=>{ CV.info=s.val()||{}; if(perm.owner&&CV.info.app&&!CV.info.inv) FB.ref(`rooms/${code}/info/inv`).set({gv:invCode(),ph:invCode()});
+      const mine=(DB.adminClasses||[]).find(c=>c.code===code); if(perm.owner&&mine&&CV.info.app&&!CV.info.okh){ mine.key=mine.key||ownKey(); save(); await FB.ref(`rooms/${code}/info/okh`).set(await sha(mine.key)); }
+      if(CV.data) draw(); });
+    const fo=fundListen(code); CV.redraw=()=>{ if(CV.data) draw(); };
+    CV.off=()=>{ ref.off('value',h); ri.off('value',hi); rq.off('value',hq); rs.off('value',hs); rf.off('value',hf); fo(); CV.staff=null; CV.info=null; CV.redraw=null; };
     v.innerHTML=`<div class="card">⏳ Đang tải lớp ${code}…</div>`; } else draw();
 }
 function pinSetDialog(p,after){
@@ -2509,6 +2533,90 @@ function askPin(p,ok){
   const go=()=>{ if($('#pq',m).value===p.pin){ m.remove(); ok(); } else { toast('Sai PIN'); $('#pq',m).value=''; } };
   $('[data-x]',m).onclick=()=>m.remove(); $('[data-y]',m).onclick=go; $('#pq',m).onkeydown=e=>{ if(e.key==='Enter') go(); }; setTimeout(()=>$('#pq',m).focus(),50);
 }
+
+// ===================== 💰 SỔ QUỸ LỚP (chỉ ghi chép thu – chi, app không thu tiền) =====================
+// Ai ghi được: ⭐ Quản lý lớp và 💰 Thủ quỹ (một phụ huynh được quản lý giao quyền).
+// Ai xem được: giáo viên, phụ huynh trong lớp – công khai, minh bạch. Học sinh không thấy sổ quỹ.
+// Dữ liệu: rooms/<mã lớp>/fund/<id> = {k:'thu'|'chi', a:số tiền, d:ngày, who, note, cat, b:đợt thu, sid:học sinh, by:{n,r}, t, void}
+const FUND_CAT={quy:'Quỹ lớp',thuong:'Giải thưởng',in:'In ấn, tài liệu',hd:'Hoạt động, dã ngoại',khac:'Khác'};
+const money=n=>(Math.round(n)||0).toLocaleString('vi-VN')+' đ';
+const parseMoney=s=>{ const n=+String(s||'').replace(/[^\d]/g,''); return isFinite(n)?n:0; };
+function fundRows(){ return Object.entries(CV.fund||{}).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(b.d-a.d)||(b.t-a.t)); }
+function fundTotals(rows){ let thu=0,chi=0; rows.forEach(r=>{ if(r.void) return; r.k==='thu'?thu+=r.a:chi+=r.a; }); return {thu,chi,du:thu-chi}; }
+function fundWho(){ const cp=curP(); const pm=classPerm(CV.code); return {n:cp?cp.name:'?',r:pm.owner?'owner':pm.quy?'quy':'?'}; }
+function fundHTML(code,canEdit){
+  const rows=fundRows(), T=fundTotals(rows), ym=CV.fym||'all';
+  const months=[...new Set(rows.map(r=>{ const d=new Date(r.d); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }))];
+  const shown=rows.filter(r=>{ if(ym==='all') return true; const d=new Date(r.d); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===ym; });
+  const batches={}; rows.forEach(r=>{ if(r.b&&!r.void){ (batches[r.b]=batches[r.b]||{name:r.bn||r.note,per:r.per||r.a,paid:new Set(),sum:0}); if(r.sid) batches[r.b].paid.add(r.sid); batches[r.b].sum+=r.a; } });
+  const stu=CV.data||{}, nStu=Object.keys(stu).length, qn=Object.keys((CV.info||{}).quy||{}).length;
+  return `<div class="card" id="fundcard"><div class="row between"><h3 style="margin:0">💰 Sổ quỹ lớp</h3><span class="small muted">${canEdit?'Bạn được ghi sổ':'Chỉ xem'} · app không thu tiền, chỉ ghi chép công khai</span></div>
+   <div class="grid g3" style="margin-top:10px"><div class="tile"><div class="small muted">Tổng thu</div><b style="font-size:20px;color:var(--ok)">${money(T.thu)}</b></div><div class="tile"><div class="small muted">Tổng chi</div><b style="font-size:20px;color:var(--bad)">${money(T.chi)}</b></div><div class="tile"><div class="small muted">Số dư</div><b style="font-size:22px;color:var(--pri)">${money(T.du)}</b></div></div>
+   ${canEdit?`<div class="row" style="margin-top:10px"><button class="btn pri" id="fthu">＋ Ghi thu</button><button class="btn" id="fchi">－ Ghi chi</button><button class="btn" id="fdot">📋 Mở đợt thu theo danh sách</button><span style="flex:1"></span><button class="btn ghost sm" id="fcsv">⬇️ Xuất Excel</button></div>`
+     :`<div class="row" style="margin-top:10px"><span class="small muted">${qn?'Thủ quỹ và quản lý lớp ghi sổ.':'Quản lý lớp ghi sổ.'}</span><span style="flex:1"></span><button class="btn ghost sm" id="fcsv">⬇️ Xuất Excel</button></div>`}
+   ${Object.keys(batches).length?`<h3 style="margin-top:14px">📋 Các đợt thu</h3>${Object.entries(batches).map(([b,x])=>`<div class="mrow"><div><b>${esc(x.name)}</b> <span class="small muted">· ${money(x.per)}/bạn</span><div class="bar" style="margin:4px 0;width:220px"><i style="width:${nStu?Math.round(x.paid.size/nStu*100):0}%;background:var(--ok)"></i></div></div><div class="row"><span class="chip">Đã nộp ${x.paid.size}/${nStu||'?'}</span><span class="chip">${money(x.sum)}</span>${canEdit?`<button class="btn sm" data-fdot="${b}">Đánh dấu nộp</button>`:`<button class="btn sm ghost" data-fdotv="${b}">Xem ai đã nộp</button>`}</div></div>`).join('')}`:''}
+   <div class="row between" style="margin-top:14px"><h3 style="margin:0">Nhật kí thu – chi</h3><label class="small">Tháng <select id="fym"><option value="all">Tất cả</option>${months.map(m=>`<option value="${m}" ${ym===m?'selected':''}>${m.split('-').reverse().join('/')}</option>`).join('')}</select></label></div>
+   ${shown.length?`<div style="overflow-x:auto;margin-top:6px"><table><tr><th class="l">Ngày</th><th class="l">Nội dung</th><th class="l">Người nộp / nhận</th><th>Thu</th><th>Chi</th><th class="l">Người ghi</th>${canEdit?'<th></th>':''}</tr>
+    ${shown.map(r=>`<tr style="${r.void?'opacity:.45;text-decoration:line-through':''}"><td class="l small">${new Date(r.d).toLocaleDateString('vi-VN')}</td><td class="l">${esc(r.note||'')}<div class="small muted">${FUND_CAT[r.cat]||''}${r.void?' · ĐÃ HUỶ: '+esc(r.void):''}</div></td><td class="l small">${esc(r.who||'')}</td><td style="color:var(--ok)">${r.k==='thu'?money(r.a):''}</td><td style="color:var(--bad)">${r.k==='chi'?money(r.a):''}</td><td class="l small">${esc((r.by&&r.by.n)||'')}${r.by&&r.by.r==='quy'?' 💰':r.by&&r.by.r==='owner'?' ⭐':''}<div class="muted">${ago(r.t)}</div></td>${canEdit?`<td>${r.void?'':`<button class="btn sm ghost" data-fvoid="${r.id}">Huỷ</button>`}</td>`:''}</tr>`).join('')}</table></div>`
+    :'<p class="small muted">Chưa có khoản thu chi nào.</p>'}
+   <p class="small muted" style="margin-top:8px">Khoản ghi nhầm không xoá được, chỉ <b>huỷ</b> kèm lý do (vẫn hiện gạch ngang) để sổ luôn minh bạch.</p></div>`; }
+function fundEntryDialog(code,k,preset){
+  const stu=CV.data||{}; const today=new Date().toISOString().slice(0,10);
+  const md=modal(`<h3 style="margin-top:0">${k==='thu'?'＋ Ghi khoản thu':'－ Ghi khoản chi'}</h3>
+   <label class="f">Số tiền (đồng)</label><input type="text" id="fa" inputmode="numeric" placeholder="Ví dụ: 50000" value="${preset&&preset.a||''}">
+   <label class="f">Ngày</label><input type="date" id="fd" value="${today}">
+   <label class="f">Nội dung</label><input type="text" id="fn" maxlength="120" placeholder="${k==='thu'?'Ví dụ: Đóng quỹ học kì 1':'Ví dụ: Mua giấy khen, phần thưởng giải đấu'}">
+   <label class="f">Hạng mục</label><select id="fc">${Object.entries(FUND_CAT).map(([id,n])=>`<option value="${id}" ${k==='chi'&&id==='thuong'?'selected':''}>${n}</option>`).join('')}</select>
+   <label class="f">${k==='thu'?'Người nộp':'Người nhận / nơi mua'}</label><input type="text" id="fw" maxlength="60" placeholder="${k==='thu'?'Tên phụ huynh hoặc học sinh':'Ví dụ: Nhà sách ABC'}">
+   ${k==='thu'&&Object.keys(stu).length?`<label class="f">Hoặc chọn học sinh</label><select id="fs"><option value="">—</option>${Object.entries(stu).map(([id,x])=>`<option value="${id}">${esc(x.e+' '+x.n)}</option>`).join('')}</select>`:''}
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-x>Huỷ</button><button class="btn pri" data-y>Lưu vào sổ</button></div>`);
+  $('[data-x]',md).onclick=()=>md.remove();
+  const fs=$('#fs',md); if(fs) fs.onchange=()=>{ if(fs.value) $('#fw',md).value=stu[fs.value].n; };
+  $('[data-y]',md).onclick=async()=>{ const a=parseMoney($('#fa',md).value), note=$('#fn',md).value.trim(); if(!a){ toast('Nhập số tiền'); return; } if(!note){ toast('Nhập nội dung'); return; }
+    const rec={k,a,d:new Date($('#fd',md).value||today).getTime(),note,cat:$('#fc',md).value,who:$('#fw',md).value.trim(),by:fundWho(),t:Date.now()}; if(fs&&fs.value) rec.sid=fs.value;
+    try{ await FB.ref(`rooms/${code}/fund`).push(rec); md.remove(); toast('Đã ghi vào sổ quỹ'); }catch(e){ toast('Chưa ghi được: '+(e.code||e.message)); } };
+}
+function fundBatchDialog(code,bid){
+  const stu=CV.data||{}, ids=Object.keys(stu); if(!ids.length){ toast('Lớp chưa có học sinh'); return; }
+  const rows=fundRows().filter(r=>r.b===bid&&!r.void); const first=rows[0];
+  const paid=new Set(rows.map(r=>r.sid).filter(Boolean)), sel=new Set();
+  const md=modal(`<h3 style="margin-top:0">📋 ${bid?'Đánh dấu nộp – '+esc(first?(first.bn||first.note):''):'Mở đợt thu theo danh sách'}</h3>
+   ${bid?`<p class="small muted">Mỗi bạn ${money(first?first.per||first.a:0)}. Bạn đã nộp có dấu ✅. Chọn thêm bạn vừa nộp rồi bấm Lưu.</p>`:`<label class="f">Tên đợt thu</label><input type="text" id="bn" maxlength="80" placeholder="Ví dụ: Quỹ lớp học kì 1">
+   <label class="f">Số tiền mỗi bạn (đồng)</label><input type="text" id="bp" inputmode="numeric" placeholder="50000"><p class="small muted">Chọn các bạn ĐÃ nộp (có thể đánh dấu thêm sau).</p>`}
+   <div class="row">${ids.map(id=>`<span class="tog ${paid.has(id)?'on':''}" ${paid.has(id)?'':`data-bs="${id}"`}>${paid.has(id)?'✅ ':''}${esc(stu[id].e+' '+stu[id].n)}</span>`).join('')}</div>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-x>Đóng</button><button class="btn pri" data-y>Lưu</button></div>`);
+  $$('[data-bs]',md).forEach(b=>b.onclick=()=>{ const k=b.dataset.bs; sel.has(k)?sel.delete(k):sel.add(k); b.classList.toggle('on'); });
+  $('[data-x]',md).onclick=()=>md.remove();
+  $('[data-y]',md).onclick=async()=>{ let b=bid, bn, per;
+    if(!bid){ bn=$('#bn',md).value.trim(); per=parseMoney($('#bp',md).value); if(!bn||!per){ toast('Nhập tên đợt thu và số tiền mỗi bạn'); return; } b='b'+Date.now().toString(36); }
+    else { bn=first.bn||first.note; per=first.per||first.a; }
+    if(!sel.size&&bid){ md.remove(); return; }
+    const by=fundWho(), t=Date.now(), d=new Date().setHours(12,0,0,0);
+    try{ if(!sel.size){ await FB.ref(`rooms/${code}/fund`).push({k:'thu',a:0,d,note:bn,bn,per,b,cat:'quy',who:'(mở đợt thu)',by,t}); }
+      for(const sid of sel) await FB.ref(`rooms/${code}/fund`).push({k:'thu',a:per,d,note:bn,bn,per,b,cat:'quy',sid,who:stu[sid].n,by,t});
+      md.remove(); toast(`Đã ghi ${sel.size} bạn nộp`); }catch(e){ toast('Chưa ghi được: '+(e.code||e.message)); } };
+}
+function fundBatchView(bid){ const stu=CV.data||{}; const rows=fundRows().filter(r=>r.b===bid&&!r.void); const paid=new Set(rows.map(r=>r.sid));
+  modal(`<h3 style="margin-top:0">📋 ${esc(rows[0]?(rows[0].bn||rows[0].note):'')}</h3><div class="row">${Object.entries(stu).map(([id,x])=>`<span class="tog ${paid.has(id)?'on':''}">${paid.has(id)?'✅':'⬜'} ${esc(x.e+' '+x.n)}</span>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="this.closest('.modal').remove()">Đóng</button></div>`); }
+function fundCSV(code){ const rows=fundRows(), T=fundTotals(rows);
+  const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+  const lines=[['Ngày','Loại','Số tiền','Nội dung','Hạng mục','Người nộp/nhận','Người ghi','Trạng thái'].map(q).join(',')]
+   .concat(rows.slice().reverse().map(r=>[new Date(r.d).toLocaleDateString('vi-VN'),r.k==='thu'?'Thu':'Chi',r.a,r.note,FUND_CAT[r.cat]||'',r.who,(r.by&&r.by.n)||'',r.void?'Đã huỷ: '+r.void:''].map(q).join(',')))
+   .concat(['',[q('Tổng thu'),T.thu].join(','),[q('Tổng chi'),T.chi].join(','),[q('Số dư'),T.du].join(',')]);
+  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`So-quy-lop-${code}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+function bindFund(v,code,canEdit){ if(!$("#fundcard",v)) return;
+  const f=$('#fym',v); if(f) f.onchange=()=>{ CV.fym=f.value; CV.redraw&&CV.redraw(); };
+  const c=$('#fcsv',v); if(c) c.onclick=()=>fundCSV(code);
+  $$('[data-fdotv]',v).forEach(b=>b.onclick=()=>fundBatchView(b.dataset.fdotv));
+  if(!canEdit) return;
+  $('#fthu',v).onclick=()=>fundEntryDialog(code,'thu'); $('#fchi',v).onclick=()=>fundEntryDialog(code,'chi'); $('#fdot',v).onclick=()=>fundBatchDialog(code,null);
+  $$('[data-fdot]',v).forEach(b=>b.onclick=()=>fundBatchDialog(code,b.dataset.fdot));
+  $$('[data-fvoid]',v).forEach(b=>b.onclick=()=>{ const md=modal(`<h3>Huỷ khoản này?</h3><p class="small muted">Khoản bị huỷ vẫn hiện trong sổ (gạch ngang) kèm lý do.</p><input type="text" id="vr" maxlength="80" placeholder="Lý do, ví dụ: ghi nhầm số tiền"><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-x>Thôi</button><button class="btn pri" data-y>Huỷ khoản</button></div>`);
+    $('[data-x]',md).onclick=()=>md.remove(); $('[data-y]',md).onclick=async()=>{ const r=$('#vr',md).value.trim(); if(!r){ toast('Ghi lý do huỷ'); return; } await FB.ref(`rooms/${code}/fund/${b.dataset.fvoid}`).update({void:r+' ('+fundWho().n+')'}); md.remove(); }; });
+}
+function fundListen(code){ const r=FB.ref(`rooms/${code}/fund`); const h=r.on('value',s=>{ CV.fund=s.val()||{}; CV.redraw&&CV.redraw(); }); return ()=>{ r.off('value',h); CV.fund=null; }; }
+// Giao / bỏ quyền thủ quỹ cho một phụ huynh (chỉ quản lý)
+async function setTreasurer(code,pid,on){ await FB.ref(`rooms/${code}/info/quy/${pid}`).set(on?Date.now():null); toast(on?'Đã giao quyền thủ quỹ':'Đã bỏ quyền thủ quỹ'); }
 
 // ===================== KHO CÂU CHUNG CỦA LỚP (đồng bộ hai chiều) =====================
 // rooms/<mã lớp>/q/<id>      câu đã duyệt – mọi máy trong lớp bấm "Cập nhật" là nhận về (vào Câu của tôi)
