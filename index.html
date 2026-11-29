@@ -2744,6 +2744,59 @@ LAB.troi={ic:'🪵',name:'Bài 1.15: xuôi dòng, ngược dòng và thuyền tr
   f:'u = (v_xuôi − v_ngược)/2 = (s/t₁ − s/t₂)/2 → t_trôi = s/u = 2t₁t₂/(t₂ − t₁)',
   try:['Tăng tốc độ nước: bè trôi nhanh hơn, còn thuyền ngược dòng thì sao?','Đặt thuyền 10, nước 2, quãng 24 km: t₁ = 2 h, t₂ = 3 h → bè trôi 12 h, đúng công thức.'],
   yt:'bài toán thuyền trôi theo dòng nước xuôi dòng ngược dòng'};
+
+// ---- Một xe: nửa quãng đường / nửa thời gian; ca nô gặp nhau trên sông; ca nô gặp bè
+LAB.tbq={ic:'🛣️',name:'Một xe: nửa QUÃNG ĐƯỜNG đầu v₁, nửa sau v₂',
+  ps:[['v1','Nửa quãng đầu v₁ (km/h)',10,80,5,30],['v2','Nửa quãng sau v₂ (km/h)',10,80,5,60],['L','Quãng đường (km)',60,240,30,120]],
+  make:p=>{ const h=p.L/2, t1=h/p.v1, t2=h/p.v2, T=t1+t2, vtb=p.L/T;
+   return {L:p.L,T,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:h,lb:'giữa đường'},{x:p.L,lb:'B'}],
+    bodies:[{emo:'🚗',lane:0,name:'Ô tô',x:t=>t<=t1?p.v1*t:Math.min(p.L,h+p.v2*(t-t1)),segs:[{x0:0,x1:h,c:'#1d9bf0',lb:'s/2 · v₁ = '+p.v1},{x0:h,x1:p.L,c:'#f97316',lb:'s/2 · v₂ = '+p.v2}]}],
+    tl:[{t0:0,t1:t1,c:'#1d9bf0',lb:'t₁ = '+NF(t1,2)+' h'},{t0:t1,t1:T,c:'#f97316',lb:'t₂ = '+NF(t2,2)+' h'}],
+    cps:[{t:t1,txt:`Tới GIỮA ĐƯỜNG (${NF(h,1)} km): t₁ = (s/2) : v₁ = ${NF(h,1)} : ${p.v1} = ${NF(t1,2)} h. Đổi sang tốc độ v₂ = ${p.v2} km/h.`},
+     {t:T,txt:`Tới B: t₂ = ${NF(h,1)} : ${p.v2} = ${NF(t2,2)} h. v_tb = s : (t₁ + t₂) = ${p.L} : ${NF(T,2)} = ${NF(vtb,2)} km/h = 2v₁v₂/(v₁ + v₂). ${p.v1!==p.v2?`Không bằng (${p.v1} + ${p.v2})/2 = ${NF((p.v1+p.v2)/2,1)} vì hai chặng dài bằng nhau nhưng thời gian khác nhau (xem thanh thời gian).`:''}`}],
+    info:t=>`Hai chặng <b>dài bằng nhau</b> trên đường, nhưng trên thanh thời gian chặng chạy chậm dài hơn → tốc độ trung bình nghiêng về tốc độ nhỏ: <b>v_tb = 2v₁v₂/(v₁ + v₂) = ${NF(vtb,2)} km/h</b>.`}; },
+  idea:'Chia theo QUÃNG ĐƯỜNG: hai chặng dài bằng nhau. Chặng chạy chậm mất nhiều thời gian hơn nên kéo tốc độ trung bình xuống.',
+  f:'t₁ = s/(2v₁) · t₂ = s/(2v₂) · v_tb = s/(t₁ + t₂) = 2v₁v₂/(v₁ + v₂)',
+  try:['Đặt v₁ = 30, v₂ = 60: v_tb bằng 40 hay 45?','Nhìn thanh thời gian: chặng nào dài hơn?'],
+  yt:'tốc độ trung bình nửa quãng đường đầu nửa quãng đường sau'};
+LAB.tbt={ic:'⏳',name:'Một xe: nửa THỜI GIAN đầu v₁, nửa sau v₂',
+  ps:[['v1','Nửa thời gian đầu v₁ (km/h)',10,80,5,30],['v2','Nửa thời gian sau v₂ (km/h)',10,80,5,60],['T','Tổng thời gian (h)',1,4,0.5,2]],
+  make:p=>{ const h=p.T/2, s1=p.v1*h, s2=p.v2*h, L=s1+s2, vtb=L/p.T;
+   return {L,T:p.T,u:'km',tu:'h',marks:[{x:0,lb:'A'},{x:L/2,lb:'giữa đường'},{x:L,lb:'B'}],
+    bodies:[{emo:'🚕',lane:0,name:'Ô tô',x:t=>t<=h?p.v1*t:s1+p.v2*(t-h),segs:[{x0:0,x1:s1,c:'#1d9bf0',lb:'v₁ = '+p.v1},{x0:s1,x1:L,c:'#f97316',lb:'v₂ = '+p.v2}]}],
+    tl:[{t0:0,t1:h,c:'#1d9bf0',lb:'t/2 = '+NF(h,2)+' h'},{t0:h,t1:p.T,c:'#f97316',lb:'t/2 = '+NF(h,2)+' h'}],
+    cps:[{t:h,txt:`Hết NỬA THỜI GIAN (${NF(h,2)} h): đi được s₁ = ${p.v1} · ${NF(h,2)} = ${NF(s1,1)} km. ${p.v1<p.v2?'Chưa tới giữa đường!':p.v1>p.v2?'Đã qua giữa đường!':'Đúng giữa đường.'} Đổi sang v₂ = ${p.v2} km/h.`},
+     {t:p.T,txt:`Hết giờ: s₂ = ${p.v2} · ${NF(h,2)} = ${NF(s2,1)} km. v_tb = (s₁ + s₂) : t = ${NF(L,1)} : ${NF(p.T,2)} = ${NF(vtb,2)} km/h = (v₁ + v₂)/2.`}],
+    info:t=>`Hai chặng có <b>thời gian bằng nhau</b> (thanh thời gian chia đôi), quãng đường thì khác nhau → <b>v_tb = (v₁ + v₂)/2 = ${NF(vtb,2)} km/h</b>.`}; },
+  idea:'Chia theo THỜI GIAN: hai chặng mất thời gian bằng nhau nên được lấy trung bình cộng hai tốc độ. Trên đường, chặng chạy nhanh sẽ dài hơn.',
+  f:'s₁ = v₁ · t/2 · s₂ = v₂ · t/2 · v_tb = (s₁ + s₂)/t = (v₁ + v₂)/2',
+  try:['So với bài "nửa quãng đường" cùng v₁ = 30, v₂ = 60: tốc độ trung bình nào lớn hơn?','Khi hết nửa thời gian, xe đã qua giữa đường chưa?'],
+  yt:'tốc độ trung bình nửa thời gian đầu nửa thời gian sau'};
+LAB.cano2={ic:'🚤',name:'Hai ca nô ngược chiều trên sông gặp nhau',
+  ps:[['D','Khoảng cách hai bến A – B (km)',20,120,10,60],['va','Ca nô từ A (xuôi) – tốc độ khi nước yên',5,30,1,15],['vb','Ca nô từ B (ngược) – tốc độ khi nước yên',5,30,1,15],['u','Tốc độ nước (km/h)',0,6,1,3]],
+  make:p=>{ const xa=p.va+p.u, xb=Math.max(0.5,p.vb-p.u), tg=p.D/(xa+xb);
+   return {L:p.D,T:tg,u:'km',tu:'h',water:p.u,end:'🤝 GẶP NHAU',marks:[{x:0,lb:'Bến A'},{x:p.D,lb:'Bến B'},{x:xa*tg,lb:'gặp',hot:1}],
+    bodies:[{emo:'🚤',lane:0,name:'Ca nô A (xuôi)',x:t=>xa*t,segs:[{x0:0,x1:xa*tg,c:'#1d9bf0',lb:'s₁'}]},{emo:'🛥️',lane:1,flip:1,name:'Ca nô B (ngược)',x:t=>p.D-xb*t,segs:[{x0:xa*tg,x1:p.D,c:'#f97316',lb:'s₂'}]}],
+    cps:[{t:tg/2,txt:`Ca nô A xuôi dòng: ${p.va} + ${p.u} = ${xa} km/h. Ca nô B ngược dòng: ${p.vb} − ${p.u} = ${p.vb-p.u} km/h.`},
+     {t:tg,txt:`Gặp nhau! t = ${p.D} : (${xa} + ${p.vb-p.u}) = ${NF(tg,2)} h, cách bến A ${NF(xa*tg,1)} km. Để ý: ${xa} + ${p.vb-p.u} = ${p.va} + ${p.vb} – nước đẩy ca nô này bao nhiêu thì cản ca nô kia bấy nhiêu, nên thời gian gặp không phụ thuộc dòng nước!`}],
+    info:t=>`Tổng tốc độ lại gần nhau: (v_A + u) + (v_B − u) = v_A + v_B = <b>${p.va+p.vb} km/h</b> → <b>t_gặp = ${p.D} : ${p.va+p.vb} = ${NF(tg,2)} h</b>. Chỗ gặp thì phụ thuộc dòng nước: cách A <b>${NF(xa*tg,1)} km</b>.`}; },
+  idea:'Hai ca nô chạy ngược chiều trên cùng dòng sông: một chiếc được nước đẩy, một chiếc bị nước cản đúng bằng nhau, nên thời gian gặp nhau giống như nước đứng yên. Chỉ có chỗ gặp bị lệch theo dòng nước.',
+  f:'v_A xuôi = v_A + u · v_B ngược = v_B − u · t_gặp = AB / (v_A + v_B) · chỗ gặp cách A: (v_A + u) · t',
+  try:['Kéo tốc độ nước từ 0 lên 6: thời gian gặp có đổi không? Chỗ gặp dịch về đâu?','Cho hai ca nô bằng tốc độ và nước = 0: gặp nhau ở đâu?'],
+  yt:'bài toán hai ca nô chuyển động ngược chiều trên sông gặp nhau'};
+LAB.canobe={ic:'🪵',name:'Ca nô đuổi kịp bè (tới B rồi quay lại gặp bè)',
+  ps:[['D','Khoảng cách A – B (km)',12,60,6,24],['v','Tốc độ ca nô khi nước yên (km/h)',8,30,1,10],['u','Tốc độ nước (km/h)',1,5,1,2]],
+  make:p=>{ const vx=p.v+p.u, vn=p.v-p.u, t1=p.D/vx, xb1=p.u*t1, tg=t1+(p.D-xb1)/(vn+p.u), xg=p.u*tg;
+   return {L:p.D,T:tg,u:'km',tu:'h',water:p.u,end:'🤝 GẶP BÈ',marks:[{x:0,lb:'A'},{x:p.D,lb:'B'},{x:xg,lb:'gặp',hot:1}],
+    bodies:[{emo:'🚤',lane:0,name:'Ca nô',x:t=>t<=t1?vx*t:p.D-vn*(t-t1),flipAt:t1},{emo:'🪵',lane:1,name:'Bè',x:t=>p.u*t,segs:[{x0:0,x1:xg,c:'#8b5cf6',lb:'bè trôi'}]}],
+    tl:[{t0:0,t1:t1,c:'#1d9bf0',lb:'ca nô xuôi',row:0},{t0:t1,t1:tg,c:'#f97316',lb:'ca nô ngược',row:0}],
+    cps:[{t:t1,txt:`Ca nô tới B sau ${p.D} : ${vx} = ${NF(t1,2)} h. Lúc này bè mới trôi được ${NF(xb1,1)} km, còn cách ca nô ${NF(p.D-xb1,1)} km.`},
+     {t:tg,txt:`Gặp bè! Ca nô ngược (${vn} km/h) và bè xuôi (${p.u} km/h) đi ngược chiều nhau: ${NF(p.D-xb1,1)} : (${vn} + ${p.u}) = ${NF(tg-t1,2)} h. Gặp sau ${NF(tg,2)} h kể từ lúc xuất phát, cách A ${NF(xg,1)} km.`}],
+    info:t=>`Giai đoạn 1: ca nô xuôi ${vx} km/h tới B. Giai đoạn 2: ca nô ngược ${vn} km/h và bè trôi ${p.u} km/h tiến lại gần nhau với tổng tốc độ <b>${vn} + ${p.u} = ${p.v} km/h</b>.`}; },
+  idea:'Bài nhiều giai đoạn: chia thành từng khúc. Khi ca nô quay lại, ca nô và bè đi NGƯỢC CHIỀU nhau nên cộng tốc độ để tìm thời gian gặp.',
+  f:'Giai đoạn 1: t₁ = AB/(v + u) · bè đi u·t₁ · Giai đoạn 2: t₂ = (AB − u·t₁)/((v − u) + u)',
+  try:['Để ý: tổng tốc độ lúc quay lại luôn bằng tốc độ ca nô khi nước yên. Vì sao?','Tăng tốc độ nước: chỗ gặp dịch về phía nào?'],
+  yt:'bài toán ca nô và bè trôi gặp nhau nâng cao'};
 // ---- Mốc dừng giải thích + tô màu chặng cho các hoạt hình cũ
 const LABX={
  v:(p,S)=>{ S.cps=[1,2,3].filter(h=>h<p.T).map(h=>({t:h,txt:`Sau ${h} h: s = ${p.v} · ${h} = ${p.v*h} km. Mỗi giờ thêm đúng ${p.v} km – đó chính là tốc độ.`})); },
@@ -2766,6 +2819,7 @@ const LABX={
  song:(p,S)=>{ const vx=p.vb+p.u, vn=Math.max(0.5,p.vb-p.u), t1=p.D/vx; S.tl=[{t0:0,t1:t1,c:'#1d9bf0',lb:'xuôi '+NF(t1,2)+' h'},{t0:t1,t1:S.T,c:'#f97316',lb:'ngược '+NF(p.D/vn,2)+' h'}];
    S.cps=[{t:t1,txt:`Tới bến B sau ${NF(t1,2)} h (xuôi: ${p.vb} + ${p.u} = ${vx} km/h). Quay về ngược dòng.`},{t:S.T,txt:`Về tới A. Ngược dòng chậm hơn (${p.vb} − ${p.u} = ${p.vb-p.u} km/h) nên lâu hơn: thanh cam dài hơn thanh xanh.`}]; }
 };
+(()=>{ const o=['v','tbq','tbt','tb','b112','b113','nguoc','cung','lech','tau','song','cano2','canobe','troi'], n={}; o.forEach(k=>{ if(LAB[k]) n[k]=LAB[k]; }); Object.keys(LAB).forEach(k=>{ if(!n[k]) n[k]=LAB[k]; }); Object.keys(LAB).forEach(k=>delete LAB[k]); Object.assign(LAB,n); })();
 let LABS={id:'tb',p:null,t:0,run:false,raf:0,last:0,spd:1};
 function viewLearn(v){
   LABS.mode=LABS.mode||'buoi';
@@ -2817,7 +2871,7 @@ function labCv(id){ const c=document.getElementById(id); if(!c) return null; con
 function labDraw(){ const S=labScene(), t=LABS.t; const A=labCv('labc'); if(!A) return; const {g,w,h}=A;
   const pad=36, X=x=>pad+(w-2*pad)*x/S.L, lanes=Math.max(1,...S.bodies.map(b=>b.lane+1)), laneY=i=>(S.tl?h*0.36:h*0.42)+i*(lanes>2?40:48)-(lanes-1)*(lanes>2?20:24);
   g.clearRect(0,0,w,h); g.font='12px system-ui';
-  if(S.water){ g.fillStyle='#cfe8ff'; g.fillRect(pad-10,laneY(0)-26,w-2*pad+20,52); g.fillStyle='#4a90d9'; const off=(t*40)%60;
+  if(S.water){ g.fillStyle='#cfe8ff'; g.fillRect(pad-10,laneY(0)-26,w-2*pad+20,laneY(lanes-1)-laneY(0)+52); g.fillStyle='#4a90d9'; const off=(t*40)%60;
     for(let x=pad+off;x<w-pad;x+=60){ g.fillText('→',x,laneY(0)+22); } g.fillText(`dòng nước ${S.water} km/h →`,pad,laneY(0)-30); }
   (S.regions||[]).forEach(r=>{ g.fillStyle='#d9c8a6'; g.fillRect(X(r.x0),laneY(0)+12,X(r.x1)-X(r.x0),10); g.fillStyle='#7a5c2e'; g.fillText(r.lb,X(r.x0),laneY(0)+38); });
   for(let i=0;i<lanes;i++){ g.strokeStyle='#9bb5a3'; g.setLineDash([6,6]); g.beginPath(); g.moveTo(pad,laneY(i)+12); g.lineTo(w-pad,laneY(i)+12); g.stroke(); g.setLineDash([]); }
@@ -2834,7 +2888,7 @@ function labDraw(){ const S=labScene(), t=LABS.t; const A=labCv('labc'); if(!A) 
     g.save(); g.font='26px system-ui'; g.translate(X(x),y+4); const back=b.flip||(b.flipAt!==undefined&&t>b.flipAt); if(!back) g.scale(-1,1); g.textAlign='center'; g.fillText(b.emo,0,0); g.restore();
     const bi=S.bodies.indexOf(b); g.fillStyle='#234'; g.font='11px system-ui'; g.fillText(`${b.name}: ${NF(x,1)} ${S.u}`,Math.min(Math.max(pad,X(x)-30),w-150),bi%2?y+32:y-20); g.font='12px system-ui'; });
   g.fillStyle='#000'; g.font='bold 14px system-ui'; g.fillText(`t = ${NF(t,2)} ${S.tu}`,w-pad-80,16);
-  if(S.end&&t>=S.T-1e-9){ const mx=X(S.bodies[0].x(t)); g.font='bold 18px system-ui'; g.fillStyle='#e0245e'; g.textAlign='center'; g.fillText(S.end,Math.min(w-80,Math.max(80,mx)),36); g.textAlign='left'; const ly=S.bodies.map(b=>laneY(b.lane)); g.beginPath(); g.ellipse(mx,(Math.min(...ly)+Math.max(...ly))/2+4,26,(Math.max(...ly)-Math.min(...ly))/2+24,0,0,7); g.strokeStyle='#e0245e'; g.lineWidth=3; g.stroke(); g.lineWidth=1; }
+  if(S.end&&t>=S.T-1e-9){ const mx=X(S.bodies[0].x(t)); g.font='bold 18px system-ui'; g.fillStyle='#e0245e'; g.textAlign='center'; const ly=S.bodies.map(b=>laneY(b.lane)); g.fillText(S.end,Math.min(w-80,Math.max(80,mx)),Math.max(...ly)+(S.tl?54:62)); g.textAlign='left'; g.beginPath(); g.ellipse(mx,(Math.min(...ly)+Math.max(...ly))/2+4,26,(Math.max(...ly)-Math.min(...ly))/2+24,0,0,7); g.strokeStyle='#e0245e'; g.lineWidth=3; g.stroke(); g.lineWidth=1; }
   // đồ thị s–t
   const B=labCv('labg'); if(B){ const {g:q,w:W,h:H}=B, l=46,r=14,tp=24,bt=30, TX=x=>l+(W-l-r)*x/S.T, SY=y=>H-bt-(H-tp-bt)*y/S.L;
     q.clearRect(0,0,W,H); q.strokeStyle='#999'; q.beginPath(); q.moveTo(l,tp); q.lineTo(l,H-bt); q.lineTo(W-r,H-bt); q.stroke(); q.fillStyle='#345'; q.font='11px system-ui';
