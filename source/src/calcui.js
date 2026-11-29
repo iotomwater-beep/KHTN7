@@ -12,7 +12,8 @@ function viewCalc(v){
    <label class="f">Mức</label><div class="row">${[1,2,3].map(l=>`<span class="tog ${CF.lvs.includes(l)?'on':''}" data-clv="${l}">${LVN[l]}</span>`).join('')}</div>
    <label class="f">Dạng bài (bỏ trống = tất cả)</label><div class="row">${tops.map(([id,t])=>`<span class="tog ${CF.tops.includes(id)?'on':''}" data-ctop="${id}">${CALC_TR[t.tr].ic} ${esc(t.name)}${CF.grs.length===1?'':' · '+CALC_GR[t.g]}</span>`).join('')||'<span class="small muted">Chọn môn / khối</span>'}</div>
    <div class="row" style="margin-top:14px"><span class="small muted">${n} dạng bài khớp lựa chọn</span><span style="flex:1"></span>
-    <button class="btn pri" id="cprac" ${n?'':'disabled'}>✍️ Luyện 10 bài</button><button class="btn acc" id="cexam" ${n?'':'disabled'}>📝 Đề tự luận 45 phút</button><button class="btn" id="carena" ${n?'':'disabled'}>⚔️ Đấu bài tính</button></div></div>
+    <button class="btn pri" id="cprac" ${n?'':'disabled'}>✍️ Luyện 10 bài</button><button class="btn acc" id="cexam" ${n?'':'disabled'}>📝 Đề tự luận 45 phút</button><button class="btn" id="carena" ${n?'':'disabled'}>⚔️ Đấu bài tính</button></div>
+   <div class="row" style="margin-top:8px"><span style="flex:1"></span><button class="btn ghost" id="cws">📄 Xuất phiếu bài tập (In / PDF / Word)</button><button class="btn ghost" id="clab">🎬 Học trực quan tốc độ</button></div></div>
   ${p?`<div class="card"><h3>Tiến độ của ${esc(p.emo+' '+p.name)}</h3><div class="grid g3">${Object.entries(CALC_TR).map(([k,t])=>{ const x=p.pr[k]||{ok:0,n:0}; const pct=x.n?Math.round(x.ok/x.n*100):0; return `<div class="tile"><b>${t.ic} ${t.name}</b><div class="bar" style="margin:6px 0"><i style="width:${pct}%"></i></div><div class="small muted">${x.n?`Đúng ${x.ok}/${x.n} bài (${pct}%)`:'Chưa luyện'}</div></div>`; }).join('')}</div></div>`:''}
   <div class="card"><h3>📖 Sổ công thức</h3><p class="small muted">Theo môn và khối đang chọn. Đọc lại trước khi luyện.</p>
    ${['7','8','9','10'].filter(g=>!CF.grs.length||CF.grs.includes(g)).map(g=>{ const ts=tops.filter(([,t])=>t.g===g); return ts.length?`<div class="daycard"><b>${CALC_GR[g]}${g!=='7'?' <span class="tag l2">mở rộng</span>':''}</b>${ts.map(([,t])=>`<div class="mrow"><span>${CALC_TR[t.tr].ic} <b>${esc(t.name)}</b></span><span class="small" style="text-align:right">${esc(t.f)}</span></div>`).join('')}</div>`:''; }).join('')}</div>`;
@@ -23,6 +24,7 @@ function viewCalc(v){
   $$('[data-ctop]',v).forEach(b=>b.onclick=()=>{ const t=b.dataset.ctop; CF.tops=CF.tops.includes(t)?CF.tops.filter(x=>x!==t):[...CF.tops,t]; viewCalc(v); });
   $('#cprac').onclick=()=>{ CS={mode:'prac',list:calcDeck(CF,10),i:0,ok:0,done:false,input:''}; viewCalc(v); };
   $('#cexam').onclick=()=>{ CS={mode:'exam',list:calcDeck(CF,5),ans:Array(5).fill(''),end:Date.now()+45*60000,done:false}; viewCalc(v); };
+  $('#cws').onclick=()=>worksheetDialog(CF.tops.length?CF.tops:null); $('#clab').onclick=()=>go('learn');
   $('#carena').onclick=()=>{ Object.assign(ARF,{bank:'calc',trs:[...CF.trs],grs:[...CF.grs],lvs:[...CF.lvs]}); go('arena'); };
 }
 function stepsHTML(c){ return `<div class="ex"><b>Lời giải</b><ol style="margin:6px 0 0;padding-left:20px">${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div style="margin-top:6px">Đáp số: <b>${esc(calcFmt(c,c.a))}</b></div></div>`; }

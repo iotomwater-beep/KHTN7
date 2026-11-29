@@ -101,7 +101,7 @@ function bindFilter(id,f,onchg){
 }
 
 // ===================== ĐIỀU HƯỚNG =====================
-const TABS=[['home','🏠 Trang chủ'],['practice','📚 Luyện tập'],['calc','🧮 Bài tính'],['exam','📝 Thi thử'],['arena','⚔️ Đấu trường'],['online','🌐 Online'],['tour','🏆 Giải đấu'],['myq','✍️ Câu của tôi'],['class','👩‍🏫 Lớp học']];
+const TABS=[['home','🏠 Trang chủ'],['practice','📚 Luyện tập'],['calc','🧮 Bài tính'],['learn','🎬 Học trực quan'],['exam','📝 Thi thử'],['arena','⚔️ Đấu trường'],['online','🌐 Online'],['tour','🏆 Giải đấu'],['myq','✍️ Câu của tôi'],['class','👩‍🏫 Lớp học']];
 let TAB='home'; let cleanup=null;
 function go(t){ if(cleanup){ try{cleanup();}catch(e){} cleanup=null; } TAB=t; try{ if(location.hash.slice(1)!==t) history.replaceState(null,'','#'+t);}catch(e){} render(); window.scrollTo(0,0); }
 function render(){
@@ -115,7 +115,7 @@ function render(){
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${n}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   const v=$('#view'); v.innerHTML='';
-  ({home:viewHome,practice:viewPractice,exam:viewExam,arena:viewArena,online:viewOnline,tour:viewTour,myq:viewMyQ,class:viewClass,calc:viewCalc}[TAB]||viewHome)(v);
+  ({home:viewHome,practice:viewPractice,exam:viewExam,arena:viewArena,online:viewOnline,tour:viewTour,myq:viewMyQ,class:viewClass,calc:viewCalc,learn:viewLearn}[TAB]||viewHome)(v);
 }
 function switchProfile(){
   const m=modal(`<h3>Chọn hồ sơ</h3><div class="grid g2">${DB.profiles.map(p=>`<div class="pf ${p.id===DB.cur?'on':''}" data-p="${p.id}"><span class="emo">${p.emo}</span> ${esc(p.name)} <span class="small muted">ELO ${p.elo}</span><span style="flex:1"></span><button class="btn sm ghost" data-del="${p.id}">🗑</button></div>`).join('')}</div>
@@ -134,7 +134,7 @@ function viewHome(v){
    <div class="row small muted" style="margin-top:8px"><span class="chip" style="background:var(--pri-soft);color:var(--pri)">📚 Ngân hàng: <b>${total+DB.myQ.length}</b> câu</span><span class="chip">📘 ${total} câu có sẵn</span><span class="chip">✍️ ${DB.myQ.length} câu đã nhập</span><span class="chip">🎲 ${GENS.length+CG.length} dạng bài tự sinh số liệu</span></div>
    ${p?'':'<div style="margin-top:12px"><button class="btn pri" id="mk">＋ Tạo hồ sơ để lưu tiến độ</button></div>'}</div>
   <div class="grid g4" style="margin-bottom:14px">
-   ${[['practice','📚','Luyện tập','Từng câu, có giải thích'],['calc','🧮','Bài tính','Toán Lý · Hóa · Sinh, lớp 7 → TS10'],['exam','📝','Thi thử','20 câu · 45 phút'],['arena','⚔️','Đấu trường','1 vs 1, 2 vs 2, đấu bot'],['online','🌐','Đấu online','Mỗi bạn một máy'],['tour','🏆','Giải đấu','Nhiều ngày, chia bảng'],['myq','📥','Câu của tôi','Nạp Word, PDF, ảnh → câu hỏi'],['class','👩‍🏫','Lớp học','Thầy cô xem các bạn tự luyện']].map(([t,i,n,d])=>`<button class="tile" data-go="${t}"><div class="ic">${i}</div><b>${n}</b><div class="small muted">${d}</div></button>`).join('')}
+   ${[['practice','📚','Luyện tập','Từng câu, có giải thích'],['calc','🧮','Bài tính','Toán Lý · Hóa · Sinh, lớp 7 → TS10'],['learn','🎬','Học trực quan','Xem xe chạy, hiểu công thức tốc độ'],['exam','📝','Thi thử','20 câu · 45 phút'],['arena','⚔️','Đấu trường','1 vs 1, 2 vs 2, đấu bot'],['online','🌐','Đấu online','Mỗi bạn một máy'],['tour','🏆','Giải đấu','Nhiều ngày, chia bảng'],['myq','📥','Câu của tôi','Nạp Word, PDF, ảnh → câu hỏi'],['class','👩‍🏫','Lớp học','Thầy cô xem các bạn tự luyện']].map(([t,i,n,d])=>`<button class="tile" data-go="${t}"><div class="ic">${i}</div><b>${n}</b><div class="small muted">${d}</div></button>`).join('')}
   </div>
   <div class="card"><h3>Tiến độ theo chương ${p?'':'<span class="small muted">(tạo hồ sơ để lưu)</span>'}</h3><div class="grid g3">
    ${CHAPTERS.map(c=>{ const pr=p&&p.pr[c.id]||{ok:0,n:0}; const pct=pr.n?Math.round(pr.ok/pr.n*100):0; const cnt=BUILTIN.filter(q=>q.ch===c.id).length+DB.myQ.filter(q=>q.ch===c.id).length;
