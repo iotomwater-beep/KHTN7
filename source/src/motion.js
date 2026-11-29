@@ -73,8 +73,11 @@ const LAB={
 };
 let LABS={id:'tb',p:null,t:0,run:false,raf:0,last:0,spd:1};
 function viewLearn(v){
+  LABS.mode=LABS.mode||'buoi';
+  const sw=`<div class="row" style="margin-bottom:12px"><span class="tog ${LABS.mode==='buoi'?'on':''}" data-lm="buoi">🗓️ Học theo buổi (phiếu bài tập)</span><span class="tog ${LABS.mode==='lab'?'on':''}" data-lm="lab">🎬 Hoạt hình trực quan</span></div>`;
+  if(LABS.mode==='buoi'){ v.innerHTML=sw+'<div id="lbody"></div>'; $$('[data-lm]',v).forEach(t=>t.onclick=()=>{ labStop(); LABS.mode=t.dataset.lm; viewLearn(v); }); return viewBuoi($('#lbody',v)); }
   const L=LAB[LABS.id]; if(!LABS.p||LABS.pid!==LABS.id){ LABS.p={}; L.ps.forEach(([k,,,,,d])=>LABS.p[k]=d); LABS.pid=LABS.id; LABS.t=0; }
-  v.innerHTML=`<div class="card"><h2>🎬 Học trực quan – Tốc độ</h2><p class="small muted" style="margin:0">Xem xe chạy, kéo thanh trượt để đổi số liệu và quan sát đồ thị quãng đường – thời gian. Hiểu rồi thì sang 🧮 Bài tính để luyện, hoặc xuất phiếu bài tập ra giấy.</p>
+  v.innerHTML=sw+`<div class="card"><h2>🎬 Học trực quan – Tốc độ</h2><p class="small muted" style="margin:0">Xem xe chạy, kéo thanh trượt để đổi số liệu và quan sát đồ thị quãng đường – thời gian. Hiểu rồi thì sang 🧮 Bài tính để luyện, hoặc xuất phiếu bài tập ra giấy.</p>
    <div class="row" style="margin-top:10px">${Object.entries(LAB).map(([k,x])=>`<span class="tog ${k===LABS.id?'on':''}" data-lab="${k}">${x.ic} ${x.name}</span>`).join('')}</div></div>
   <div class="card"><h3 style="margin-top:0">${L.ic} ${L.name}</h3>
    <div class="ex" style="margin:0 0 10px">💡 ${esc(L.idea)}<br><b>📌 ${esc(L.f)}</b></div>
@@ -90,6 +93,7 @@ function viewLearn(v){
    <div class="row" style="margin-top:10px"><a class="btn ghost" href="${YT(L.yt)}" target="_blank" rel="noopener">▶️ Tìm video bài giảng dạng này trên YouTube</a>
     <button class="btn" id="lpr">✍️ Luyện bài tính tốc độ</button><button class="btn" id="lws">📄 Xuất phiếu bài tập</button></div>
    <p class="small muted" style="margin:6px 0 0">Video YouTube do người khác đăng: phụ huynh nên xem cùng bé và chọn kênh của thầy cô, trường học uy tín.</p></div>`;
+  $$('[data-lm]',v).forEach(t=>t.onclick=()=>{ labStop(); LABS.mode=t.dataset.lm; viewLearn(v); });
   $$('[data-lab]',v).forEach(b=>b.onclick=()=>{ labStop(); LABS.id=b.dataset.lab; viewLearn(v); });
   $$('[data-pk]',v).forEach(r=>r.oninput=()=>{ LABS.p[r.dataset.pk]=+r.value; $('#pv-'+r.dataset.pk).textContent=NF(+r.value,2); LABS.t=Math.min(LABS.t,labScene().T); labDraw(); });
   $('#lplay').onclick=()=>{ LABS.run?labStop():labRun(); };
