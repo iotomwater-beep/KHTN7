@@ -13,6 +13,11 @@ const CTOP={
  'ly7-vtb':{tr:'ly',g:'7',name:'Tốc độ trung bình',f:'v_tb = (s₁ + s₂) / (t₁ + t₂) – không lấy trung bình cộng các tốc độ'},
  'ly7-gap':{tr:'ly',g:'7',name:'Hai vật gặp nhau, đuổi kịp',f:'Ngược chiều: t = d / (v₁ + v₂) · Cùng chiều: t = d / (v₁ − v₂)'},
  'ly7-tau':{tr:'ly',g:'7',name:'Tàu qua cầu, qua hầm',f:'s = chiều dài cầu + chiều dài tàu'},
+ 'ly7-dt':{tr:'ly',g:'7',name:'Đồ thị, bảng quãng đường – thời gian',f:'Đoạn dốc: v = Δs / Δt · đoạn nằm ngang: vật đứng yên'},
+ 'ly7-do':{tr:'ly',g:'7',name:'Đo tốc độ, camera bắn tốc độ',f:'v = khoảng cách hai cổng (hai vạch) / thời gian · 1 m/s = 3,6 km/h'},
+ 'ly7-at':{tr:'ly',g:'7',name:'Tốc độ và an toàn giao thông',f:'Quãng đường phản ứng = v · t_phản ứng · quãng đường dừng = phản ứng + phanh'},
+ 'ly7-song':{tr:'ly',g:'7',name:'Xuôi dòng, ngược dòng, thang cuốn (nâng cao)',f:'v_xuôi = v_thuyền + v_nước · v_ngược = v_thuyền − v_nước · thang cuốn: t = t₁t₂ / (t₁ + t₂)'},
+ 'ly7-vong':{tr:'ly',g:'7',name:'Chạy vòng tròn, hẹn giờ',f:'Ngược chiều gặp nhau sau C / (v₁ + v₂) · cùng chiều vượt 1 vòng sau C / (v₁ − v₂)'},
  'ly7-am':{tr:'ly',g:'7',name:'Âm: tần số, tiếng vang, đo độ sâu',f:'f = số dao động / thời gian · Tiếng vang, siêu âm: 2d = v · t'},
  'ly7-as':{tr:'ly',g:'7',name:'Ánh sáng: phản xạ, gương phẳng',f:'i = i′ · quay gương α → tia phản xạ quay 2α · hai gương hợp góc α: n = 360°/α − 1'},
  'ly8-D':{tr:'ly',g:'8',name:'Khối lượng riêng, trọng lượng',f:'D = m / V · P = 10m · d = 10D'},
@@ -98,6 +103,85 @@ CGADD('ly7-as',3,()=>{ const a=PK([30,40,45,60,72,90,120]); return {q:`Hai gươ
   steps:[`360° / ${a}° = ${360/a} là số nguyên.`,`Số ảnh n = 360°/α − 1 = ${360/a} − 1 = ${360/a-1}.`],w:[360/a,360/a+1,2]}; });
 CGADD('ly7-as',3,()=>{ const h=PK([1.5,1.6,1.7,1.8]); return {q:`Một người cao ${NF(h)} m đứng trước gương phẳng treo thẳng đứng. Gương phải cao ít nhất bao nhiêu mét để người đó nhìn thấy toàn bộ ảnh của mình?`,a:h/2,u:'m',d:2,
   steps:['Vẽ tia từ đỉnh đầu và từ chân tới mắt qua gương: phần gương cần dùng là đường trung bình của tam giác.',`Chiều cao gương tối thiểu = h/2 = ${NF(h)} : 2 = ${NF(h/2)} m.`],w:[h,h/4,h-0.1]}; });
+
+// ====================== TOÁN LÝ 7 – TỐC ĐỘ NÂNG CAO (nhiều dạng) ======================
+const GCD=(a,b)=>b?GCD(b,a%b):a, LCM=(a,b)=>a*b/GCD(a,b);
+// Đồ thị / bảng quãng đường – thời gian
+CGADD('ly7-dt',1,()=>{ const v1=PK([12,18,24,30,36]), v3=PK([12,18,24,30].filter(x=>x!==v1)); const s1=v1/6, s3=v3/6;
+ return {q:`Bảng ghi quãng đường An đạp xe: t = 0; 10; 20; 30 phút ứng với s = 0; ${NF(s1)}; ${NF(s1)}; ${NF(s1+s3)} km. Tốc độ của An trong 10 phút đầu là bao nhiêu km/h?`,a:v1,u:'km/h',d:2,
+  steps:['Đọc bảng: 10 phút đầu An đi được '+NF(s1)+' km.',`Đổi 10 phút = 1/6 h → v = ${NF(s1)} : 1/6 = ${v1} km/h.`],w:[s1/10,s1*10,v1/2,s1*60]}; });
+CGADD('ly7-dt',2,()=>{ const v1=PK([12,18,24,30,36]), v3=PK([12,18,24,30].filter(x=>x!==v1)); const s1=v1/6, s3=v3/6, a=2*(s1+s3);
+ return {q:`Bảng ghi quãng đường An đạp xe: t = 0; 10; 20; 30 phút ứng với s = 0; ${NF(s1)}; ${NF(s1)}; ${NF(s1+s3)} km. Tính tốc độ trung bình của An trong cả 30 phút (kể cả lúc dừng).`,a,u:'km/h',d:2,
+  steps:['Từ phút 10 đến phút 20, s không đổi → An dừng lại 10 phút.',`Tổng quãng đường ${NF(s1+s3)} km trong 30 phút = 0,5 h.`,`v_tb = ${NF(s1+s3)} : 0,5 = ${NF(a)} km/h.`],w:[(v1+v3)/2,s1+s3,(s1+s3)/30]}; });
+CGADD('ly7-dt',2,()=>{ const v=PK([4,5,6,8,10,12]), t1=PK([15,20,30]), D=v*PK([2,3,4]); const s1=v*t1/60, a=D/v*60;
+ return {q:`Đồ thị quãng đường – thời gian của một người là đoạn thẳng đi qua gốc toạ độ và điểm (t = ${t1} phút; s = ${NF(s1)} km). Nếu giữ nguyên tốc độ, người đó đi hết ${D} km trong bao nhiêu phút?`,a,u:'phút',d:2,
+  steps:['Đồ thị là đường thẳng qua gốc → chuyển động đều.',`v = ${NF(s1)} km : ${t1} phút = ${NF(s1/t1,4)} km/phút (= ${v} km/h).`,`t = ${D} : ${v} = ${NF(D/v)} h = ${NF(a)} phút.`],w:[D/v,D*t1/60,a/2]}; });
+// Đo tốc độ: cổng quang, camera bắn tốc độ
+CGADD('ly7-do',1,()=>{ const d=PK([20,30,40,50,60]), t=PK([0.1,0.2,0.25,0.4,0.5]); const a=d/100/t;
+ return {q:`Hai cổng quang điện đặt cách nhau ${d} cm. Đồng hồ hiện số đo được viên bi đi từ cổng 1 đến cổng 2 mất ${NF(t)} s. Tính tốc độ của viên bi (m/s).`,a,u:'m/s',d:2,
+  steps:[`Đổi ${d} cm = ${NF(d/100)} m.`,`v = s / t = ${NF(d/100)} : ${NF(t)} = ${NF(a)} m/s.`],w:[d/t,a*3.6,a/10]}; });
+CGADD('ly7-do',2,()=>{ const ms=PK([12.5,15,17.5,20,22.5,25]), t=PK([0.8,1,1.2,1.5,2]); const L=ms*t;
+ return {q:`Camera bắn tốc độ ghi hình một ô tô đi qua hai vạch sơn cách nhau ${NF(L)} m hết ${NF(t)} s. Tốc độ của ô tô là bao nhiêu km/h?`,a:ms*3.6,u:'km/h',d:2,
+  steps:[`v = ${NF(L)} : ${NF(t)} = ${NF(ms)} m/s.`,`Đổi sang km/h: ${NF(ms)} · 3,6 = ${NF(ms*3.6)} km/h.`],w:[ms,ms/3.6,L*t]}; });
+CGADD('ly7-do',3,()=>{ const ms=PK([17.5,20,22.5,25]), vk=ms*3.6, lim=PK([40,50,60].filter(x=>x<vk)), t=PK([0.8,1,1.2,2]); const L=ms*t;
+ return {q:`Đoạn đường có biển giới hạn tốc độ ${lim} km/h. Camera ghi một xe máy đi qua hai vạch cách nhau ${NF(L)} m hết ${NF(t)} s. Xe đã chạy vượt quá tốc độ cho phép bao nhiêu km/h?`,a:vk-lim,u:'km/h',d:2,
+  steps:[`v = ${NF(L)} : ${NF(t)} = ${NF(ms)} m/s = ${NF(ms)} · 3,6 = ${NF(vk)} km/h.`,`Vượt quá: ${NF(vk)} − ${lim} = ${NF(vk-lim)} km/h.`],w:[vk,ms,Math.abs(ms-lim)]}; });
+// Tốc độ và an toàn giao thông
+CGADD('ly7-at',1,()=>{ const v=PK([36,54,72,90]), t=PK([0.6,0.8,1,1.2,1.5]); const a=v/3.6*t;
+ return {q:`Một người lái xe chạy với tốc độ ${v} km/h. Thời gian phản ứng (từ lúc thấy nguy hiểm đến lúc đạp phanh) là ${NF(t)} s. Trong thời gian đó xe đi thêm được bao nhiêu mét?`,a,u:'m',d:2,
+  steps:[`Đổi ${v} km/h = ${NF(v/3.6)} m/s.`,`s = v · t = ${NF(v/3.6)} · ${NF(t)} = ${NF(a)} m.`],w:[v*t,a*2,v/3.6]}; });
+CGADD('ly7-at',2,()=>{ const v=PK([36,54,72]), t=PK([0.8,1,1.2]), sb=PK([10,15,20,25,30]); const sp=v/3.6*t, a=sp+sb;
+ return {q:`Xe chạy ${v} km/h, thời gian phản ứng của tài xế là ${NF(t)} s; sau khi đạp phanh xe còn trượt thêm ${sb} m mới dừng. Để không đâm vào chướng ngại vật, tài xế phải phát hiện nó từ khoảng cách ít nhất bao nhiêu mét?`,a,u:'m',d:2,
+  steps:[`Quãng đường phản ứng: ${NF(v/3.6)} m/s · ${NF(t)} s = ${NF(sp)} m.`,`Quãng đường dừng xe = ${NF(sp)} + ${sb} = ${NF(a)} m.`],w:[sb,sp,v*t+sb]}; });
+CGADD('ly7-at',3,()=>{ const v1=PK([54,72,90]), v2=PK([36,45,54].filter(x=>x<v1)), t=PK([0.8,1,1.5]); const a=(v1-v2)/3.6*t;
+ return {q:`Với thời gian phản ứng ${NF(t)} s, nếu tài xế chạy ${v1} km/h thay vì đúng tốc độ quy định ${v2} km/h thì quãng đường xe đi trong lúc phản ứng dài thêm bao nhiêu mét?`,a,u:'m',d:2,
+  steps:[`Hiệu tốc độ: ${v1} − ${v2} = ${v1-v2} km/h = ${NF((v1-v2)/3.6)} m/s.`,`Dài thêm: ${NF((v1-v2)/3.6)} · ${NF(t)} = ${NF(a)} m.`],w:[(v1-v2)*t,v1/3.6*t,a*3.6]}; });
+CGADD('ly7-at',2,()=>{ const L=PK([30,40,50,60,80]), v=PK([36,54,72]), W=PK([6,8,9,12]), vb=PK([1,1.2,1.5]); const tx=L/(v/3.6), tb=W/vb, a=tb;
+ return {q:`Một bạn đi bộ qua đường rộng ${W} m với tốc độ ${NF(vb)} m/s. Bạn cần bao nhiêu giây để qua hết đường? (Biết lúc đó có xe cách ${L} m chạy ${v} km/h, xe sẽ tới sau ${NF(tx)} s.)`,a,u:'s',d:2,
+  steps:[`t = ${W} : ${NF(vb)} = ${NF(tb)} s.`,`So sánh: xe tới sau ${NF(tx)} s → ${tb<tx?'bạn kịp qua nhưng vẫn nên chờ xe đi qua cho an toàn':'không kịp, phải chờ xe đi qua'}.`],w:[tx,W*vb,L/v]}; });
+// Xuôi – ngược dòng, thang cuốn
+CGADD('ly7-song',2,()=>{ const [vb,u]=PK([[10,2],[14,2],[12,3],[15,3],[18,2]]), D=LCM(vb+u,vb-u)*PK([1,2]); const a=D/(vb+u)+D/(vb-u);
+ return {q:`Ca nô có tốc độ ${vb} km/h khi nước yên lặng, nước sông chảy với tốc độ ${u} km/h. Ca nô đi xuôi dòng từ A đến B cách nhau ${D} km rồi ngược dòng về A. Tính tổng thời gian đi và về.`,a,u:'h',d:2,
+  steps:[`Xuôi dòng: v = ${vb} + ${u} = ${vb+u} km/h → t₁ = ${D} : ${vb+u} = ${NF(D/(vb+u))} h.`,`Ngược dòng: v = ${vb} − ${u} = ${vb-u} km/h → t₂ = ${D} : ${vb-u} = ${NF(D/(vb-u))} h.`,`Tổng: ${NF(a)} h.`],w:[2*D/vb,D/vb,2*D/(vb+u)]}; });
+CGADD('ly7-song',3,()=>{ const [p,m]=PK([[12,8],[15,9],[18,12],[20,12],[24,16]]), D=LCM(p,m)*PK([1,2]); const t1=D/p, t2=D/m, u=(p-m)/2;
+ return {q:`Một thuyền máy đi xuôi dòng quãng sông dài ${D} km hết ${NF(t1)} h, đi ngược dòng quãng đó hết ${NF(t2)} h. Tính tốc độ của dòng nước.`,a:u,u:'km/h',d:2,
+  steps:[`v_xuôi = ${D} : ${NF(t1)} = ${p} km/h; v_ngược = ${D} : ${NF(t2)} = ${m} km/h.`,'v_xuôi = v_thuyền + v_nước; v_ngược = v_thuyền − v_nước.',`v_nước = (${p} − ${m}) : 2 = ${NF(u)} km/h.`],w:[p-m,(p+m)/2,m/2]}; });
+CGADD('ly7-song',3,()=>{ const [p,m]=PK([[12,8],[15,9],[18,12],[20,12],[24,16]]); const vb=(p+m)/2, u=(p-m)/2;
+ return {q:`Một ca nô chạy xuôi dòng với tốc độ ${p} km/h, chạy ngược dòng với tốc độ ${m} km/h. Tính tốc độ của ca nô khi nước yên lặng.`,a:vb,u:'km/h',d:2,
+  steps:['v_xuôi + v_ngược = 2 · v_ca nô.',`v_ca nô = (${p} + ${m}) : 2 = ${NF(vb)} km/h.`],w:[u,p-m,p+m]}; });
+CGADD('ly7-song',3,()=>{ const [t1,t2]=PK([[60,30],[60,40],[90,45],[120,60],[30,20],[45,30],[72,24]]); const a=t1*t2/(t1+t2);
+ return {q:`Đứng yên trên thang cuốn đang chạy thì lên hết tầng mất ${t1} s. Đi bộ lên khi thang không chạy thì mất ${t2} s. Nếu vừa đi bộ vừa để thang chạy thì lên hết tầng mất bao nhiêu giây?`,a,u:'s',d:2,
+  steps:['Gọi chiều dài thang là L: v_thang = L/'+t1+', v_người = L/'+t2+'.',`t = L / (L/${t1} + L/${t2}) = ${t1} · ${t2} / (${t1} + ${t2}) = ${NF(a)} s.`],w:[(t1+t2)/2,t1-t2,t1+t2]}; });
+// Chuyển động trên đường tròn, hẹn giờ
+CGADD('ly7-vong',2,()=>{ const C=PK([300,400,600]), v1=PK([3,4,5]), v2=PK([2,3,4].filter(x=>x!==v1)); const a=C/(v1+v2);
+ return {q:`Hai bạn cùng xuất phát tại một điểm trên đường chạy vòng tròn dài ${C} m, chạy ngược chiều nhau với tốc độ ${v1} m/s và ${v2} m/s. Sau bao lâu hai bạn gặp nhau lần đầu?`,a,u:'s',d:2,
+  steps:[`Chạy ngược chiều: mỗi giây hai bạn chạy thêm tổng ${v1} + ${v2} = ${v1+v2} m.`,`Gặp nhau khi tổng quãng đường bằng một vòng: t = ${C} : ${v1+v2} = ${NF(a)} s.`],w:[C/Math.abs(v1-v2),C/v1,a*2]}; });
+CGADD('ly7-vong',3,()=>{ const C=PK([300,400,600]), v2=PK([2,2.5,3]), v1=v2+PK([0.5,1,1.5]); const a=C/(v1-v2);
+ return {q:`Trên đường chạy vòng tròn dài ${C} m, hai bạn cùng xuất phát tại một điểm, chạy cùng chiều với tốc độ ${NF(v1)} m/s và ${NF(v2)} m/s. Sau bao lâu bạn chạy nhanh vượt bạn kia đúng một vòng?`,a,u:'s',d:2,
+  steps:[`Mỗi giây bạn nhanh hơn bỏ xa thêm ${NF(v1)} − ${NF(v2)} = ${NF(v1-v2)} m.`,`Vượt đúng một vòng: t = ${C} : ${NF(v1-v2)} = ${NF(a)} s.`],w:[C/(v1+v2),C/v1,C/v2]}; });
+CGADD('ly7-vong',2,()=>{ const s=PK([3,4,5,6]), t=PK([15,20,30]); const a=s/(t/60);
+ return {q:`Nhà An cách trường ${s} km. An xuất phát lúc 6 giờ ${60-t-10} phút, trường vào học lúc 6 giờ 50 phút. Để đến đúng giờ, An phải đạp xe với tốc độ ít nhất bao nhiêu km/h?`,a:s/((t)/60),u:'km/h',d:2,
+  steps:[`Thời gian có được: từ 6 giờ ${60-t-10} phút đến 6 giờ 50 phút = ${t} phút = ${NF(t/60,3)} h.`,`v = ${s} : ${NF(t/60,3)} = ${NF(a)} km/h.`],w:[s/t,s*t/60,a/2]}; });
+// Tốc độ trung bình nâng cao
+CGADD('ly7-vtb',3,()=>{ const v1=PK([20,30,40,60]), v2=PK([30,40,60,120].filter(x=>x!==v1)); const a=3*v1*v2/(v2+2*v1);
+ return {q:`Một xe đi 1/3 quãng đường đầu với tốc độ ${v1} km/h, phần còn lại với tốc độ ${v2} km/h. Tính tốc độ trung bình trên cả quãng đường.`,a,u:'km/h',d:2,
+  steps:['Gọi cả quãng đường là s.',`t₁ = (s/3) / ${v1}; t₂ = (2s/3) / ${v2}.`,`v_tb = s / (t₁ + t₂) = 3 · ${v1} · ${v2} / (${v2} + 2 · ${v1}) = ${NF(a)} km/h.`],w:[(v1+v2)/2,(v1+2*v2)/3,2*v1*v2/(v1+v2)]}; });
+CGADD('ly7-vtb',2,()=>{ const s1=PK([20,30,40]), t1=PK([0.5,1]), tn=PK([0.25,0.5]), s2=PK([30,45,60]), t2=PK([1,1.5]); const a=(s1+s2)/(t1+tn+t2);
+ return {q:`Một người đi xe máy được ${s1} km trong ${NF(t1)} h, nghỉ ${tn*60} phút, rồi đi tiếp ${s2} km trong ${NF(t2)} h. Tính tốc độ trung bình trên cả hành trình (tính cả thời gian nghỉ).`,a,u:'km/h',d:2,
+  steps:[`Tổng quãng đường: ${s1} + ${s2} = ${s1+s2} km.`,`Tổng thời gian: ${NF(t1)} + ${NF(tn)} + ${NF(t2)} = ${NF(t1+tn+t2)} h.`,`v_tb = ${s1+s2} : ${NF(t1+tn+t2)} = ${NF(a)} km/h.`],w:[(s1+s2)/(t1+t2),(s1/t1+s2/t2)/2,s1+s2]}; });
+CGADD('ly7-vtb',3,()=>{ const [v1,V]=PK([[30,40],[40,48],[20,30],[36,45],[12,15]]); const a=V*v1/(2*v1-V);
+ return {q:`Một xe đi nửa quãng đường đầu với tốc độ ${v1} km/h. Xe phải đi nửa quãng đường sau với tốc độ bao nhiêu để tốc độ trung bình trên cả quãng đường là ${V} km/h?`,a,u:'km/h',d:2,
+  steps:['Gọi nửa quãng đường là s: tổng thời gian phải bằng 2s / '+V+'.',`s/${v1} + s/v₂ = 2s/${V} → 1/v₂ = 2/${V} − 1/${v1}.`,`v₂ = ${V} · ${v1} / (2 · ${v1} − ${V}) = ${NF(a)} km/h.`,`Bẫy: không phải 2 · ${V} − ${v1} = ${2*V-v1}.`],w:[2*V-v1,V,(V+v1)/2]}; });
+// Tàu: qua người, hai tàu, nằm trong hầm
+CGADD('ly7-tau',2,()=>{ const v=PK([10,15,20]), t=PK([6,8,10,12]), dT=PK([20,30,40]); const Lc=v*dT, T=t+dT, a=v*t;
+ return {q:`Một đoàn tàu chạy đều đi qua một người đứng yên bên đường mất ${t} s và đi qua một cây cầu dài ${Lc} m mất ${T} s. Tính chiều dài đoàn tàu.`,a,u:'m',d:2,
+  steps:['Qua người: tàu đi được quãng bằng chiều dài tàu L.','Qua cầu: tàu đi quãng L + chiều dài cầu.',`Chênh thời gian ${T} − ${t} = ${dT} s ứng với chiều dài cầu → v = ${Lc} : ${dT} = ${v} m/s.`,`L = ${v} · ${t} = ${a} m.`],w:[Lc,v*T,Lc/T*t]}; });
+CGADD('ly7-tau',3,()=>{ const v1=PK([36,54,72]), v2=PK([36,54,72]), L1=PK([100,150,200]), L2=PK([120,150,250]); const sum=(v1+v2)/3.6, a=(L1+L2)/sum;
+ return {q:`Hai đoàn tàu dài ${L1} m và ${L2} m chạy ngược chiều trên hai đường ray song song với tốc độ ${v1} km/h và ${v2} km/h. Tính thời gian từ lúc hai đầu tàu gặp nhau đến lúc hai đuôi tàu rời nhau.`,a,u:'s',d:2,
+  steps:[`Tốc độ tiến lại gần nhau: ${v1} + ${v2} = ${v1+v2} km/h = ${NF(sum)} m/s.`,`Quãng cần đi thêm: ${L1} + ${L2} = ${L1+L2} m.`,`t = ${L1+L2} : ${NF(sum)} = ${NF(a)} s.`],w:[(L1+L2)/(v1+v2),L1/sum,(L1+L2)/(Math.abs(v1-v2)/3.6||sum/2)]}; });
+CGADD('ly7-tau',3,()=>{ const Lt=PK([100,120,150]), Lh=PK([500,600,800,1000]), v=PK([36,54,72]); const vs=v/3.6, a=(Lh-Lt)/vs;
+ return {q:`Một đoàn tàu dài ${Lt} m chạy ${v} km/h qua một đường hầm dài ${Lh} m. Toàn bộ đoàn tàu nằm trọn trong hầm trong bao lâu?`,a,u:'s',d:2,
+  steps:[`Đổi v = ${NF(vs)} m/s.`,'Tàu nằm trọn trong hầm từ lúc toa cuối vào hầm đến lúc đầu tàu ra khỏi hầm: quãng = chiều dài hầm − chiều dài tàu.',`t = (${Lh} − ${Lt}) : ${NF(vs)} = ${NF(a)} s.`],w:[(Lh+Lt)/vs,Lh/vs,Lt/vs]}; });
 
 // ====================== TOÁN LÝ – MỞ RỘNG ======================
 CGADD('ly8-D',1,()=>{ const D=PK([2.7,7.8,8.9,11.3,1,0.8]), V=PK([10,20,25,40,50]); const m=D*V;

@@ -17,6 +17,7 @@ class Match{
     if(f.bank==='mix'){ this.deck=makeDeck(Object.assign({},f,{bank:'khtn'}),this.cap+20); this.cdeck=calcDeck({trs:f.trs,grs:f.grs,lvs:f.clvs},this.cap+20).map(calcToMCQ).map(prep); this.ti=0; this.ci=0; }
     else this.deck=makeDeck(f,this.cap+20);
     this.star={A:0,B:0}; this.starOn={};
+    this.items=!!cfg.items&&Object.values(this.seats).some(s=>s&&s.kind==='bot'); this.itUsed={}; this.cut={}; this.shOn={};
   }
   team(s){ return s[0]; }
   finStage(asked){ const t=this.cfg.target, mx=Math.max(this.score.A,this.score.B); return (asked??this.qi)>=this.cap||mx>=t-(t>=7?2:1); }
@@ -34,10 +35,10 @@ class Match{
     if(this.cdeck){ const fin=this.finStage(asked); const useC=this.cdeck.length&&(fin||Math.random()<0.2);
       this.q=useC?this.cdeck[this.ci++%this.cdeck.length]:(this.deck[this.ti++]||prep(pick(pool({})))); }
     else { this.q=this.deck[this.qi]||prep(pick(pool({}))); if(!this.deck[this.qi]) this.deck[this.qi]=this.q; }
-    this.ans={}; this.winner=null; this.phase='q';
+    this.ans={}; this.winner=null; this.phase='q'; this.cut={}; this.shOn={}; this.itMsg='';
     this.limit=qTime(this.q,this.cfg.filter)*1000; this.typed={}; this.deadline=Date.now()+this.limit;
     this.sudden=asked>=this.cap;
-    this.timers.push(setTimeout(()=>this.reveal(),this.limit));
+    this.rt=setTimeout(()=>this.reveal(),this.limit); this.timers.push(this.rt);
     for(const s of this.seatIds()){ const st=this.seats[s]; if(st.kind!=='bot') continue;
       const acc=Math.max(.15,Math.min(.97,.35+.075*st.lvl-.08*(this.q.lv-1)));
       const t=Math.max(1500,this.limit*(.78-.07*st.lvl)*(.6+Math.random()*.6));
@@ -49,7 +50,9 @@ class Match{
     this.answer(seat,r?this.q.ans:(this.q.ans+1)%this.q.opts.length); if(this.ans[seat]) this.ans[seat].v=String(str); return true; }
   answer(seat,c){
     if(this.phase!=='q'||!this.seats[seat]||this.ans[seat]) return;
-    const ok=c===this.q.ans; this.ans[seat]={c,ok,t:Date.now()};
+    const ok=c===this.q.ans;
+    if(!ok&&this.shOn[seat]){ delete this.shOn[seat]; (this.cut[seat]=this.cut[seat]||[]).push(c); this.itMsg=`🛡️ Khiên của ${this.seats[seat].name} đỡ lần chọn sai – được chọn lại!`; beep(false); return this.upd(); }
+    this.ans[seat]={c,ok,t:Date.now()};
     if(ok){ this.winner=seat; this.score[this.team(seat)]+=this.starOn[this.team(seat)]?2:1; beep(true); return this.reveal(); }
     beep(false);
     // đội có tất cả thành viên đã sai thì không trả lời được nữa; nếu mọi ghế đã trả lời → lộ đáp án
@@ -73,12 +76,21 @@ class Match{
         logAct(p,'Đấu '+(this.seatIds().length>2?'2 vs 2':'1 vs 1'),{r:(sc===1?'Thắng ':sc===.5?'Hoà ':'Thua ')+(s[0]==='A'?A+'–'+B:B+'–'+A)}); } } }
     save(); this.result=res; this.upd(); this.cfg.onEnd&&this.cfg.onEnd(this);
   }
+  canItem(seat,k){ const st=this.seats[seat]; if(!this.items||this.phase!=='q'||!st||st.kind!=='human'||!st.pid||this.ans[seat]) return false;
+    if((this.itUsed[seat]||{})[k]) return false; if(k==='cut'&&(inMode(this)||(this.cut[seat]||[]).length)) return false;
+    return invN(DB.profiles.find(p=>p.id===st.pid),k)>0; }
+  useItem(seat,k){ if(!this.canItem(seat,k)) return; const st=this.seats[seat], p=DB.profiles.find(x=>x.id===st.pid); if(!useInv(p,k)) return;
+    (this.itUsed[seat]=this.itUsed[seat]||{})[k]=1;
+    if(k==='cut') this.cut[seat]=shuffle([0,1,2,3].slice(0,this.q.opts.length).filter(j=>j!==this.q.ans)).slice(0,2);
+    if(k==='time'){ clearTimeout(this.rt); this.deadline+=15000; this.limit+=15000; this.rt=setTimeout(()=>this.reveal(),this.deadline-Date.now()); this.timers.push(this.rt); }
+    if(k==='shield') this.shOn[seat]=1;
+    this.itMsg=`${ITEMS[k].ic} ${st.name} dùng ${ITEMS[k].name}!`; try{ beep(true); }catch(e){} this.upd(); }
   stop(){ this.clearT(); this.phase='end'; }
   upd(){ this.cfg.onUpdate&&this.cfg.onUpdate(this); }
 }
 
 // ----- Giao diện trận đấu dùng chung (chạy trên máy chủ trận)
-function seatLabel(st){ return `${st.emo||'🙂'} ${esc(st.name)}`; }
+function seatLabel(st){ const p=st.pid&&DB.profiles.find(x=>x.id===st.pid); return p?`${avatarHTML(p,st.emo)} ${esc(st.name)}${titleHTML(p)}`:`${st.emo||'🙂'} ${esc(st.name)}`; }
 function renderMatch(el,m,opts={}){
   const ids=m.seatIds(); const q=m.q; const IM=inMode(m)&&m.phase!=='end';
   { const nmT=t=>ids.filter(s=>s[0]===t).map(s=>m.seats[s].name).join(' và '); const two=ids.filter(s=>s[0]==='A').length>1;
@@ -92,6 +104,7 @@ function renderMatch(el,m,opts={}){
     const r=m.result; const nm=t=>ids.filter(s=>s[0]===t).map(s=>m.seats[s].name).join(' & ');
     body=`<div class="champ"><div class="big">${r==='D'?'🤝 Hoà':'🏆 '+esc(nm(r))}</div><p>${r==='D'?'Hai đội bất phân thắng bại':'chiến thắng!'} · Tỉ số ${m.score.A} – ${m.score.B}</p>
       <div class="row" style="justify-content:center">${Object.entries(m.delta||{}).map(([s,d])=>`<span class="chip">${seatLabel(m.seats[s])} ELO ${d>=0?'+':''}${d}</span>`).join('')}</div>
+      ${(()=>{ const sp=spinEligible(m); return sp.length?`<div class="row" style="justify-content:center;margin-top:12px">${sp.map(pid=>{ const p=DB.profiles.find(x=>x.id===pid); return p?`<button class="btn" style="background:linear-gradient(90deg,#f2b705,#f97316);color:#fff" data-spin="${pid}" ${(m.spun||{})[pid]?'disabled':''}>🎡 ${(m.spun||{})[pid]?'Đã quay':'Quay thưởng'} – ${esc(p.name)}</button>`:''; }).join('')}</div>`:spinNote(m); })()}
       <div class="row" style="justify-content:center;margin-top:12px">${opts.endButtons||''}</div></div>
       <details style="margin-top:12px"><summary class="small muted">Xem lại ${m.history.length} câu đã đấu</summary>${m.history.map((h,i)=>`<div class="mrow"><div><div class="small muted">Câu ${i+1} · ${chName(h.q.ch)}</div>${esc(h.q.q)}<div class="small" style="color:var(--ok)">✔ ${esc(h.q.opts[h.q.ans])}</div><div class="small muted">${esc(h.q.ex||'')}</div></div><span class="small">${h.winner?'+1 '+esc(m.seats[h.winner].name):'—'}</span></div>`).join('')}</details>`;
   } else if(q){
@@ -102,20 +115,26 @@ function renderMatch(el,m,opts={}){
      ${IM?`<div class="small muted" style="margin:6px 0">✍ Tự tính rồi điền số vào ô của mình, bấm Enter (gõ 2,5 hoặc 2.5 đều được).</div>`:`<div class="opts">${q.opts.map((o,i)=>`<div class="opt ${rev&&i===q.ans?'ok':''}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></div>`).join('')}</div>`}
      ${rev?`<div class="ex">${m.winner?`✅ ${seatLabel(m.seats[m.winner])} trả lời đúng trước, +1 cho đội ${m.winner[0]}`:'Không ai trả lời đúng.'} Đáp án <b>${IM?esc(q.opts[q.ans]):'ABCD'[q.ans]}</b>. ${IM?ids.filter(s=>m.ans[s]&&m.ans[s].v).map(s=>`<span class="chip">${esc(m.seats[s].name)}: ${esc(m.ans[s].v)} ${m.ans[s].ok?'✅':'❌'}</span>`).join(' '):''} ${esc(q.ex||'')}</div>`:''}
      ${humans.length?`<div class="pads">${humans.map(s=>{ const ks=m.seats[s].keys; const lk=m.ans[s]||rev;
-        if(IM) return `<div class="pad ${s[0]} ${lk?'locked':''}"><div class="small"><b>${seatLabel(m.seats[s])}</b></div><div class="row" style="flex-wrap:nowrap"><input type="text" inputmode="decimal" data-in="${s}" value="${esc(m.typed[s]||'')}" placeholder="Đáp số" ${lk?'disabled':''} style="flex:1;min-width:0;font-size:20px"><button class="btn pri" data-go="${s}" ${lk?'disabled':''}>Gửi</button></div>${m.ans[s]&&!rev?`<div class="small">${m.ans[s].ok?'✅':'❌ Sai rồi'}</div>`:''}</div>`;
-        return `<div class="pad ${s[0]} ${lk?'locked':''}"><div class="small"><b>${seatLabel(m.seats[s])}</b> <span class="muted">· phím ${ks.join(' ').toUpperCase()}</span></div><div class="pb">${[0,1,2,3].map(i=>`<button data-s="${s}" data-c="${i}" ${lk?'disabled':''}>${'ABCD'[i]} <span class="small muted">(${ks[i].toUpperCase()})</span></button>`).join('')}</div></div>`; }).join('')}</div>`:''}`;
+        if(IM) return `<div class="pad ${s[0]} ${lk?'locked':''}"><div class="small"><b>${seatLabel(m.seats[s])}</b></div><div class="row" style="flex-wrap:nowrap"><input type="text" inputmode="decimal" data-in="${s}" value="${esc(m.typed[s]||'')}" placeholder="Đáp số" ${lk?'disabled':''} style="flex:1;min-width:0;font-size:20px"><button class="btn pri" data-go="${s}" ${lk?'disabled':''}>Gửi</button></div>${itemBar(m,s)}${m.ans[s]&&!rev?`<div class="small">${m.ans[s].ok?'✅':'❌ Sai rồi'}</div>`:''}</div>`;
+        const cx=m.cut[s]||[];
+        return `<div class="pad ${s[0]} ${lk?'locked':''}"><div class="small"><b>${seatLabel(m.seats[s])}</b> <span class="muted">· phím ${ks.join(' ').toUpperCase()}</span>${m.shOn[s]?' <span class="tag">🛡️ có khiên</span>':''}</div><div class="pb">${[0,1,2,3].map(i=>`<button data-s="${s}" data-c="${i}" ${lk||cx.includes(i)?'disabled':''} ${cx.includes(i)?'style="opacity:.3;text-decoration:line-through"':''}>${'ABCD'[i]} <span class="small muted">(${ks[i].toUpperCase()})</span></button>`).join('')}</div>${itemBar(m,s)}</div>`; }).join('')}</div>`:''}`;
   }
   el.innerHTML=`<div class="card"><div class="score"><div class="team A"><div class="small">ĐỘI A</div><div class="pts">${m.score.A}</div><div>${teamNames('A')}</div>${starBox('A')}</div>
-    <div class="vs">đến ${m.cfg.target}</div><div class="team B"><div class="small">ĐỘI B</div><div class="pts">${m.score.B}</div><div>${teamNames('B')}</div>${starBox('B')}</div></div>${SF&&m.phase==='q'&&m.q&&m.q.calc&&m.finStage(m.qi)&&(!m.star.A||!m.star.B)?'<div class="small" style="text-align:center;margin:6px 0;color:#9a6b00">🏁 Câu về đích – mỗi đội có 1 ngôi sao hy vọng: đúng +2 điểm, sai −1 điểm. Phải đặt trước khi đội mình trả lời.</div>':''}${m.phase==='rev'&&m.starMsg?`<div class="ex" style="background:#fff6d6">${esc(m.starMsg)}</div>`:''}${body}
+    <div class="vs">đến ${m.cfg.target}</div><div class="team B"><div class="small">ĐỘI B</div><div class="pts">${m.score.B}</div><div>${teamNames('B')}</div>${starBox('B')}</div></div>${SF&&m.phase==='q'&&m.q&&m.q.calc&&m.finStage(m.qi)&&(!m.star.A||!m.star.B)?'<div class="small" style="text-align:center;margin:6px 0;color:#9a6b00">🏁 Câu về đích – mỗi đội có 1 ngôi sao hy vọng: đúng +2 điểm, sai −1 điểm. Phải đặt trước khi đội mình trả lời.</div>':''}${m.phase==='q'&&m.itMsg?`<div class="ex" style="background:#eef6ff">${esc(m.itMsg)}</div>`:''}${m.phase==='rev'&&m.starMsg?`<div class="ex" style="background:#fff6d6">${esc(m.starMsg)}</div>`:''}${body}
     ${m.phase!=='end'?`<div class="row" style="justify-content:flex-end;margin-top:12px">${opts.extra||''}<button class="btn ghost sm" id="mquit">Dừng trận</button></div>`:''}</div>`;
   $$('[data-s]',el).forEach(b=>b.onclick=()=>m.answer(b.dataset.s,+b.dataset.c));
   $$('[data-star]',el).forEach(b=>b.onclick=()=>m.useStar(b.dataset.star));
+  $$('[data-it]',el).forEach(b=>b.onclick=()=>{ const [s,k]=b.dataset.it.split(':'); m.useItem(s,k); });
+  $$('[data-spin]',el).forEach(b=>b.onclick=()=>{ const p=DB.profiles.find(x=>x.id===b.dataset.spin); if(!p||(m.spun||{})[p.id]) return; m.spun=m.spun||{}; m.spun[p.id]=1; b.disabled=true; spinWheel(p,()=>{ b.textContent='🎡 Đã quay – '+p.name; }); });
   if(IM){ const go=s=>{ const i=$(`[data-in="${s}"]`,el); const val=i?i.value:''; if(!m.answerVal(s,val)) toast('Nhập một con số nhé'); };
     $$('[data-in]',el).forEach(i=>{ i.oninput=()=>{ m.typed[i.dataset.in]=i.value; }; i.onfocus=()=>{ m.focusIn=i.dataset.in; }; i.onkeydown=e=>{ if(e.key==='Enter') go(i.dataset.in); }; });
     $$('[data-go]',el).forEach(b=>b.onclick=()=>go(b.dataset.go));
     const f=m.focusIn&&$(`[data-in="${m.focusIn}"]`,el)||$('[data-in]:not([disabled])',el); if(f&&!f.disabled){ f.focus(); const L=f.value.length; try{ f.setSelectionRange(L,L); }catch(e){} } }
   const qb=$('#mquit',el); if(qb) qb.onclick=()=>confirmBox('Dừng trận đấu? Kết quả sẽ không được tính.',()=>{ m.stop(); opts.onQuit&&opts.onQuit(); });
 }
+function itemBar(m,s){ if(!m.items) return ''; const st=m.seats[s]; if(!st.pid) return ''; const p=DB.profiles.find(x=>x.id===st.pid); if(!p) return '';
+  const ks=inMode(m)?['time','shield']:['cut','time','shield'];
+  return `<div class="row" style="gap:4px;margin-top:6px">${ks.map(k=>`<button class="btn sm ghost" style="padding:3px 8px" data-it="${s}:${k}" ${m.canItem(s,k)?'':'disabled'} title="${esc(ITEMS[k].tip)}">${ITEMS[k].ic} ${invN(p,k)}</button>`).join('')}</div>`; }
 function animTimer(m){ const raf=()=>{ const b=document.getElementById('tbar'); if(!b||m.phase==='end') return; const w=m.phase==='q'?Math.max(0,(m.deadline-Date.now())/m.limit*100):0; b.style.width=w+'%'; requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
 function matchKeys(m){ const h=e=>{ if(m.phase!=='q'||inMode(m)||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return; const k=e.key.toLowerCase();
     for(const s of m.seatIds()){ const st=m.seats[s]; if(st.kind!=='human') continue; const i=st.keys.indexOf(k); if(i>=0){ m.answer(s,i); return; } } };
@@ -137,7 +156,7 @@ function startLocalMatch(v,seatVals,cfg,onEnd){
     seats[s]=buildSeat(val,ki); if(seats[s].kind==='human') ki++; }
   if(!Object.keys(seats).some(s=>s[0]==='A')||!Object.keys(seats).some(s=>s[0]==='B')){ toast('Cần người ngồi cả đội A và đội B'); return false; }
   let off=null;
-  const m=new Match({seats,target:cfg.target,filter:cfg.filter,noDraw:cfg.noDraw,
+  const m=new Match({seats,target:cfg.target,filter:cfg.filter,noDraw:cfg.noDraw,items:cfg.items,spin:cfg.spin,
     onUpdate:mm=>{ renderMatch(v,mm,{endButtons:cfg.endButtons||`<button class="btn pri" id="rem">Đấu lại</button><button class="btn ghost" id="back">Về sảnh</button>`,onQuit:()=>{ off&&off(); AM=null; cfg.onQuit?cfg.onQuit():viewArena(v);} });
       if(mm.phase!=='end') animTimer(mm);
       else { off&&off(); const r=$('#rem',v), b=$('#back',v); if(r) r.onclick=()=>startLocalMatch(v,seatVals,cfg,onEnd); if(b) b.onclick=()=>{AM=null;viewArena(v);}; } },
@@ -157,16 +176,16 @@ function viewArena(v){ musicStop();
    <div class="row" style="margin-top:10px">${['1v1','2v2'].map(x=>`<span class="tog ${ARF.mode===x?'on':''}" data-mode="${x}">${x==='1v1'?'👤 1 vs 1':'👥 2 vs 2'}</span>`).join('')}
     <span style="flex:1"></span><label class="small">Đấu đến <select id="atg">${[3,5,7,10,15].map(n=>`<option ${n===ARF.target?'selected':''}>${n}</option>`).join('')}</select> điểm</label></div>
    <div class="grid g2" style="margin-top:8px"><div>${seatSel('A1')}${two?seatSel('A2'):''}</div><div>${seatSel('B1')}${two?seatSel('B2'):''}</div></div>
-   <p class="small muted">Bộ phím theo thứ tự người thật: người 1 dùng <b>1 2 3 4</b>, người 2 <b>Q W E R</b>, người 3 <b>U I O P</b>, người 4 <b>7 8 9 0</b>. Bot cấp 1 rất dễ, cấp 8 gần như không sai. <button class="btn sm ghost" id="anp">＋ Thêm hồ sơ</button></p>
+   <p class="small muted">Bộ phím theo thứ tự người thật: người 1 dùng <b>1 2 3 4</b>, người 2 <b>Q W E R</b>, người 3 <b>U I O P</b>, người 4 <b>7 8 9 0</b>. Bot cấp 1 rất dễ, cấp 8 gần như không sai. 🎡 Thắng bot từ cấp 3 (hoặc thắng bạn) được quay thưởng; khi đấu với bot được dùng vật phẩm 🎒 ✂️ ⏳ 🛡️. <button class="btn sm ghost" id="anp">＋ Thêm hồ sơ</button></p>
    ${filterUI('af',ARF)}${timeUI('at',ARF)}
    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn pri" id="ago">▶ Bắt đầu trận</button></div></div>
    <div class="card"><h3>Bảng xếp hạng ELO trên máy này</h3><table><tr><th>#</th><th class="l">Người chơi</th><th>ELO</th><th>T</th><th>H</th><th>B</th></tr>
-   ${DB.profiles.filter(p=>!p.role||p.role==='hs').sort((a,b)=>b.elo-a.elo).map((p,i)=>`<tr><td>${i+1}</td><td class="l">${p.emo} ${esc(p.name)}</td><td><b>${p.elo}</b></td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td></tr>`).join('')}</table></div>`;
+   ${DB.profiles.filter(p=>!p.role||p.role==='hs').sort((a,b)=>b.elo-a.elo).map((p,i)=>`<tr><td>${i+1}</td><td class="l">${avatarHTML(p)} ${esc(p.name)}${titleHTML(p)}</td><td><b>${p.elo}</b></td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td></tr>`).join('')}</table></div>`;
   $$('[data-mode]',v).forEach(t=>t.onclick=()=>{ ARF.mode=t.dataset.mode; viewArena(v); });
   $$('[data-seat]',v).forEach(sel=>sel.onchange=()=>{ S[sel.dataset.seat]=sel.value; });
   $('#atg').onchange=e=>ARF.target=+e.target.value;
   $('#anp').onclick=()=>profileDialog(()=>viewArena(v));
   bindFilter('af',ARF);
   $('#ago').onclick=()=>{ const vals=two?{A1:S.A1,A2:S.A2,B1:S.B1,B2:S.B2}:{A1:S.A1,B1:S.B1};
-    startLocalMatch(v,vals,{target:ARF.target,filter:{bank:ARF.bank,chs:ARF.chs,lvs:ARF.lvs,mine:ARF.mine,trs:ARF.trs,grs:ARF.grs,tmul:ARF.tmul,calcIn:ARF.calcIn,clvs:ARF.clvs,star:ARF.star}}); };
+    startLocalMatch(v,vals,{target:ARF.target,filter:{bank:ARF.bank,chs:ARF.chs,lvs:ARF.lvs,mine:ARF.mine,trs:ARF.trs,grs:ARF.grs,tmul:ARF.tmul,calcIn:ARF.calcIn,clvs:ARF.clvs,star:ARF.star},items:true,spin:true}); };
 }

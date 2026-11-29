@@ -135,10 +135,12 @@ function viewHome(v){
   </div></div>
   ${p?`<div class="card"><h3>Thành tích đấu trường</h3><div class="row"><span class="chip">🏅 ELO ${p.elo}</span><span class="chip">✅ Thắng ${p.w}</span><span class="chip">🤝 Hoà ${p.d}</span><span class="chip">❌ Thua ${p.l}</span></div></div>`:''}
   ${p?medalCaseHTML(p):''}
+  ${p?bagHTML(p):''}
   <div class="card small muted">Câu hỏi có sẵn do ứng dụng tự soạn theo chương trình KHTN 7 (KNTT) và theo dạng bài thường gặp trong sách nâng cao, đề HSG; không chép nguyên văn từ sách hay đề nào. Muốn luyện đúng câu trong <b>SGK KNTT</b>, <b>Đột phá tư duy</b> hay <b>đề HSG</b> của trường, hãy nhập vào mục ✍️ Câu của tôi và chọn nguồn tương ứng.</div>`;
   $$('[data-go]',v).forEach(b=>b.onclick=()=>go(b.dataset.go));
   $$('[data-ch]',v).forEach(b=>b.onclick=()=>{ PRF.chs=[b.dataset.ch]; go('practice'); });
   const mk=$('#mk',v); if(mk) mk.onclick=()=>profileDialog(()=>render());
+  bindBag(v,p,()=>render());
 }
 
 // ===================== LUYỆN TẬP =====================
@@ -159,14 +161,22 @@ function viewPractice(v){
   v.innerHTML=`<div class="card"><div class="row between"><span class="small muted">Câu ${PS.i+1}/${PS.deck.length} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</span><span class="chip">✅ ${PS.ok}</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${PS.i/PS.deck.length*100}%"></i></div>
    <div class="qbox">${esc(q.q)}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
-   <div id="pex"></div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost sm" id="pstop">Kết thúc</button><button class="btn pri hide" id="pnext">Câu tiếp →</button></div></div>
+   <div id="pit">${pracItemsHTML(curP())}</div><div id="pex"></div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost sm" id="pstop">Kết thúc</button><button class="btn pri hide" id="pnext">Câu tiếp →</button></div></div>
    <p class="small muted">Mẹo: bấm phím 1 2 3 4 để chọn, Enter để sang câu.</p>`;
-  const choose=i=>{ if(PS.picked!==null) return; PS.picked=i; const ok=i===q.ans; if(ok) PS.ok++; beep(ok);
+  PS.it=PS.it||{};
+  const choose=i=>{ if(PS.picked!==null) return; const bt=$$('.opt',v)[i]; if(bt&&bt.disabled) return; const ok=i===q.ans;
+    if(!ok&&PS.shOn){ PS.shOn=false; beep(false); if(bt){ bt.disabled=true; bt.classList.add('bad'); } $('#pex').innerHTML='<div class="ex">🛡️ Khiên đã đỡ lần chọn sai này: không mất lượt, không trừ ELO. Chọn lại nhé!</div>'; return; }
+    PS.picked=i; if(ok) PS.ok++; beep(ok);
     const p=curP(); const de=addProgress(p,q.ch,ok,'prac',q.lv); save();
     $$('.opt',v).forEach((b,j)=>{ b.disabled=true; if(j===q.ans) b.classList.add('ok'); else if(j===i) b.classList.add('bad'); });
     $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: <b>'+'ABCD'[q.ans]+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>${esc(q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); };
   $$('.opt',v).forEach(b=>b.onclick=()=>choose(+b.dataset.i));
-  $('#pnext').onclick=()=>{ PS.i++; PS.picked=null; viewPractice(v); };
+  const bindIt=()=>$$('[data-pit]',v).forEach(b=>b.onclick=()=>{ const k=b.dataset.pit, p=curP(); if(PS.picked!==null||PS.it[k]||!useInv(p,k)) return; PS.it[k]=1;
+    if(k==='cut'){ const wr=shuffle([0,1,2,3].slice(0,q.opts.length).filter(j=>j!==q.ans&&!$$('.opt',v)[j].disabled)).slice(0,2); wr.forEach(j=>{ const o=$$('.opt',v)[j]; o.disabled=true; o.style.opacity='.35'; o.style.textDecoration='line-through'; }); toast('✂️ Đã bỏ 2 đáp án sai'); }
+    if(k==='shield'){ PS.shOn=true; toast('🛡️ Khiên đã bật cho câu này'); }
+    $('#pit').innerHTML=pracItemsHTML(p); bindIt(); });
+  bindIt();
+  $('#pnext').onclick=()=>{ PS.i++; PS.picked=null; PS.it={}; PS.shOn=false; viewPractice(v); };
   $('#pstop').onclick=()=>{ PS.deck=PS.deck.slice(0,PS.i+(PS.picked!==null?1:0)); PS.i=PS.deck.length; viewPractice(v); };
   const kh=e=>{ if(TAB!=='practice'||!PS) return; if('1234'.includes(e.key)&&PS.picked===null) choose(+e.key-1); else if(e.key==='Enter'&&PS.picked!==null) $('#pnext').click(); };
   document.addEventListener('keydown',kh); cleanup=()=>document.removeEventListener('keydown',kh);
