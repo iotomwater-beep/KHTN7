@@ -1345,7 +1345,7 @@ function cdHTML(st){
   if(st.ph==='wait') return `<div class="cd-t">${tag}🔒 Phòng thi mở lúc ${hhmm(CD.start)}</div><div class="cd-s">Đang chờ... ${hype}</div>`;
   if(st.ph==='lead') return `<div class="cd-t">${tag}⏳ Sắp mở phòng: <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">${hype}</div>`;
   if(st.ph==='open') return `<div class="cd-t cd-go">${tag}🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()}</div>`;
-  if(st.ph==='closed') return `<div class="cd-t">${tag}⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Đang chấm bài, chờ chút nhé! ${hype}</div>`;
+  if(st.ph==='closed') return `<div class="cd-t">${tag}⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Trong lúc chờ, vào Đấu trường chơi luôn nhé! ${hype} <a href="#arena" class="cd-btn">⚔️ Vào Đấu trường</a></div>`;
   return `<div class="cd-t">${tag}🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button>${thiDraft().att.length?'<button class="cd-btn" data-act="review">📋 Xem đáp án</button>':''}</div>`;
 }
 function cdTick(){
