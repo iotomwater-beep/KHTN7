@@ -103,7 +103,10 @@ function thiLine(){
   if(left<=0) return `✅ Đã làm đủ ${THI_MAX} lượt · điểm tốt nhất ${thiBestAtt(d).s}/${THI_PT}`;
   return `Lượt ${d.att.length+1}/${THI_MAX} <button class="cd-btn" data-act="thi">📝 Làm bài thi</button>`;
 }
-function thiBestLine(){ const d=thiDraft(); const b=thiBestAtt(d); return b?`Điểm tốt nhất của bạn: ${b.s}/${THI_PT} (${b.c}/${THI_QS.length} câu đúng). `:'Bạn chưa làm bài. '; }
+// Danh hiệu theo điểm thang 10 (chú chỉnh ngưỡng ở đây)
+const THI_TITLES=[[9,'🏆 Chiến binh huyền thoại'],[7.5,'🥇 Chiến binh vàng'],[6,'🥈 Chiến binh bạc'],[4,'🥉 Chiến binh đồng'],[0,'🌱 Tân binh']];
+function thiTitle(s){ return (THI_TITLES.find(([min])=>s>=min)||THI_TITLES[THI_TITLES.length-1])[1]; }
+function thiBestLine(){ const d=thiDraft(); const b=thiBestAtt(d); return b?`Điểm tốt nhất: ${b.s}/${THI_PT} (${b.c}/${THI_QS.length} câu đúng) · <b>${thiTitle(b.s)}</b>. `:'Bạn chưa làm bài. '; }
 async function thiSendAll(){
   if(CD_PREVIEW) return;
   const d=thiDraft(); if(!d.att.some(x=>!x.sent)) return;
@@ -166,7 +169,7 @@ async function thiRank(){
   m.querySelector('[data-x]').onclick=()=>m.remove();
   if(CD_PREVIEW){
     const d=thiDraft(); const bst=thiBestAtt(d); const p=curP();
-    m.querySelector('#rk').innerHTML=(bst?`<div class="small muted" style="margin-bottom:6px">🧪 Xem thử: chỉ hiện bài của bạn trên máy này.</div><table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr><tr style="background:#fff3c4;font-weight:700"><td>1</td><td>${esc(p?p.emo:'')} ${esc(p?p.name:'')}</td><td align="right">${bst.s}/${THI_PT}</td><td align="right">${bst.lv||0} lần</td></tr></table>`:'Bạn chưa làm bài trong chế độ xem thử.');
+    m.querySelector('#rk').innerHTML=(bst?`<div class="small muted" style="margin-bottom:6px">🧪 Xem thử: chỉ hiện bài của bạn trên máy này.</div><table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr><tr style="background:#fff3c4;font-weight:700"><td>1</td><td>${esc(p?p.emo:'')} ${esc(p?p.name:'')}<br><small>${thiTitle(bst.s)}</small></td><td align="right">${bst.s}/${THI_PT}</td><td align="right">${bst.lv||0} lần</td></tr></table>`:'Bạn chưa làm bài trong chế độ xem thử.');
     return;
   }
   try{
@@ -174,7 +177,7 @@ async function thiRank(){
     snap.forEach(u=>{ let best=null; u.forEach(a=>{ const v=a.val(); if(!v||typeof v.s!=='number') return; if(!best||v.s>best.s||(v.s===best.s&&(v.t||0)<(best.t||0))) best={...v}; });
       if(best) rows.push({...best,uid:u.key}); });
     rows.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
-    m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}</td><td align="right">${r.s}/${THI_PT}</td><td align="right">${r.lv||0} lần</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
+    m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}<br><small>${thiTitle(r.s)}</small></td><td align="right">${r.s}/${THI_PT}</td><td align="right">${r.lv||0} lần</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
   }catch(e){ m.querySelector('#rk').textContent='Không tải được bảng xếp hạng. Kiểm tra mạng.'; }
 }
 let CD_CLOSED_DONE=false;
