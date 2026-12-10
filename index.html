@@ -1319,10 +1319,13 @@ const CD_HYPE = [
   'Nhớ đọc kỹ đề trước khi bấm nộp nhé! 🧠'
 ];
 let CD_EL=null, CD_I=0;
+// Xem thử: thêm ?thu=08:40 vào link (giờ HH:MM hôm nay). Chỉ trên máy đang xem, không gửi bài lên máy chủ.
+const CD_PREVIEW=(()=>{ const m=/[?&]thu=(\d{1,2}):(\d{2})/.exec(location.search); if(!m) return null; const t=new Date(); t.setHours(+m[1],+m[2],0,0); return {off:t.getTime()-Date.now()}; })();
+function cdNow(){ return Date.now()+(CD_PREVIEW?CD_PREVIEW.off:0); }
 function cdAt(h,m){ const d=new Date(); d.setHours(h,m,0,0); return d; }
 function cdFmt(s){ s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function cdState(){
-  const now=Date.now(), s=cdAt(CD.start.h,CD.start.m).getTime(), e=cdAt(CD.end.h,CD.end.m).getTime();
+  const now=cdNow(), s=cdAt(CD.start.h,CD.start.m).getTime(), e=cdAt(CD.end.h,CD.end.m).getTime();
   if(now<s-CD.lead*1000) return {ph:'wait', left:(s-CD.lead*1000-now)/1000};
   if(now<s) return {ph:'lead', left:(s-now)/1000};
   if(now<e) return {ph:'open', left:(e-now)/1000};
@@ -1332,12 +1335,13 @@ function cdState(){
 }
 function cdHTML(st){
   const hype=CD_HYPE[CD_I%CD_HYPE.length];
+  const tag=CD_PREVIEW?'<span style="background:#fff;color:#7c3aed;border-radius:6px;padding:1px 6px;font-size:12px;margin-right:6px">🧪 XEM THỬ</span>':'';
   const hhmm=(t)=>String(t.h).padStart(2,'0')+':'+String(t.m).padStart(2,'0');
-  if(st.ph==='wait') return `<div class="cd-t">🔒 Phòng thi mở lúc ${hhmm(CD.start)}</div><div class="cd-s">Đang chờ... ${hype}</div>`;
-  if(st.ph==='lead') return `<div class="cd-t">⏳ Sắp mở phòng: <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">${hype}</div>`;
-  if(st.ph==='open') return `<div class="cd-t cd-go">🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()}</div>`;
-  if(st.ph==='closed') return `<div class="cd-t">⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Đang chấm bài, chờ chút nhé! ${hype}</div>`;
-  return `<div class="cd-t">🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button></div>`;
+  if(st.ph==='wait') return `<div class="cd-t">${tag}🔒 Phòng thi mở lúc ${hhmm(CD.start)}</div><div class="cd-s">Đang chờ... ${hype}</div>`;
+  if(st.ph==='lead') return `<div class="cd-t">${tag}⏳ Sắp mở phòng: <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">${hype}</div>`;
+  if(st.ph==='open') return `<div class="cd-t cd-go">${tag}🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()}</div>`;
+  if(st.ph==='closed') return `<div class="cd-t">${tag}⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Đang chấm bài, chờ chút nhé! ${hype}</div>`;
+  return `<div class="cd-t">${tag}🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button></div>`;
 }
 function cdTick(){
   if(!CD_EL||!CD_EL.isConnected){ CD_EL=null; return; }
@@ -1392,7 +1396,7 @@ function thiOpts(i){
   for(let k=arr.length-1;k>0;k--){ const j=Math.floor(rnd()*(k+1)); [arr[k],arr[j]]=[arr[j],arr[k]]; }
   return arr;
 }
-function thiKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function thiKey(){ if(CD_PREVIEW) return 'xem-thu'; const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 const THI_MAX=2, THI_PT=10;
 function thiDraft(){ DB.thi=DB.thi||{}; const k=thiKey(); const d=DB.thi[k]=DB.thi[k]||{}; d.a=d.a||THI_QS.map(()=>-1); d.att=d.att||[]; d.open=!!d.open; d.lv=d.lv||0; return d; }
 function thiCorrect(a){ return a.reduce((n,v,i)=>n+(v>=0&&thiOpts(i)[v]&&thiOpts(i)[v].ok?1:0),0); }
@@ -1405,6 +1409,7 @@ function thiLine(){
 }
 function thiBestLine(){ const d=thiDraft(); const b=thiBestAtt(d); return b?`Điểm tốt nhất của bạn: ${b.s}/${THI_PT} (${b.c}/${THI_QS.length} câu đúng). `:'Bạn chưa làm bài. '; }
 async function thiSendAll(){
+  if(CD_PREVIEW) return;
   const d=thiDraft(); if(!d.att.some(x=>!x.sent)) return;
   try{ await fbInit(); const k=thiKey();
     for(const x of d.att){ if(x.sent) continue;
