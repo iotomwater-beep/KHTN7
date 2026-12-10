@@ -1310,7 +1310,7 @@ document.addEventListener('change',e=>{ const sel=e.target; const box=sel.closes
 // ===================== ĐỒNG HỒ ĐẾM NGƯỢC GIỜ THI =====================
 // Khung giờ: mở 5 phút trước giờ bắt đầu, nộp bài đến giờ kết thúc.
 // Chỉ là hiệu ứng trên máy; giờ đóng nộp thật sẽ kiểm tra trên máy chủ sau.
-const CD = { start:{h:20,m:30}, end:{h:20,m:50}, result:{h:20,m:55}, lead:5*60 };
+const CD = { start:{h:20,m:30}, end:{h:20,m:50}, result:{h:21,m:0}, lead:5*60 };
 // Banner hiện từ 20:00 đến 23:59
 const CD_SHOW={from:{h:20,m:0}, to:{h:23,m:59}};
 const CD_HYPE = [
@@ -1417,7 +1417,17 @@ function thiLine(){
 // Danh hiệu theo điểm thang 10 (chú chỉnh ngưỡng ở đây)
 const THI_TITLES=[[9,'🏆 Chiến binh huyền thoại'],[7.5,'🥇 Chiến binh vàng'],[6,'🥈 Chiến binh bạc'],[4,'🥉 Chiến binh đồng'],[0,'🌱 Tân binh']];
 function thiTitle(s){ return (THI_TITLES.find(([min])=>s>=min)||THI_TITLES[THI_TITLES.length-1])[1]; }
-function thiBestLine(){ const d=thiDraft(); const b=thiBestAtt(d); return b?`Điểm tốt nhất: ${b.s}/${THI_PT} (${b.c}/${THI_QS.length} câu đúng) · <b>${thiTitle(b.s)}</b>. `:'Bạn chưa làm bài. '; }
+// Leo cộng theo điểm lượt tốt nhất, tính một lần mỗi ngày khi công bố kết quả
+const THI_LEO=[[9,30],[7.5,20],[6,12],[4,6],[0,0]];
+function thiGain(s){ return (THI_LEO.find(([min])=>s>=min)||[0,0])[1]; }
+function thiAwardElo(){
+  const d=thiDraft(); const b=thiBestAtt(d); if(!b||d.eloGiven) return;
+  const p=curP(); if(!p) return;
+  const g=thiGain(b.s); p.elo=(p.elo||1000)+g; d.eloGiven=g; save();
+  toast(g?`🎉 Cộng ${g} leo cho ${p.name}!`:'Bài thi đã được ghi nhận');
+}
+function thiBestLine(){ const d=thiDraft(); const b=thiBestAtt(d); if(!b) return 'Bạn chưa làm bài. ';
+  return `Điểm tốt nhất: ${b.s}/${THI_PT} (${b.c}/${THI_QS.length} câu đúng) · <b>${thiTitle(b.s)}</b>${d.eloGiven?` · +${d.eloGiven} leo`:''}. `; }
 async function thiSendAll(){
   if(CD_PREVIEW) return;
   const d=thiDraft(); if(!d.att.some(x=>!x.sent)) return;
@@ -1506,6 +1516,7 @@ const _cdTickBase=cdTick;
 cdTick=function(){
   _cdTickBase();
   const st=cdState(); const d=DB.thi&&DB.thi[thiKey()];
+  if(st.ph==='result') thiAwardElo();
   if(st.ph==='closed'&&!CD_CLOSED_DONE){ CD_CLOSED_DONE=true; if(d&&d.open&&d.a.some(x=>x>=0)) thiSubmitAttempt(null); else if(d) d.open=false; }
   if(d&&d.att&&d.att.some(x=>!x.sent)&&CD_I%20===0) thiSendAll();
 };
