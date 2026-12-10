@@ -88,7 +88,7 @@ async function hostStart(v){
   if(!ids.some(s=>s[0]==='A'&&seats[s])||!ids.some(s=>s[0]==='B'&&seats[s])){ toast('Cần người ngồi cả đội A và đội B'); return; }
   const R=roomRef(ON.code); await R.update({st:'play',seats:pub,target:C.target,g:null,a:null,res:null});
   let ansOff=null, curQi=-1;
-  const m=new Match({seats,target:C.target,filter:{bank:C.bank,chs:C.chs,lvs:C.lvs,mine:C.mine,trs:C.trs,grs:C.grs,tmul:C.tmul,calcIn:C.calcIn,clvs:C.clvs,star:C.star},
+  const m=new Match({seats,target:C.target,filter:{thi:(cdState().ph==='closed'),bank:C.bank,chs:C.chs,lvs:C.lvs,mine:C.mine,trs:C.trs,grs:C.grs,tmul:C.tmul,calcIn:C.calcIn,clvs:C.clvs,star:C.star},
     onUpdate:mm=>{
       renderMatch(v,mm,{extra:`<span class="chip">Phòng ${ON.code}</span>`,endButtons:`<button class="btn pri" id="hagain">Về sảnh, đấu tiếp</button>`,onQuit:()=>{ R.update({st:'lobby',g:null,a:null}); ON.match=null; hostLobby(v);} });
       if(mm.phase!=='end') animTimer(mm);

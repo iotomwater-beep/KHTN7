@@ -15,7 +15,12 @@ class Match{
     this.cfg=cfg; this.seats=cfg.seats; this.score={A:0,B:0}; this.qi=-1; this.q=null; this.phase='ready';
     this.cap=cfg.target*2+6; this.timers=[]; this.history=[]; this.extra=0; const f=cfg.filter||{};
     const rl=Math.round(cfg.target*1.7)+1; // số câu dự kiến của một trận để tăng độ khó cho vừa
-    if(f.bank==='mix'){ this.deck=makeDeck(Object.assign({},f,{bank:'khtn',rampLen:rl}),this.cap+20); this.cdeck=calcDeck({trs:f.trs,grs:f.grs,lvs:f.clvs},this.cap+20).map(calcToMCQ).map(prep); if(f.ramp!==false) this.cdeck=rampDeck(this.cdeck,4); this.ti=0; this.ci=0; }
+    if(f.thi){ // đấu trong khung 20:50–21:00: dùng đúng 13 câu của đề thi
+      const base=THI_QS.map((x,i)=>({id:'thi'+i,ch:'c5',lv:2,q:x.q,opts:x.o.slice(),ex:THI_EXP[i],src:'thi'}));
+      const arr=[]; while(arr.length<this.cap+20){ arr.push(...shuffle(base.slice())); }
+      this.deck=arr.map(prep);
+    }
+    else if(f.bank==='mix'){ this.deck=makeDeck(Object.assign({},f,{bank:'khtn',rampLen:rl}),this.cap+20); this.cdeck=calcDeck({trs:f.trs,grs:f.grs,lvs:f.clvs},this.cap+20).map(calcToMCQ).map(prep); if(f.ramp!==false) this.cdeck=rampDeck(this.cdeck,4); this.ti=0; this.ci=0; }
     else this.deck=makeDeck(Object.assign({},f,{rampLen:rl}),this.cap+20);
     this.star={A:0,B:0}; this.starOn={};
     this.items=!!cfg.items&&Object.values(this.seats).some(s=>s&&s.kind==='bot'); this.itUsed={}; this.cut={}; this.shOn={};
