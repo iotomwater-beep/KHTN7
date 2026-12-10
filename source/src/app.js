@@ -156,10 +156,11 @@ const PRF={chs:[],lvs:[],mine:'all'}; let PS=null;
 function viewPractice(v){
   if(!PS){
     v.innerHTML=`<div class="card"><h2>📚 Luyện tập</h2><p class="muted small" style="margin:0">Làm từng câu, xem ngay đáp án và lời giải. Câu tính toán (tốc độ, âm, gương, nguyên tử, công thức hoá học) được sinh số liệu mới mỗi lần.</p>
-     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button></div></div>`;
+     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button><button class="btn" id="phard">🔥 Ôn câu khó của lớp</button></div></div>`;
     const cnt=()=>$('#pcnt').textContent=PRF.bank==='calc'?`${calcPick(PRF).length} dạng bài tính, số liệu mới mỗi lần`:`${pool(PRF).length} câu khớp bộ lọc`; cnt(); bindFilter('pf',PRF,cnt);
     const start=n=>{ const d=makeDeck(PRF,n); if(!d.length){toast('Không có câu nào khớp bộ lọc');return;} PS={deck:d,i:0,ok:0,picked:null}; viewPractice(v); };
-    $('#pgo').onclick=()=>start(10); $('#pgo2').onclick=()=>start(20); return;
+    $('#pgo').onclick=()=>start(10); $('#pgo2').onclick=()=>start(20);
+    $('#phard').onclick=async()=>{ const ds=await thiHardDeck(10).catch(()=>[]); if(!ds.length){ toast('Chưa có dữ liệu câu khó của lớp. Sau buổi thi sẽ có.'); return; } PS={deck:ds,i:0,ok:0,picked:null}; viewPractice(v); }; return;
   }
   const q=PS.deck[PS.i];
   if(!q){ if(!PS.deck.length){ PS=null; return viewPractice(v); } const pct=Math.round(PS.ok/PS.deck.length*100);

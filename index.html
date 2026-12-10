@@ -1162,10 +1162,11 @@ const PRF={chs:[],lvs:[],mine:'all'}; let PS=null;
 function viewPractice(v){
   if(!PS){
     v.innerHTML=`<div class="card"><h2>📚 Luyện tập</h2><p class="muted small" style="margin:0">Làm từng câu, xem ngay đáp án và lời giải. Câu tính toán (tốc độ, âm, gương, nguyên tử, công thức hoá học) được sinh số liệu mới mỗi lần.</p>
-     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button></div></div>`;
+     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button><button class="btn" id="phard">🔥 Ôn câu khó của lớp</button></div></div>`;
     const cnt=()=>$('#pcnt').textContent=PRF.bank==='calc'?`${calcPick(PRF).length} dạng bài tính, số liệu mới mỗi lần`:`${pool(PRF).length} câu khớp bộ lọc`; cnt(); bindFilter('pf',PRF,cnt);
     const start=n=>{ const d=makeDeck(PRF,n); if(!d.length){toast('Không có câu nào khớp bộ lọc');return;} PS={deck:d,i:0,ok:0,picked:null}; viewPractice(v); };
-    $('#pgo').onclick=()=>start(10); $('#pgo2').onclick=()=>start(20); return;
+    $('#pgo').onclick=()=>start(10); $('#pgo2').onclick=()=>start(20);
+    $('#phard').onclick=async()=>{ const ds=await thiHardDeck(10).catch(()=>[]); if(!ds.length){ toast('Chưa có dữ liệu câu khó của lớp. Sau buổi thi sẽ có.'); return; } PS={deck:ds,i:0,ok:0,picked:null}; viewPractice(v); }; return;
   }
   const q=PS.deck[PS.i];
   if(!q){ if(!PS.deck.length){ PS=null; return viewPractice(v); } const pct=Math.round(PS.ok/PS.deck.length*100);
@@ -1422,7 +1423,7 @@ async function thiSendAll(){
   const d=thiDraft(); if(!d.att.some(x=>!x.sent)) return;
   try{ await fbInit(); const k=thiKey();
     for(const x of d.att){ if(x.sent) continue;
-      await FB.ref('thi/'+k+'/'+FBUID+'/'+x.n).set({n:d.n,e:d.e,c:x.c,s:x.s,lv:x.lv,t:firebase.database.ServerValue.TIMESTAMP});
+      await FB.ref('thi/'+k+'/'+FBUID+'/'+x.n).set({n:d.n,e:d.e,c:x.c,s:x.s,lv:x.lv,a:x.a||[],t:firebase.database.ServerValue.TIMESTAMP});
       x.sent=true; save(); } }
   catch(e){ /* sẽ thử lại */ }
 }
@@ -1488,6 +1489,7 @@ async function thiRank(){
       if(best) rows.push({...best,uid:u.key}); });
     rows.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
     m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}<br><small>${thiTitle(r.s)}</small></td><td align="right">${r.s}/${THI_PT}</td><td align="right">${r.lv||0} lần</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
+    thiHardStats().then(st=>{ const top=st.filter(x=>x.n>0&&x.sai>0).slice(0,5); if(!top.length) return; const el=document.createElement('div'); el.innerHTML='<h4 style="margin-top:12px">📊 Câu nhiều bạn sai nhất</h4>'+top.map(x=>`<div class="small" style="margin:4px 0">Câu ${x.i+1}: sai ${x.sai}/${x.n} lượt (${Math.round(x.rate*100)}%) · ${esc(THI_QS[x.i].q.slice(0,60))}…</div>`).join(''); m.querySelector('#rk').appendChild(el); }).catch(()=>{});
   }catch(e){ m.querySelector('#rk').textContent='Không tải được bảng xếp hạng. Kiểm tra mạng.'; }
 }
 function thiReview(){
@@ -1507,6 +1509,23 @@ cdTick=function(){
   if(st.ph==='closed'&&!CD_CLOSED_DONE){ CD_CLOSED_DONE=true; if(d&&d.open&&d.a.some(x=>x>=0)) thiSubmitAttempt(null); else if(d) d.open=false; }
   if(d&&d.att&&d.att.some(x=>!x.sent)&&CD_I%20===0) thiSendAll();
 };
+
+// ===================== CÂU KHÓ CỦA LỚP =====================
+// Tỉ lệ sai của từng câu, tính từ mọi lượt nộp hôm nay trên máy chủ.
+async function thiHardStats(){
+  await fbInit(); const snap=await FB.ref('thi/'+thiKey()).once('value');
+  const tot=THI_QS.map(()=>0), wr=THI_QS.map(()=>0);
+  snap.forEach(u=>{ u.forEach(att=>{ const v=att.val(); if(!v||!Array.isArray(v.a)) return;
+    THI_QS.forEach((_,i)=>{ const ch=v.a[i]; tot[i]++; if(!(ch>=0&&thiOpts(i)[ch]&&thiOpts(i)[ch].ok)) wr[i]++; }); }); });
+  return THI_QS.map((x,i)=>({i,n:tot[i],sai:wr[i],rate:tot[i]?wr[i]/tot[i]:0})).sort((a,b)=>b.rate-a.rate||b.sai-a.sai);
+}
+// Đổi câu trong đề thi sang dạng câu luyện tập
+function thiToPractice(i){ const opts=thiOpts(i); return {id:'thi'+i, ch:'c5', lv:2, q:THI_QS[i].q, opts:opts.map(o=>o.t), ans:opts.findIndex(o=>o.ok), ex:THI_EXP[i], src:'thi'}; }
+async function thiHardDeck(n){
+  const st=await thiHardStats();
+  const hard=st.filter(x=>x.n>0&&x.sai>0).slice(0,n);
+  return hard.map(x=>thiToPractice(x.i)).sort(()=>Math.random()-0.5);
+}
 
 // ===================== NHẠC NỀN · NHẠC CHIẾN THẮNG · LỜI CHÚC MỪNG · PHÁO GIẤY =====================
 // Nhạc tự tổng hợp bằng Web Audio (không dùng bản nhạc có bản quyền). 🎵 bật/tắt nhạc nền, 🔊 bật/tắt hiệu ứng + giọng đọc.
