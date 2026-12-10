@@ -18,6 +18,8 @@ function cdAt(h,m){ const d=new Date(); d.setHours(h,m,0,0); return d; }
 function cdFmt(s){ s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function cdState(){
   const now=cdNow(), s=cdAt(CD.start.h,CD.start.m).getTime(), e=cdAt(CD.end.h,CD.end.m).getTime();
+  // Chỉ hiện banner trong buổi sáng 6:00–12:00, ngoài khung này ẩn hẳn
+  if(now<cdAt(6,0).getTime()||now>=cdAt(12,0).getTime()) return {ph:'hidden'};
   if(now<s-CD.lead*1000) return {ph:'wait', left:(s-CD.lead*1000-now)/1000};
   if(now<s) return {ph:'lead', left:(s-now)/1000};
   if(now<e) return {ph:'open', left:(e-now)/1000};
@@ -38,7 +40,7 @@ function cdHTML(st){
 function cdTick(){
   if(!CD_EL||!CD_EL.isConnected){ CD_EL=null; return; }
   const st=cdState();
-  if(st.ph==='wait'){ CD_EL.style.display='none'; return; }
+  if(st.ph==='wait'||st.ph==='hidden'){ CD_EL.style.display='none'; return; }
   CD_EL.style.display='';
   CD_EL.className='cd cd-'+st.ph;
   CD_EL.innerHTML=cdHTML(st);
