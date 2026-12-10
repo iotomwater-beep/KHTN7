@@ -1468,7 +1468,7 @@ async function thiRank(){
     snap.forEach(u=>{ let best=null; u.forEach(a=>{ const v=a.val(); if(!v||typeof v.s!=='number') return; if(!best||v.s>best.s||(v.s===best.s&&(v.t||0)<(best.t||0))) best={...v}; });
       if(best) rows.push({...best,uid:u.key}); });
     rows.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
-    m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}</td><td align="right">${r.s}/${THI_PT}</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
+    m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}</td><td align="right">${r.s}/${THI_PT}</td><td align="right">${r.lv||0} lần</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
   }catch(e){ m.querySelector('#rk').textContent='Không tải được bảng xếp hạng. Kiểm tra mạng.'; }
 }
 let CD_CLOSED_DONE=false;
