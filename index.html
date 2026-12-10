@@ -1472,6 +1472,11 @@ function thiOpen(){
 async function thiRank(){
   const m=modal('<h3>🏆 Bảng xếp hạng hôm nay</h3><div class="small muted">Điểm tính theo lượt làm tốt nhất, thang 10.</div><div id="rk">Đang tải...</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-x>Đóng</button></div>');
   m.querySelector('[data-x]').onclick=()=>m.remove();
+  if(CD_PREVIEW){
+    const d=thiDraft(); const bst=thiBestAtt(d); const p=curP();
+    m.querySelector('#rk').innerHTML=(bst?`<div class="small muted" style="margin-bottom:6px">🧪 Xem thử: chỉ hiện bài của bạn trên máy này.</div><table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr><tr style="background:#fff3c4;font-weight:700"><td>1</td><td>${esc(p?p.emo:'')} ${esc(p?p.name:'')}</td><td align="right">${bst.s}/${THI_PT}</td><td align="right">${bst.lv||0} lần</td></tr></table>`:'Bạn chưa làm bài trong chế độ xem thử.');
+    return;
+  }
   try{
     await fbInit(); const snap=await FB.ref('thi/'+thiKey()).once('value'); const rows=[];
     snap.forEach(u=>{ let best=null; u.forEach(a=>{ const v=a.val(); if(!v||typeof v.s!=='number') return; if(!best||v.s>best.s||(v.s===best.s&&(v.t||0)<(best.t||0))) best={...v}; });
