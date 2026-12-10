@@ -1602,8 +1602,7 @@ class Match{
     const rl=Math.round(cfg.target*1.7)+1; // số câu dự kiến của một trận để tăng độ khó cho vừa
     if(f.thi){ // đấu trong khung 20:50–21:00: dùng đúng 13 câu của đề thi
       const base=THI_QS.map((x,i)=>({id:'thi'+i,ch:'c5',lv:2,q:x.q,opts:x.o.slice(),ex:THI_EXP[i],src:'thi'}));
-      const arr=[]; while(arr.length<this.cap+20){ arr.push(...shuffle(base.slice())); }
-      this.deck=arr.map(prep);
+      this.deck=shuffle(base.slice()).map(prep); this.thiOnly=true; // đúng 13 câu, hết câu là kết thúc trận
     }
     else if(f.bank==='mix'){ this.deck=makeDeck(Object.assign({},f,{bank:'khtn',rampLen:rl}),this.cap+20); this.cdeck=calcDeck({trs:f.trs,grs:f.grs,lvs:f.clvs},this.cap+20).map(calcToMCQ).map(prep); if(f.ramp!==false) this.cdeck=rampDeck(this.cdeck,4); this.ti=0; this.ci=0; }
     else this.deck=makeDeck(Object.assign({},f,{rampLen:rl}),this.cap+20);
@@ -1621,7 +1620,7 @@ class Match{
     this.clearT();
     const {A,B}=this.score, t=this.cfg.target;
     const asked=this.qi+1;
-    if(A>=t||B>=t||(asked>=this.cap&&!(this.cfg.noDraw&&A===B))) return this.finish();
+    if(A>=t||B>=t||(asked>=this.cap&&!(this.cfg.noDraw&&A===B))||(this.thiOnly&&asked>=this.deck.length)) return this.finish();
     this.qi++; this.starOn={}; this.starMsg='';
     if(this.cdeck){ const fin=this.finStage(asked); const useC=this.cdeck.length&&(fin||Math.random()<0.2);
       this.q=useC?this.cdeck[this.ci++%this.cdeck.length]:(this.deck[this.ti++]||prep(pick(pool({})))); }
