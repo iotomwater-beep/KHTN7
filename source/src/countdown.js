@@ -11,7 +11,6 @@ const CD_HYPE = [
   'Nhớ đọc kỹ đề trước khi bấm nộp nhé! 🧠'
 ];
 let CD_EL=null, CD_I=0;
-function thiDone(){ return !!(DB.thi&&DB.thi[thiKey()]&&DB.thi[thiKey()].done); }
 function cdAt(h,m){ const d=new Date(); d.setHours(h,m,0,0); return d; }
 function cdFmt(s){ s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function cdState(){
@@ -28,9 +27,9 @@ function cdHTML(st){
   const hhmm=(t)=>String(t.h).padStart(2,'0')+':'+String(t.m).padStart(2,'0');
   if(st.ph==='wait') return `<div class="cd-t">🔒 Phòng thi mở lúc ${hhmm(CD.start)}</div><div class="cd-s">Đang chờ... ${hype}</div>`;
   if(st.ph==='lead') return `<div class="cd-t">⏳ Sắp mở phòng: <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">${hype}</div>`;
-  if(st.ph==='open') return `<div class="cd-t cd-go">🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiDone()?"✅ Bạn đã nộp bài":"Vào làm bài ngay!"} ${thiDone()?"":`<button class="cd-btn" data-act="thi">📝 Làm bài thi</button>`}</div>`;
+  if(st.ph==='open') return `<div class="cd-t cd-go">🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()}</div>`;
   if(st.ph==='closed') return `<div class="cd-t">⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Đang chấm bài, chờ chút nhé! ${hype}</div>`;
-  return `<div class="cd-t">🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiDone()?'Bạn đạt '+DB.thi[thiKey()].c+'/'+THI_QS.length+' câu. ':''}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button></div>`;
+  return `<div class="cd-t">🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button></div>`;
 }
 function cdTick(){
   if(!CD_EL||!CD_EL.isConnected){ CD_EL=null; return; }
@@ -52,7 +51,7 @@ function cdMount(v){
 .cd-result{background:linear-gradient(135deg,#7c3aed,#db2777)}
 .cd-t{font-weight:700;font-size:17px}.cd-n{font-size:26px;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .cd-s{margin-top:4px;opacity:.95;font-size:14px}.cd-btn{display:inline-block;margin-left:8px;background:#fff;color:#0f8a5f;padding:4px 12px;border-radius:999px;font-weight:700;text-decoration:none}
-@keyframes cdp{from{transform:scale(1)}to{transform:scale(1.02)}}`;
+@media print{body{display:none!important}}\n.thi-guard{user-select:none;-webkit-user-select:none}\n.thi-wm{position:fixed;inset:-20%;pointer-events:none;z-index:9999;opacity:.1;transform:rotate(-20deg);display:flex;flex-wrap:wrap;gap:36px 56px;font-size:17px;font-weight:700;color:#000;overflow:hidden;align-content:flex-start}\n@keyframes cdp{from{transform:scale(1)}to{transform:scale(1.02)}}`;
     document.head.appendChild(s);
   }
   CD_EL=document.createElement('div');
@@ -86,52 +85,89 @@ function thiOpts(i){
   return arr;
 }
 function thiKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function thiDraft(){ DB.thi=DB.thi||{}; const k=thiKey(); DB.thi[k]=DB.thi[k]||{a:THI_QS.map(()=>-1),done:false,sent:false}; return DB.thi[k]; }
-function thiScore(a){ return a.reduce((n,v,i)=>n+(v>=0&&thiOpts(i)[v]&&thiOpts(i)[v].ok?1:0),0); }
-async function thiSend(dd){
-  try{ await fbInit(); await FB.ref('thi/'+thiKey()+'/'+FBUID).set({n:dd.n,e:dd.e,c:dd.c,t:firebase.database.ServerValue.TIMESTAMP}); dd.sent=true; save(); return true; }
-  catch(e){ return false; }
+const THI_MAX=2, THI_PT=10;
+function thiDraft(){ DB.thi=DB.thi||{}; const k=thiKey(); const d=DB.thi[k]=DB.thi[k]||{}; d.a=d.a||THI_QS.map(()=>-1); d.att=d.att||[]; d.open=!!d.open; d.lv=d.lv||0; return d; }
+function thiCorrect(a){ return a.reduce((n,v,i)=>n+(v>=0&&thiOpts(i)[v]&&thiOpts(i)[v].ok?1:0),0); }
+function thiPoints(c){ return Math.round(c/THI_QS.length*THI_PT*10)/10; }
+function thiBestAtt(d){ return d.att.reduce((b,x)=>(!b||x.s>b.s?x:b),null); }
+function thiLine(){
+  const d=thiDraft(); const left=THI_MAX-d.att.length;
+  if(left<=0) return `✅ Đã làm đủ ${THI_MAX} lượt · điểm tốt nhất ${thiBestAtt(d).s}/${THI_PT}`;
+  return `Lượt ${d.att.length+1}/${THI_MAX} <button class="cd-btn" data-act="thi">📝 Làm bài thi</button>`;
 }
-function thiFinish(dd, m){
-  if(dd.done) return;
-  const p=curP(); dd.done=true; dd.c=thiScore(dd.a); dd.n=p?p.name:'Học sinh'; dd.e=p?p.emo:'🙂'; save();
-  thiSend(dd).then(ok=>{ if(!ok) toast('Đã lưu bài, sẽ tự gửi lại khi có mạng'); else toast('Đã nộp bài: '+dd.c+'/'+THI_QS.length+' câu đúng'); });
-  if(m) m.remove();
+function thiBestLine(){ const d=thiDraft(); const b=thiBestAtt(d); return b?`Điểm tốt nhất của bạn: ${b.s}/${THI_PT} (${b.c}/${THI_QS.length} câu đúng). `:'Bạn chưa làm bài. '; }
+async function thiSendAll(){
+  const d=thiDraft(); if(!d.att.some(x=>!x.sent)) return;
+  try{ await fbInit(); const k=thiKey();
+    for(const x of d.att){ if(x.sent) continue;
+      await FB.ref('thi/'+k+'/'+FBUID+'/'+x.n).set({n:d.n,e:d.e,c:x.c,s:x.s,lv:x.lv,t:firebase.database.ServerValue.TIMESTAMP});
+      x.sent=true; save(); } }
+  catch(e){ /* sẽ thử lại */ }
+}
+function thiSubmitAttempt(close){
+  const d=thiDraft(); if(!d.open) return;
+  const c=thiCorrect(d.a);
+  d.att.push({n:d.att.length+1,c,s:thiPoints(c),lv:d.lv,sent:false});
+  d.open=false; d.lv=0; save();
+  thiSendAll().then(()=>toast('Đã nộp lượt '+d.att.length+': '+thiPoints(c)+'/'+THI_PT+' điểm'));
+  if(close) close();
 }
 function thiOpen(){
   const p=curP(); if(!p){ toast('Hãy tạo hồ sơ trước khi làm bài'); return; }
   const st=cdState(); if(st.ph!=='open'){ toast('Chưa tới giờ thi hoặc đã hết giờ nộp'); return; }
-  const dd=thiDraft();
-  const m=modal(`<h3>📝 Bài thi KHTN 7 · ${THI_QS.length} câu</h3><div class="small muted">${p.emo} ${esc(p.name)} · Nộp trước 08:50</div><div id="thi-t" style="font-size:22px;font-weight:800;margin:6px 0"></div>`+
-    THI_QS.map((x,i)=>`<div class="card" style="margin:8px 0"><b>Câu ${i+1}.</b> ${esc(x.q)}<div style="margin-top:6px">${thiOpts(i).map((o,j)=>`<label style="display:block;padding:6px 8px;border-radius:8px;cursor:pointer"><input type="radio" name="th${i}" value="${j}" ${dd.a[i]===j?'checked':''} ${dd.done?'disabled':''}> ${String.fromCharCode(65+j)}. ${esc(o.t)}</label>`).join('')}</div></div>`).join('')+
-    `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-x>Đóng</button><button class="btn pri" data-sub ${dd.done?'disabled':''}>${dd.done?'Đã nộp':'Nộp bài'}</button></div>`);
-  m.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{ dd.a[+r.name.slice(2)]=+r.value; save(); });
-  m.querySelector('[data-x]').onclick=()=>m.remove();
-  m.querySelector('[data-sub]').onclick=()=>{ if(confirm('Nộp bài? Sau khi nộp không sửa được.')) thiFinish(dd,m); };
+  const d=thiDraft();
+  if(!d.open){
+    if(d.att.length>=THI_MAX){ toast('Bạn đã làm đủ '+THI_MAX+' lượt hôm nay'); return; }
+    d.a=THI_QS.map(()=>-1); d.open=true; d.lv=0; d.n=p.name; d.e=p.emo; save();
+  }
+  const m=modal(`<h3>📝 Bài thi KHTN 7 · lượt ${d.att.length+1}/${THI_MAX}</h3><div class="small muted">${p.emo} ${esc(p.name)} · Nộp trước 08:50 · Rời màn hình: <b id="thi-lv">${d.lv}</b> lần</div><div id="thi-t" style="font-size:22px;font-weight:800;margin:6px 0"></div>`+
+    THI_QS.map((x,i)=>`<div class="card" style="margin:8px 0"><b>Câu ${i+1}.</b> ${esc(x.q)}<div style="margin-top:6px">${thiOpts(i).map((o,j)=>`<label style="display:block;padding:6px 8px;border-radius:8px;cursor:pointer"><input type="radio" name="th${i}" value="${j}" ${d.a[i]===j?'checked':''}> ${String.fromCharCode(65+j)}. ${esc(o.t)}</label>`).join('')}</div></div>`).join('')+
+    `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-x>Đóng (vẫn giữ bài)</button><button class="btn pri" data-sub>Nộp bài</button></div>`);
+  m.classList.add('thi-guard');
+  // Chống sao chép, chuột phải, in ấn và phím chụp màn hình (chỉ ngăn thao tác trong trang)
+  const wm=document.createElement('div'); wm.className='thi-wm';
+  wm.innerHTML=Array.from({length:40},()=>`<span>${esc(p.name)} · ${esc(p.emo)}</span>`).join('');
+  document.body.appendChild(wm);
+  let iv=null, lastLeave=0;
+  const off=()=>{ ['contextmenu','copy','cut','paste','dragstart','selectstart'].forEach(t=>document.removeEventListener(t,blk,true));
+    document.removeEventListener('keydown',kh,true); document.removeEventListener('visibilitychange',vis); window.removeEventListener('blur',leave);
+    clearInterval(iv); wm.remove(); };
+  const close=()=>{ off(); m.remove(); };
+  const blk=e=>{ if(m.isConnected && !e.target.closest?.('input')) e.preventDefault(); };
+  const kh=e=>{ if(!m.isConnected) return; const k=(e.key||'').toLowerCase();
+    if(k==='printscreen'||((e.ctrlKey||e.metaKey)&&['p','s','c','u','x','a'].includes(k))) e.preventDefault(); };
+  const leave=()=>{ if(!m.isConnected) return; const now=Date.now(); if(now-lastLeave<1500) return; lastLeave=now;
+    d.lv++; save(); const el=m.querySelector('#thi-lv'); if(el) el.textContent=d.lv; toast('⚠️ Đã rời màn hình thi ('+d.lv+' lần). Giáo viên sẽ xem thống kê này.'); };
+  const vis=()=>{ if(document.hidden) leave(); };
+  ['contextmenu','copy','cut','paste','dragstart','selectstart'].forEach(t=>document.addEventListener(t,blk,true));
+  document.addEventListener('keydown',kh,true); document.addEventListener('visibilitychange',vis); window.addEventListener('blur',leave);
+  m.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{ d.a[+r.name.slice(2)]=+r.value; save(); });
+  m.querySelector('[data-x]').onclick=close;
+  m.querySelector('[data-sub]').onclick=()=>{ if(confirm('Nộp lượt này? Sau khi nộp không sửa được.')) thiSubmitAttempt(close); };
   const tick=()=>{
-    if(!m.isConnected){ clearInterval(iv); return; }
+    if(!m.isConnected){ off(); return; }
     const s=cdState(); const el=m.querySelector('#thi-t');
-    if(s.ph!=='open'){ clearInterval(iv); if(!dd.done) thiFinish(dd,m); return; }
+    if(s.ph!=='open'){ thiSubmitAttempt(close); return; }
     if(el) el.textContent='⏱ Còn '+cdFmt(s.left);
   };
-  const iv=setInterval(tick,1000); tick();
+  iv=setInterval(tick,1000); tick();
 }
 async function thiRank(){
-  const m=modal('<h3>🏆 Bảng xếp hạng hôm nay</h3><div id="rk" class="small muted">Đang tải...</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-x>Đóng</button></div>');
+  const m=modal('<h3>🏆 Bảng xếp hạng hôm nay</h3><div class="small muted">Điểm tính theo lượt làm tốt nhất, thang 10.</div><div id="rk">Đang tải...</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-x>Đóng</button></div>');
   m.querySelector('[data-x]').onclick=()=>m.remove();
   try{
     await fbInit(); const snap=await FB.ref('thi/'+thiKey()).once('value'); const rows=[];
-    snap.forEach(c=>{ const v=c.val(); if(v&&typeof v.c==='number') rows.push({...v,uid:c.key}); });
-    rows.sort((a,b)=>b.c-a.c||(a.t||0)-(b.t||0));
-    m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Đúng</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}</td><td align="right">${r.c}/${THI_QS.length}</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
+    snap.forEach(u=>{ let best=null; u.forEach(a=>{ const v=a.val(); if(!v||typeof v.s!=='number') return; if(!best||v.s>best.s||(v.s===best.s&&(v.t||0)<(best.t||0))) best={...v}; });
+      if(best) rows.push({...best,uid:u.key}); });
+    rows.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
+    m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}</td><td align="right">${r.s}/${THI_PT}</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
   }catch(e){ m.querySelector('#rk').textContent='Không tải được bảng xếp hạng. Kiểm tra mạng.'; }
 }
 let CD_CLOSED_DONE=false;
 const _cdTickBase=cdTick;
 cdTick=function(){
   _cdTickBase();
-  const st=cdState();
-  const dd=DB.thi&&DB.thi[thiKey()];
-  if(st.ph==='closed'&&!CD_CLOSED_DONE){ CD_CLOSED_DONE=true; if(dd&&!dd.done&&dd.a.some(x=>x>=0)) thiFinish(dd); }
-  if(dd&&dd.done&&!dd.sent&&CD_I%20===0) thiSend(dd);
+  const st=cdState(); const d=DB.thi&&DB.thi[thiKey()];
+  if(st.ph==='closed'&&!CD_CLOSED_DONE){ CD_CLOSED_DONE=true; if(d&&d.open&&d.a.some(x=>x>=0)) thiSubmitAttempt(null); else if(d) d.open=false; }
+  if(d&&d.att&&d.att.some(x=>!x.sent)&&CD_I%20===0) thiSendAll();
 };
