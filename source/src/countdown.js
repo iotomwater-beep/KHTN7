@@ -95,7 +95,7 @@ function thiOpts(i){
   return arr;
 }
 function thiKey(){ if(CD_PREVIEW) return 'xem-thu'; const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-const THI_MAX=2, THI_PT=10;
+const THI_MAX=2, THI_PT=5;
 function thiDraft(){ DB.thi=DB.thi||{}; const k=thiKey(); const d=DB.thi[k]=DB.thi[k]||{}; d.a=d.a||THI_QS.map(()=>-1); d.att=d.att||[]; d.open=!!d.open; d.lv=d.lv||0; return d; }
 function thiCorrect(a){ return a.reduce((n,v,i)=>n+(v>=0&&thiOpts(i)[v]&&thiOpts(i)[v].ok?1:0),0); }
 function thiPoints(c){ return Math.round(c/THI_QS.length*THI_PT*10)/10; }
@@ -106,10 +106,10 @@ function thiLine(){
   return `Lượt ${d.att.length+1}/${THI_MAX} <button class="cd-btn" data-act="thi">📝 Làm bài thi</button>`;
 }
 // Danh hiệu theo điểm thang 10 (chú chỉnh ngưỡng ở đây)
-const THI_TITLES=[[9,'🏆 Chiến binh huyền thoại'],[7.5,'🥇 Chiến binh vàng'],[6,'🥈 Chiến binh bạc'],[4,'🥉 Chiến binh đồng'],[0,'🌱 Tân binh']];
+const THI_TITLES=[[4.5,'🏆 Chiến binh huyền thoại'],[3.75,'🥇 Chiến binh vàng'],[3,'🥈 Chiến binh bạc'],[2,'🥉 Chiến binh đồng'],[0,'🌱 Tân binh']];
 function thiTitle(s){ return (THI_TITLES.find(([min])=>s>=min)||THI_TITLES[THI_TITLES.length-1])[1]; }
 // Leo cộng theo điểm lượt tốt nhất, tính một lần mỗi ngày khi công bố kết quả
-const THI_LEO=[[9,30],[7.5,20],[6,12],[4,6],[0,0]];
+const THI_LEO=[[4.5,30],[3.75,20],[3,12],[2,6],[0,0]];
 function thiGain(s){ return (THI_LEO.find(([min])=>s>=min)||[0,0])[1]; }
 function thiAwardElo(){
   const d=thiDraft(); const b=thiBestAtt(d); if(!b||d.eloGiven) return;
