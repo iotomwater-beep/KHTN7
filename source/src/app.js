@@ -116,6 +116,7 @@ function render(){
   $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   const v=$('#view'); v.innerHTML='';
   ({home:viewHome,practice:viewPractice,exam:viewExam,arena:viewArena,online:viewOnline,tour:viewTour,myq:viewMyQ,class:viewClass,calc:viewCalc,learn:viewLearn}[TAB]||viewHome)(v);
+  cdMount(v);
 }
 function switchProfile(){
   const m=modal(`<h3>Chọn hồ sơ</h3><div class="grid g2">${DB.profiles.map(p=>`<div class="pf ${p.id===DB.cur?'on':''}" data-p="${p.id}"><span class="emo">${p.emo}</span> ${esc(p.name)} <span class="small muted">ELO ${p.elo}</span><span style="flex:1"></span><button class="btn sm ghost" data-del="${p.id}">🗑</button></div>`).join('')}</div>
