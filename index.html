@@ -1489,6 +1489,7 @@ function thiOpen(){
 async function thiRank(){
   const m=modal('<h3>🏆 Bảng xếp hạng hôm nay</h3><div class="small muted">Điểm tính theo lượt làm tốt nhất, thang 10.</div><div id="rk">Đang tải...</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-x>Đóng</button></div>');
   m.querySelector('[data-x]').onclick=()=>m.remove();
+  if(CD_ADMIN&&!CD_PREVIEW){ const f=m.querySelector('.row'); f.insertAdjacentHTML('afterbegin','<button class="btn pri" data-exp>📄 Xuất báo cáo (CSV)</button>'); f.querySelector('[data-exp]').onclick=thiExport; }
   if(CD_PREVIEW){
     const d=thiDraft(); const bst=thiBestAtt(d); const p=curP();
     m.querySelector('#rk').innerHTML=(bst?`<div class="small muted" style="margin-bottom:6px">🧪 Xem thử: chỉ hiện bài của bạn trên máy này.</div><table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr><tr style="background:#fff3c4;font-weight:700"><td>1</td><td>${esc(p?p.emo:'')} ${esc(p?p.name:'')}<br><small>${thiTitle(bst.s)}</small></td><td align="right">${bst.s}/${THI_PT}</td><td align="right">${bst.lv||0} lần</td></tr></table>`:'Bạn chưa làm bài trong chế độ xem thử.');
@@ -1546,6 +1547,41 @@ function thiBotDuel(){
   m.addEventListener('click',e=>{ if(e.target.closest('#back')) m.remove(); });
   const ok=startLocalMatch(m.querySelector('#tbd'),{A1:'p:'+p.id,B1:'b:4'},{target:7,filter:{thi:true},items:false,endButtons:'<button class="btn pri" id="back">Đóng</button>',onQuit:()=>m.remove()});
   if(!ok) m.remove();
+}
+
+// ===================== BÁO CÁO CHO GIÁO VIÊN =====================
+// Chỉ hiện nút xuất trên máy quản lý (mở link có ?quanly=1). Mỗi học sinh một dòng, theo lượt điểm tốt nhất.
+const CD_ADMIN=/[?&]quanly=1/.test(location.search);
+function thiReportRows(vals){
+  const out=[];
+  for(const uid in vals){
+    const atts=Object.values(vals[uid]).filter(v=>v&&typeof v.s==='number');
+    if(!atts.length) continue;
+    atts.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
+    const b=atts[0], a=b.a||[], wrong=[], blank=[];
+    THI_QS.forEach((_,i)=>{ const v=a[i]; if(v===undefined||v===null||v<0) blank.push(i+1); else if(!(thiOpts(i)[v]&&thiOpts(i)[v].ok)) wrong.push(i+1); });
+    out.push({name:((b.e||'')+' '+(b.n||'')).trim(), best:b.s, c:b.c, tries:atts.length, scores:atts.map(x=>x.s).join(' / '), wrong, blank, lv:b.lv||0});
+  }
+  out.sort((x,y)=>y.best-x.best||x.name.localeCompare(y.name,'vi'));
+  return out;
+}
+function thiReportCSV(rows){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const list=arr=>arr.length?arr.map(n=>'Câu '+n).join(', '):'—';
+  const head=['Hạng','Học sinh','Điểm tốt nhất (thang 5)','Số lượt','Điểm các lượt','Số câu đúng','Câu sai','Câu bỏ trống','Rời màn hình'];
+  const body=rows.map((r,i)=>[i+1,r.name,r.best,r.tries,r.scores,r.c,list(r.wrong),list(r.blank),r.lv+' lần'].map(q).join(','));
+  return '\ufeff'+[head.map(q).join(','),...body].join('\r\n')+'\r\n';
+}
+async function thiExport(){
+  try{
+    await fbInit(); const k=thiKey(); const snap=await FB.ref('thi/'+k).once('value'); const vals={};
+    snap.forEach(u=>{ vals[u.key]={}; u.forEach(a=>{ vals[u.key][a.key]=a.val(); }); });
+    const rows=thiReportRows(vals);
+    if(!rows.length){ toast('Chưa có bài nộp nào'); return; }
+    const blob=new Blob([thiReportCSV(rows)],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bao-cao-thi-KHTN7-'+k+'.csv';
+    document.body.appendChild(a); a.click(); a.remove(); toast('Đã xuất '+rows.length+' học sinh');
+  }catch(e){ toast('Không xuất được báo cáo: '+(e.message||e)); }
 }
 
 // ===================== NHẠC NỀN · NHẠC CHIẾN THẮNG · LỜI CHÚC MỪNG · PHÁO GIẤY =====================
