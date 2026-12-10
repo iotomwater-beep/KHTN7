@@ -1310,7 +1310,10 @@ document.addEventListener('change',e=>{ const sel=e.target; const box=sel.closes
 // ===================== ĐỒNG HỒ ĐẾM NGƯỢC GIỜ THI =====================
 // Khung giờ: mở 5 phút trước giờ bắt đầu, nộp bài đến giờ kết thúc.
 // Chỉ là hiệu ứng trên máy; giờ đóng nộp thật sẽ kiểm tra trên máy chủ sau.
-const CD = { start:{h:20,m:30}, end:{h:20,m:50}, result:{h:21,m:0}, lead:5*60 };
+const CD = { start:{h:20,m:30}, end:{h:6,m:50}, lead:5*60 }; // mở 20:30, nộp đến 6:50 sáng hôm sau, công bố ngay khi hết giờ
+// Phiên thi thuộc một ngày D (20:30 ngày D → 6:50 sáng ngày D+1). Đổi sang phiên mới lúc 12:00 trưa.
+function cdSession(){ const b=new Date(cdNow()-12*3600e3); return new Date(b.getFullYear(),b.getMonth(),b.getDate()); }
+function cdOn(day,addDays,h,m){ return new Date(day.getFullYear(),day.getMonth(),day.getDate()+addDays,h,m,0,0).getTime(); }
 // Banner hiện từ 20:00 đến 23:59
 const CD_SHOW={from:{h:20,m:0}, to:{h:23,m:59}};
 const CD_HYPE = [
@@ -1326,16 +1329,15 @@ let CD_EL=null, CD_I=0;
 const CD_PREVIEW=(()=>{ const m=/[?&]thu=(\d{1,2}):(\d{2})/.exec(location.search); if(!m) return null; const t=new Date(); t.setHours(+m[1],+m[2],0,0); return {off:t.getTime()-Date.now()}; })();
 function cdNow(){ return Date.now()+(CD_PREVIEW?CD_PREVIEW.off:0); }
 function cdAt(h,m){ const d=new Date(); d.setHours(h,m,0,0); return d; }
-function cdFmt(s){ s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function cdFmt(s){ s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; const mm=String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'); return h?h+':'+mm:mm; }
 function cdState(){
-  const now=cdNow(), s=cdAt(CD.start.h,CD.start.m).getTime(), e=cdAt(CD.end.h,CD.end.m).getTime();
-  // Chỉ hiện banner trong khung CD_SHOW, ngoài khung này ẩn hẳn
-  if(now<cdAt(CD_SHOW.from.h,CD_SHOW.from.m).getTime()||now>=cdAt(CD_SHOW.to.h,CD_SHOW.to.m).getTime()) return {ph:'hidden'};
+  const now=cdNow(), D=cdSession();
+  const s=cdOn(D,0,CD.start.h,CD.start.m), e=cdOn(D,1,CD.end.h,CD.end.m);
+  // Chỉ hiện banner từ 20:00 tối đến 12:00 trưa hôm sau, ngoài khung này ẩn hẳn
+  if(now<cdOn(D,0,CD_SHOW.from.h,CD_SHOW.from.m)||now>=cdOn(D,1,12,0)) return {ph:'hidden'};
   if(now<s-CD.lead*1000) return {ph:'wait', left:(s-CD.lead*1000-now)/1000};
   if(now<s) return {ph:'lead', left:(s-now)/1000};
   if(now<e) return {ph:'open', left:(e-now)/1000};
-  const r=cdAt(CD.result.h,CD.result.m).getTime();
-  if(now<r) return {ph:'closed', left:(r-now)/1000};
   return {ph:'result'};
 }
 function cdHTML(st){
@@ -1344,9 +1346,8 @@ function cdHTML(st){
   const hhmm=(t)=>String(t.h).padStart(2,'0')+':'+String(t.m).padStart(2,'0');
   if(st.ph==='wait') return `<div class="cd-t">${tag}🔒 Phòng thi mở lúc ${hhmm(CD.start)}</div><div class="cd-s">Đang chờ... ${hype}</div>`;
   if(st.ph==='lead') return `<div class="cd-t">${tag}⏳ Sắp mở phòng: <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">${hype}</div>`;
-  if(st.ph==='open') return `<div class="cd-t cd-go">${tag}🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()}</div>`;
-  if(st.ph==='closed') return `<div class="cd-t">${tag}⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Trong lúc chờ, đấu với bạn cho vui nhé! ${hype} <a href="#online" class="cd-btn">🌐 Vào đấu với bạn</a></div>`;
-  return `<div class="cd-t">${tag}🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button>${thiDraft().att.length?'<button class="cd-btn" data-act="review">📋 Xem đáp án</button>':''}</div>`;
+  if(st.ph==='open') return `<div class="cd-t cd-go">${tag}🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()} <button class="cd-btn" data-act="bot">🤖 Đấu với bot (13 câu)</button></div>`;
+  return `<div class="cd-t">${tag}🏁 Đã công bố kết quả (${hhmm(CD.end)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button>${thiDraft().att.length?'<button class="cd-btn" data-act="review">📋 Xem đáp án</button>':''}<button class="cd-btn" data-act="bot">🤖 Đấu với bot</button></div>`;
 }
 function cdTick(){
   if(!CD_EL||!CD_EL.isConnected){ CD_EL=null; return; }
@@ -1372,7 +1373,7 @@ function cdMount(v){
     document.head.appendChild(s);
   }
   CD_EL=document.createElement('div');
-  CD_EL.onclick=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; if(a.dataset.act==='thi') thiOpen(); if(a.dataset.act==='rank') thiRank(); if(a.dataset.act==='review') thiReview(); };
+  CD_EL.onclick=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; if(a.dataset.act==='thi') thiOpen(); if(a.dataset.act==='rank') thiRank(); if(a.dataset.act==='review') thiReview(); if(a.dataset.act==='bot') thiBotDuel(); };
   v.prepend(CD_EL);
   cdTick();
 }
@@ -1403,7 +1404,7 @@ function thiOpts(i){
   for(let k=arr.length-1;k>0;k--){ const j=Math.floor(rnd()*(k+1)); [arr[k],arr[j]]=[arr[j],arr[k]]; }
   return arr;
 }
-function thiKey(){ if(CD_PREVIEW) return 'xem-thu'; const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function thiKey(){ if(CD_PREVIEW) return 'xem-thu'; const d=cdSession(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 const THI_MAX=2, THI_PT=5;
 function thiDraft(){ DB.thi=DB.thi||{}; const k=thiKey(); const d=DB.thi[k]=DB.thi[k]||{}; d.a=d.a||THI_QS.map(()=>-1); d.att=d.att||[]; d.open=!!d.open; d.lv=d.lv||0; return d; }
 function thiCorrect(a){ return a.reduce((n,v,i)=>n+(v>=0&&thiOpts(i)[v]&&thiOpts(i)[v].ok?1:0),0); }
@@ -1517,7 +1518,7 @@ cdTick=function(){
   _cdTickBase();
   const st=cdState(); const d=DB.thi&&DB.thi[thiKey()];
   if(st.ph==='result') thiAwardElo();
-  if(st.ph==='closed'&&!CD_CLOSED_DONE){ CD_CLOSED_DONE=true; if(d&&d.open&&d.a.some(x=>x>=0)) thiSubmitAttempt(null); else if(d) d.open=false; }
+  if(st.ph==='result'&&!CD_CLOSED_DONE){ CD_CLOSED_DONE=true; if(d&&d.open&&d.a.some(x=>x>=0)) thiSubmitAttempt(null); else if(d) d.open=false; }
   if(d&&d.att&&d.att.some(x=>!x.sent)&&CD_I%20===0) thiSendAll();
 };
 
@@ -1536,6 +1537,15 @@ async function thiHardDeck(n){
   const st=await thiHardStats();
   const hard=st.filter(x=>x.n>0&&x.sai>0).slice(0,n);
   return hard.map(x=>thiToPractice(x.i)).sort(()=>Math.random()-0.5);
+}
+
+// ===================== ĐẤU VỚI BOT (13 CÂU ĐỀ THI) =====================
+function thiBotDuel(){
+  const p=curP(); if(!p){ toast('Hãy tạo hồ sơ trước khi đấu'); return; }
+  const m=modal(`<h3>🤖 Đấu với bot · 13 câu đề thi</h3><div id="tbd"></div>`);
+  m.addEventListener('click',e=>{ if(e.target.closest('#back')) m.remove(); });
+  const ok=startLocalMatch(m.querySelector('#tbd'),{A1:'p:'+p.id,B1:'b:4'},{target:7,filter:{thi:true},items:false,endButtons:'<button class="btn pri" id="back">Đóng</button>',onQuit:()=>m.remove()});
+  if(!ok) m.remove();
 }
 
 // ===================== NHẠC NỀN · NHẠC CHIẾN THẮNG · LỜI CHÚC MỪNG · PHÁO GIẤY =====================
