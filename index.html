@@ -1309,7 +1309,9 @@ document.addEventListener('change',e=>{ const sel=e.target; const box=sel.closes
 // ===================== ĐỒNG HỒ ĐẾM NGƯỢC GIỜ THI =====================
 // Khung giờ: mở 5 phút trước giờ bắt đầu, nộp bài đến giờ kết thúc.
 // Chỉ là hiệu ứng trên máy; giờ đóng nộp thật sẽ kiểm tra trên máy chủ sau.
-const CD = { start:{h:8,m:30}, end:{h:8,m:50}, result:{h:8,m:55}, lead:5*60 };
+const CD = { start:{h:20,m:30}, end:{h:20,m:50}, result:{h:20,m:55}, lead:5*60 };
+// Banner hiện từ 20:00 đến 23:59
+const CD_SHOW={from:{h:20,m:0}, to:{h:23,m:59}};
 const CD_HYPE = [
   'Sẵn sàng chưa nào, các chiến binh KHTN? ⚔️',
   'Chuẩn bị bút, nghĩ nhanh, đọc kỹ đề! 📝',
@@ -1326,8 +1328,8 @@ function cdAt(h,m){ const d=new Date(); d.setHours(h,m,0,0); return d; }
 function cdFmt(s){ s=Math.max(0,Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function cdState(){
   const now=cdNow(), s=cdAt(CD.start.h,CD.start.m).getTime(), e=cdAt(CD.end.h,CD.end.m).getTime();
-  // Chỉ hiện banner trong buổi sáng 6:00–12:00, ngoài khung này ẩn hẳn
-  if(now<cdAt(6,0).getTime()||now>=cdAt(12,0).getTime()) return {ph:'hidden'};
+  // Chỉ hiện banner trong khung CD_SHOW, ngoài khung này ẩn hẳn
+  if(now<cdAt(CD_SHOW.from.h,CD_SHOW.from.m).getTime()||now>=cdAt(CD_SHOW.to.h,CD_SHOW.to.m).getTime()) return {ph:'hidden'};
   if(now<s-CD.lead*1000) return {ph:'wait', left:(s-CD.lead*1000-now)/1000};
   if(now<s) return {ph:'lead', left:(s-now)/1000};
   if(now<e) return {ph:'open', left:(e-now)/1000};
