@@ -1345,7 +1345,7 @@ function cdHTML(st){
   if(st.ph==='lead') return `<div class="cd-t">${tag}⏳ Sắp mở phòng: <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">${hype}</div>`;
   if(st.ph==='open') return `<div class="cd-t cd-go">${tag}🚀 ĐANG MỞ! Còn <b class="cd-n">${cdFmt(st.left)}</b> để nộp bài</div><div class="cd-s">${thiLine()}</div>`;
   if(st.ph==='closed') return `<div class="cd-t">${tag}⏹ Đã hết giờ nộp bài · Công bố kết quả sau <b class="cd-n">${cdFmt(st.left)}</b></div><div class="cd-s">Đang chấm bài, chờ chút nhé! ${hype}</div>`;
-  return `<div class="cd-t">${tag}🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button></div>`;
+  return `<div class="cd-t">${tag}🏁 Đã công bố kết quả (${hhmm(CD.result)})</div><div class="cd-s">${thiBestLine()}<button class="cd-btn" data-act="rank">🏆 Xem bảng xếp hạng</button>${thiDraft().att.length?'<button class="cd-btn" data-act="review">📋 Xem đáp án</button>':''}</div>`;
 }
 function cdTick(){
   if(!CD_EL||!CD_EL.isConnected){ CD_EL=null; return; }
@@ -1371,7 +1371,7 @@ function cdMount(v){
     document.head.appendChild(s);
   }
   CD_EL=document.createElement('div');
-  CD_EL.onclick=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; if(a.dataset.act==='thi') thiOpen(); if(a.dataset.act==='rank') thiRank(); };
+  CD_EL.onclick=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; if(a.dataset.act==='thi') thiOpen(); if(a.dataset.act==='rank') thiRank(); if(a.dataset.act==='review') thiReview(); };
   v.prepend(CD_EL);
   cdTick();
 }
@@ -1427,7 +1427,7 @@ async function thiSendAll(){
 function thiSubmitAttempt(close){
   const d=thiDraft(); if(!d.open) return;
   const c=thiCorrect(d.a);
-  d.att.push({n:d.att.length+1,c,s:thiPoints(c),lv:d.lv,sent:false});
+  d.att.push({n:d.att.length+1,c,s:thiPoints(c),lv:d.lv,sent:false,a:d.a.slice()});
   d.open=false; d.lv=0; save();
   thiSendAll().then(()=>toast('Đã nộp lượt '+d.att.length+': '+thiPoints(c)+'/'+THI_PT+' điểm'));
   if(close) close();
@@ -1487,6 +1487,15 @@ async function thiRank(){
     rows.sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
     m.querySelector('#rk').innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th align="left">Hạng</th><th align="left">Học sinh</th><th align="right">Điểm</th><th align="right">Rời màn hình</th></tr>${rows.map((r,i)=>`<tr style="${r.uid===FBUID?'background:#fff3c4;font-weight:700':''}"><td>${i+1}</td><td>${esc(r.e||'')} ${esc(r.n||'')}<br><small>${thiTitle(r.s)}</small></td><td align="right">${r.s}/${THI_PT}</td><td align="right">${r.lv||0} lần</td></tr>`).join('')}</table>`:'Chưa có bài nộp.';
   }catch(e){ m.querySelector('#rk').textContent='Không tải được bảng xếp hạng. Kiểm tra mạng.'; }
+}
+function thiReview(){
+  const d=thiDraft(); const b=thiBestAtt(d);
+  if(!b){ toast('Bạn chưa làm bài'); return; }
+  if(!b.a){ toast('Lượt này không lưu đáp án'); return; }
+  const rows=THI_QS.map((x,i)=>{ const ch=b.a[i]; const opts=thiOpts(i); const ok=ch>=0&&opts[ch].ok; const cor=opts.find(o=>o.ok).t;
+    return `<div class="card" style="margin:8px 0"><b>Câu ${i+1}.</b> ${esc(x.q)}<div style="margin-top:6px">${ch>=0?(ok?'✅':'❌')+' Bạn chọn: '+esc(opts[ch].t):'⬜ Bạn chưa chọn'}</div>${ok?'':`<div style="color:#0f8a5f">✔ Đáp án đúng: ${esc(cor)}</div>`}</div>`; }).join('');
+  const m=modal(`<h3>📋 Đáp án lượt ${b.n} · ${b.s}/${THI_PT} điểm</h3>${rows}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-x>Đóng</button></div>`);
+  m.querySelector('[data-x]').onclick=()=>m.remove();
 }
 let CD_CLOSED_DONE=false;
 const _cdTickBase=cdTick;
