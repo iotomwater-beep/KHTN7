@@ -67,7 +67,7 @@ function extractQuestions(raw){
   text=text.replace(/⟦\s*([A-D])\s*([.)])\s*⟧/g,'*$1$2').replace(/⟦\s*([A-D])\s*⟧\s*([.)])/g,'*$1$2');
   // tách phần đáp án ở cuối (nếu có)
   let key={};
-  { const re=/\n[^\S\n]*⟦?[^\S\n]*(?:bảng[^\S\n]+)?(?:đáp[^\S\n]*án|hướng[^\S\n]*dẫn[^\S\n]*chấm)[^\S\n]*⟧?[^\S\n]*[:.]?[^\S\n]*(?=\n|\d)/gi; let last=null, mm;
+  { const re=/\n[^\S\n]*⟦?[^\S\n]*(?:bảng[^\S\n]+)?(?:đáp[^\S\n]*án|hướng[^\S\n]*dẫn[^\S\n]*chấm)[^\S\n]*⟧?[^\S\n]*[:.]?[^\S\n]*[^\n]*/gi; let last=null, mm;
     while((mm=re.exec(text))) last=mm;
     if(last&&last.index>text.length*0.3){ const k=parseKey(text.slice(last.index+last[0].length).replace(/[⟦⟧*]/g,'')); if(Object.keys(k).length>=2){ key=k; text=text.slice(0,last.index); } } }
   // cắt theo "Câu N" (hoặc "N." đầu dòng)
