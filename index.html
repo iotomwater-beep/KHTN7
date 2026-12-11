@@ -2504,7 +2504,7 @@ function extractQuestions(raw){
     let q=[], opts={}, marked={}, cur=null, inline=null, ex='';
     for(let l of lines){
       let mm;
-      if((mm=l.match(/^(?:⟦)?\s*(?:đáp\s*án|chọn|đ\/a)\s*(?:đúng)?\s*[:.]?\s*(?:⟦)?\s*([A-D])\b/i))){ inline=mm[1].toUpperCase(); cur=null; continue; }
+      if((mm=l.match(/^(?:⟦)?\s*(?:đáp\s*án|chọn|đ\/a)\s*(?:đúng)?\s*[:.]?\s*(?:⟦)?\s*([A-D])(?![A-Za-zÀ-ỹ])/i))){ inline=mm[1].toUpperCase(); cur=null; continue; }
       if((mm=l.match(/^(?:giải\s*thích|lời\s*giải|hướng\s*dẫn|hd)\s*[:.]?\s*(.*)$/i))){ ex=mm[1].replace(/[⟦⟧]/g,''); cur='ex'; continue; }
       if((mm=l.match(/^([*⟦]*)\s*([A-Da-d])\s*[.)]\s*(.*)$/))&&(Object.keys(opts).length||q.length)){ const L=mm[2].toUpperCase(); let body=mm[3]; const star=mm[1].includes('*'); const mk=mm[1].includes(MK1)||(body.startsWith(MK1)&&body.endsWith(MK2))||(mm[1].includes(MK1)&&body.includes(MK2));
         if(opts[L]&&L==='A') break; opts[L]=body.replace(/[⟦⟧]/g,'').replace(/^\*+/,'').trim(); if(star||mk) marked[L]=1; cur=L; continue; }
