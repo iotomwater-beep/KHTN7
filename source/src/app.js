@@ -36,7 +36,9 @@ function addProgress(p,ch,ok,src,lv){ if(!p) return 0; p.pr[ch]=p.pr[ch]||{ok:0,
 
 // ----- Ngân hàng câu hỏi
 const SRC={sgk:'SGK KNTT',dp:'Đột phá tư duy',hsg:'Đề HSG',khac:'Khác'};
-const BUILTIN=BANK_RAW.map((r,i)=>({id:'b'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'app'}));
+const BUILTIN=BANK_RAW.map((r,i)=>({id:'b'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'app'})).concat(HK1_RAW.map((r,i)=>({id:'h'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'hk1'})));
+// Đề cương cuối HK1: chỉ lấy câu của đề cương, không trộn câu tự sinh; theo chương đã chọn nếu có
+function hk1Deck(n,chs){ const a=BUILTIN.filter(q=>q.src==='hk1'&&(!chs||!chs.length||chs.includes(q.ch))); return shuffle(a.slice()).slice(0,n).map(prep); }
 function pool(f){ // f: {chs:[], lvs:[], mine:'all'|'only'|'none', srcs:[]}
   let a=[];
   if(f.mine!=='only'&&f.mine!=='class') a=a.concat(BUILTIN);
@@ -156,17 +158,18 @@ const PRF={chs:[],lvs:[],mine:'all'}; let PS=null;
 function viewPractice(v){
   if(!PS){
     v.innerHTML=`<div class="card"><h2>📚 Luyện tập</h2><p class="muted small" style="margin:0">Làm từng câu, xem ngay đáp án và lời giải. Câu tính toán (tốc độ, âm, gương, nguyên tử, công thức hoá học) được sinh số liệu mới mỗi lần.</p>
-     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button><button class="btn" id="phard">🔥 Ôn câu khó của lớp</button></div></div>`;
+     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button><button class="btn" id="phk1">📘 Ôn đề cương HK1</button><button class="btn" id="phard">🔥 Ôn câu khó của lớp</button></div></div>`;
     const cnt=()=>$('#pcnt').textContent=PRF.bank==='calc'?`${calcPick(PRF).length} dạng bài tính, số liệu mới mỗi lần`:`${pool(PRF).length} câu khớp bộ lọc`; cnt(); bindFilter('pf',PRF,cnt);
     const start=n=>{ const d=makeDeck(PRF,n); if(!d.length){toast('Không có câu nào khớp bộ lọc');return;} PS={deck:d,i:0,ok:0,picked:null}; viewPractice(v); };
     $('#pgo').onclick=()=>start(10); $('#pgo2').onclick=()=>start(20);
+    $('#phk1').onclick=()=>{ const mk=()=>hk1Deck(20,PRF.chs); const d=mk(); if(!d.length){toast('Không có câu đề cương nào ở chương đã chọn');return;} PS={deck:d,i:0,ok:0,picked:null,mk}; viewPractice(v); };
     $('#phard').onclick=async()=>{ const ds=await thiHardDeck(10).catch(()=>[]); if(!ds.length){ toast('Chưa có dữ liệu câu khó của lớp. Sau buổi thi sẽ có.'); return; } PS={deck:ds,i:0,ok:0,picked:null}; viewPractice(v); }; return;
   }
   const q=PS.deck[PS.i];
   if(!q){ if(!PS.deck.length){ PS=null; return viewPractice(v); } const pct=Math.round(PS.ok/PS.deck.length*100);
     if(!PS.logged){ PS.logged=1; logAct(curP(),'Luyện tập',{ch:PRF.chs.map(chName).join(', ')||'Trộn chương',r:PS.ok+'/'+PS.deck.length+' đúng'}); save(); }
     v.innerHTML=`<div class="card" style="text-align:center"><div class="big">${PS.ok}/${PS.deck.length}</div><p>${pct>=80?'🌟 Xuất sắc!':pct>=50?'👍 Khá lắm, luyện thêm chút nữa!':'💪 Cố lên, xem lại lời giải nhé!'}</p><div class="row" style="justify-content:center"><button class="btn pri" id="again">Luyện tiếp</button><button class="btn ghost" id="back">Đổi bộ lọc</button></div></div>`;
-    $('#again').onclick=()=>{ PS={deck:makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null}; viewPractice(v); }; $('#back').onclick=()=>{PS=null;viewPractice(v);}; return; }
+    $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk}; viewPractice(v); }; $('#back').onclick=()=>{PS=null;viewPractice(v);}; return; }
   v.innerHTML=`<div class="card"><div class="row between"><span class="small muted">Câu ${PS.i+1}/${PS.deck.length} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</span><span class="chip">✅ ${PS.ok}</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${PS.i/PS.deck.length*100}%"></i></div>
    <div class="qbox">${esc(q.q)}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
@@ -200,12 +203,13 @@ function viewExam(v){
     <div class="row" style="margin-top:10px"><label class="small">Số câu <select id="en">${[10,20,30,40].map(n=>`<option ${n===EXF.n?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="small">Thời gian <select id="em">${[15,30,45,60,90].map(n=>`<option value="${n}" ${n===EXF.min?'selected':''}>${n} phút</option>`).join('')}</select></label>
     <span style="flex:1"></span><button class="btn pri" id="ego">Bắt đầu thi</button></div>
-    <div class="row small" style="margin-top:10px"><span class="muted">Mẫu nhanh:</span><button class="btn sm" id="eq1">Kiểm tra 15 phút (10 câu SGK)</button><button class="btn sm" id="eq2">Đề HSG (20 câu tư duy + HSG, 45 phút)</button></div></div>`;
+    <div class="row small" style="margin-top:10px"><span class="muted">Mẫu nhanh:</span><button class="btn sm" id="eq1">Kiểm tra 15 phút (10 câu SGK)</button><button class="btn sm" id="eq2">Đề HSG (20 câu tư duy + HSG, 45 phút)</button><button class="btn sm pri" id="eq3">📘 Đề cương cuối HK1 (30 câu, 45 phút)</button></div></div>`;
     bindFilter('ef',EXF);
     const start=()=>{ EXF.n=+$('#en').value; EXF.min=+$('#em').value; const d=makeDeck(EXF,EXF.n); if(!d.length){toast('Không có câu nào khớp bộ lọc');return;} ES={deck:d,ans:Array(d.length).fill(null),i:0,end:Date.now()+EXF.min*60000,done:false}; viewExam(v); };
     $('#ego').onclick=start;
     $('#eq1').onclick=()=>{ EXF.lvs=[1]; $('#en').value=10; $('#em').value=15; start(); };
     $('#eq2').onclick=()=>{ EXF.lvs=[2,3]; $('#en').value=20; $('#em').value=45; start(); };
+    $('#eq3').onclick=()=>{ const d=hk1Deck(30,EXF.chs); if(!d.length){toast('Không có câu đề cương nào ở chương đã chọn');return;} EXF.min=45; ES={deck:d,ans:Array(d.length).fill(null),i:0,end:Date.now()+45*60000,done:false}; viewExam(v); };
     return;
   }
   const d=ES.deck;
