@@ -2081,10 +2081,11 @@ const PRF={chs:[],lvs:[],mine:'all'}; let PS=null;
 function viewPractice(v){
   if(!PS){
     v.innerHTML=`<div class="card"><h2>📚 Luyện tập</h2><p class="muted small" style="margin:0">Làm từng câu, xem ngay đáp án và lời giải. Câu tính toán (tốc độ, âm, gương, nguyên tử, công thức hoá học) được sinh số liệu mới mỗi lần.</p>
-     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button><button class="btn" id="phk1">📘 Ôn đề cương HK1</button><button class="btn" id="phard">🔥 Ôn câu khó của lớp</button></div></div>`;
+     ${filterUI('pf',PRF)}<div class="row" style="margin-top:14px"><span class="small muted" id="pcnt"></span><span style="flex:1"></span><button class="btn pri" id="pgo">Bắt đầu 10 câu</button><button class="btn" id="pgo2">20 câu</button><button class="btn" id="phk1">📘 Ôn đề cương HK1 (20 câu)</button><button class="btn" id="phk1a">📘 Cả đề cương (76 câu)</button><button class="btn" id="phard">🔥 Ôn câu khó của lớp</button></div></div>`;
     const cnt=()=>$('#pcnt').textContent=PRF.bank==='calc'?`${calcPick(PRF).length} dạng bài tính, số liệu mới mỗi lần`:`${pool(PRF).length} câu khớp bộ lọc`; cnt(); bindFilter('pf',PRF,cnt);
     const start=n=>{ const d=makeDeck(PRF,n); if(!d.length){toast('Không có câu nào khớp bộ lọc');return;} PS={deck:d,i:0,ok:0,picked:null}; viewPractice(v); };
     $('#pgo').onclick=()=>start(10); $('#pgo2').onclick=()=>start(20);
+    $('#phk1a').onclick=()=>{ const mk=()=>hk1Deck(999,[]); PS={deck:mk(),i:0,ok:0,picked:null,mk}; viewPractice(v); };
     $('#phk1').onclick=()=>{ const mk=()=>hk1Deck(20,PRF.chs); const d=mk(); if(!d.length){toast('Không có câu đề cương nào ở chương đã chọn');return;} PS={deck:d,i:0,ok:0,picked:null,mk}; viewPractice(v); };
     $('#phard').onclick=async()=>{ const ds=await thiHardDeck(10).catch(()=>[]); if(!ds.length){ toast('Chưa có dữ liệu câu khó của lớp. Sau buổi thi sẽ có.'); return; } PS={deck:ds,i:0,ok:0,picked:null}; viewPractice(v); }; return;
   }
@@ -2126,12 +2127,13 @@ function viewExam(v){
     <div class="row" style="margin-top:10px"><label class="small">Số câu <select id="en">${[10,20,30,40].map(n=>`<option ${n===EXF.n?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="small">Thời gian <select id="em">${[15,30,45,60,90].map(n=>`<option value="${n}" ${n===EXF.min?'selected':''}>${n} phút</option>`).join('')}</select></label>
     <span style="flex:1"></span><button class="btn pri" id="ego">Bắt đầu thi</button></div>
-    <div class="row small" style="margin-top:10px"><span class="muted">Mẫu nhanh:</span><button class="btn sm" id="eq1">Kiểm tra 15 phút (10 câu SGK)</button><button class="btn sm" id="eq2">Đề HSG (20 câu tư duy + HSG, 45 phút)</button><button class="btn sm pri" id="eq3">📘 Đề cương cuối HK1 (30 câu, 45 phút)</button></div></div>`;
+    <div class="row small" style="margin-top:10px"><span class="muted">Mẫu nhanh:</span><button class="btn sm" id="eq1">Kiểm tra 15 phút (10 câu SGK)</button><button class="btn sm" id="eq2">Đề HSG (20 câu tư duy + HSG, 45 phút)</button><button class="btn sm pri" id="eq3">📘 Đề cương cuối HK1 (30 câu, 45 phút)</button><button class="btn sm pri" id="eq4">📘 Cả đề cương (76 câu, 90 phút)</button></div></div>`;
     bindFilter('ef',EXF);
     const start=()=>{ EXF.n=+$('#en').value; EXF.min=+$('#em').value; const d=makeDeck(EXF,EXF.n); if(!d.length){toast('Không có câu nào khớp bộ lọc');return;} ES={deck:d,ans:Array(d.length).fill(null),i:0,end:Date.now()+EXF.min*60000,done:false}; viewExam(v); };
     $('#ego').onclick=start;
     $('#eq1').onclick=()=>{ EXF.lvs=[1]; $('#en').value=10; $('#em').value=15; start(); };
     $('#eq2').onclick=()=>{ EXF.lvs=[2,3]; $('#en').value=20; $('#em').value=45; start(); };
+    $('#eq4').onclick=()=>{ const d=hk1Deck(999,[]); EXF.min=90; ES={deck:d,ans:Array(d.length).fill(null),i:0,end:Date.now()+90*60000,done:false}; viewExam(v); };
     $('#eq3').onclick=()=>{ const d=hk1Deck(30,EXF.chs); if(!d.length){toast('Không có câu đề cương nào ở chương đã chọn');return;} EXF.min=45; ES={deck:d,ans:Array(d.length).fill(null),i:0,end:Date.now()+45*60000,done:false}; viewExam(v); };
     return;
   }
