@@ -48,7 +48,7 @@ def rnd_nz(lo, hi):
         v = R.randint(lo, hi)
         if v: return v
 n = 0
-while n < 8:  # từ đẳng thức a·d = b·c
+while n < 13:  # từ đẳng thức a·d = b·c
     a, b = F(rnd_nz(-9, 9)), F(R.randint(2, 9))
     m = R.choice([F(2), F(3), F(-2), F(1, 2), F(3, 2), F(5)])
     if R.random() < 0.4: a = a / 10 * 3
@@ -64,7 +64,7 @@ while n < 8:  # từ đẳng thức a·d = b·c
         f'Nếu ad = bc (a, b, c, d ≠ 0) thì a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Kiểm tra lại: tích chéo của tỉ lệ thức đúng phải bằng nhau. Các phương án còn lại có tích chéo khác nhau.')
     n += 1
 n = 0
-while n < 7:  # cặp tỉ số lập thành tỉ lệ thức
+while n < 11:  # cặp tỉ số lập thành tỉ lệ thức
     p, q = R.randint(1, 9), R.randint(2, 9)
     if gcd(p, q) != 1 or p == q: continue
     r = F(p, q)
@@ -298,7 +298,7 @@ def lin(m, n, p, q, sgn1, sgn2):
     return (lambda a, b: (m * a + sgn1 * n * b) / (p * a + sgn2 * q * b)), \
            (lambda x, y: f'({t(m, x)} {s1} {t(n, y)})/({t(p, x)} {s2} {t(q, y)})')
 n = 0
-while n < 7:
+while n < 18:
     m, nn, p, q = [R.randint(1, 9) for _ in range(4)]
     s1, s2 = R.choice([1, -1]), R.choice([1, -1])
     if len({m, nn, p, q}) < 3: continue

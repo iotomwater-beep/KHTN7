@@ -180,6 +180,7 @@ function viewPractice(v){
   }
   const q=PS.deck[PS.i];
   if(!q){ if(!PS.deck.length){ PS=null; return viewPractice(v); } const pct=Math.round(PS.ok/PS.deck.length*100);
+    if(PS.onDone&&!PS.cbDone){ PS.cbDone=1; try{ PS.onDone(PS.ok,PS.deck.length); }catch(e){} }
     if(!PS.logged){ PS.logged=1; logAct(curP(),'Luyện tập',{ch:PRF.chs.map(chName).join(', ')||'Trộn chương',r:PS.ok+'/'+PS.deck.length+' đúng'}); save(); }
     v.innerHTML=`<div class="card" style="text-align:center"><div class="big">${PS.ok}/${PS.deck.length}</div><p>${pct>=80?'🌟 Xuất sắc!':pct>=50?'👍 Khá lắm, luyện thêm chút nữa!':'💪 Cố lên, xem lại lời giải nhé!'}</p><div class="row" style="justify-content:center"><button class="btn pri" id="again">Luyện tiếp</button><button class="btn ghost" id="back">${PS.back?'Về trang Toán':'Đổi bộ lọc'}</button></div></div>`;
     $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk,back:PS.back}; viewPractice(v); }; $('#back').onclick=()=>{ const b=PS.back; PS=null; b?go(b):viewPractice(v);}; return; }
@@ -234,7 +235,7 @@ function viewExam(v){
   }
   const d=ES.deck;
   if(ES.done){ const sc=d.reduce((s,q,i)=>s+(qOk(q,ES.ans[i])?1:0),0); const ten=Math.round(sc/d.length*100)/10;
-    const p=curP(); if(!ES.saved){ d.forEach((q,i)=>addProgress(p,q.ch,qOk(q,ES.ans[i]),'prac',q.lv)); logAct(p,'Thi thử',{ch:EXF.chs.map(chName).join(', ')||'Trộn chương',r:String(ten).replace('.',',')+' điểm ('+sc+'/'+d.length+')'}); save(); ES.saved=true; }
+    const p=curP(); if(ES.onDone&&!ES.cbDone){ ES.cbDone=1; try{ ES.onDone(sc,d.length); }catch(e){} } if(!ES.saved){ d.forEach((q,i)=>addProgress(p,q.ch,qOk(q,ES.ans[i]),'prac',q.lv)); logAct(p,'Thi thử',{ch:EXF.chs.map(chName).join(', ')||'Trộn chương',r:String(ten).replace('.',',')+' điểm ('+sc+'/'+d.length+')'}); save(); ES.saved=true; }
     v.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Điểm</div><div class="big">${String(ten).replace('.',',')}<span class="muted" style="font-size:20px">/10</span></div><p>Đúng ${sc}/${d.length} câu</p><button class="btn pri" id="enew">${ES.back?'Về trang Toán':'Làm đề khác'}</button></div>
     ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${esc(q.q)}</div>
      ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${esc(o)}</span></div>`).join('')}

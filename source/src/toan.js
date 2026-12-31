@@ -3009,98 +3009,266 @@ const MATH_RAW=[
 [
 "t7a",
 1,
-"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+"Từ đẳng thức 2,4 · 12 = 4 · 7,2, lập được tỉ lệ thức nào sau đây?",
 [
-"10,8 : 4,8 và 22,5 : 10",
-"4,8 : 10,8 và 22,5 : 10",
-"5,4 : 2,4 và 23,5 : 10",
-"5,4 : 2,4 và 21,5 : 10"
+"12/7,2 = 4/2,4",
+"4/2,4 = 7,2/12",
+"7,2/2,4 = 4/12",
+"2,4/7,2 = 12/4"
 ],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 10,8 : 4,8 = 22,5 : 10 = 2,25. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+"Nếu ad = bc (a, b, c, d ≠ 0) thì a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Kiểm tra lại: tích chéo của tỉ lệ thức đúng phải bằng nhau. Các phương án còn lại có tích chéo khác nhau."
+],
+[
+"t7a",
+1,
+"Từ đẳng thức 1,2 · 20 = 4 · 6, lập được tỉ lệ thức nào sau đây?",
+[
+"20/4 = 6/1,2",
+"1,2/4 = 20/6",
+"6/1,2 = 4/20",
+"1,2/6 = 20/4"
+],
+"Nếu ad = bc (a, b, c, d ≠ 0) thì a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Kiểm tra lại: tích chéo của tỉ lệ thức đúng phải bằng nhau. Các phương án còn lại có tích chéo khác nhau."
+],
+[
+"t7a",
+1,
+"Từ đẳng thức 2 · 7,5 = 5 · 3, lập được tỉ lệ thức nào sau đây?",
+[
+"7,5/3 = 5/2",
+"2/7,5 = 5/3",
+"2/3 = 7,5/5",
+"5/2 = 3/7,5"
+],
+"Nếu ad = bc (a, b, c, d ≠ 0) thì a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Kiểm tra lại: tích chéo của tỉ lệ thức đúng phải bằng nhau. Các phương án còn lại có tích chéo khác nhau."
+],
+[
+"t7a",
+1,
+"Từ đẳng thức (−1,5) · 18 = 6 · (−4,5), lập được tỉ lệ thức nào sau đây?",
+[
+"(−1,5)/(−4,5) = 6/18",
+"(−1,5)/6 = 18/(−4,5)",
+"18/(−1,5) = (−4,5)/6",
+"(−1,5)/(−4,5) = 18/6"
+],
+"Nếu ad = bc (a, b, c, d ≠ 0) thì a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Kiểm tra lại: tích chéo của tỉ lệ thức đúng phải bằng nhau. Các phương án còn lại có tích chéo khác nhau."
+],
+[
+"t7a",
+1,
+"Từ đẳng thức 0,9 · 30 = 6 · 4,5, lập được tỉ lệ thức nào sau đây?",
+[
+"30/6 = 4,5/0,9",
+"4,5/0,9 = 6/30",
+"30/0,9 = 4,5/6",
+"0,9/4,5 = 30/6"
+],
+"Nếu ad = bc (a, b, c, d ≠ 0) thì a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Kiểm tra lại: tích chéo của tỉ lệ thức đúng phải bằng nhau. Các phương án còn lại có tích chéo khác nhau."
 ],
 [
 "t7a",
 1,
 "Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
 [
-"5 : 7,5 và 8 : 12",
-"7,5 : 5 và 8 : 12",
-"8 : 12 và 9 : 12",
-"2,4 : 3,6 và 7 : 12"
+"2,1 : 0,9 và 28 : 12",
+"0,9 : 2,1 và 28 : 12",
+"2,1 : 0,9 và 29 : 12",
+"10,5 : 4,5 và 27 : 12"
 ],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 5 : 7,5 = 8 : 12 = 2/3. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
-],
-[
-"t7a",
-1,
-"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
-[
-"5,4 : 1,2 và 10,8 : 2,4",
-"1,2 : 5,4 và 10,8 : 2,4",
-"36 : 8 và 11,8 : 2,4",
-"10,8 : 2,4 và 9,8 : 2,4"
-],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 5,4 : 1,2 = 10,8 : 2,4 = 4,5. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 2,1 : 0,9 = 28 : 12 = 7/3. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
 ],
 [
 "t7a",
 1,
 "Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
 [
-"6 : 4,8 và 20 : 16",
-"4,8 : 6 và 20 : 16",
-"−10 : −8 và 21 : 16",
-"12,5 : 10 và 19 : 16"
+"0,6 : 4,8 và −2 : −16",
+"4,8 : 0,6 và −2 : −16",
+"1,2 : 9,6 và −1 : −16",
+"2,5 : 20 và −3 : −16"
 ],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 6 : 4,8 = 20 : 16 = 1,25. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
-],
-[
-"t7a",
-1,
-"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
-[
-"−12 : −10 và 24 : 20",
-"−10 : −12 và 24 : 20",
-"15 : 12,5 và 25 : 20",
-"3,6 : 3 và 23 : 20"
-],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây −12 : −10 = 24 : 20 = 1,2. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 0,6 : 4,8 = −2 : −16 = 0,125. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
 ],
 [
 "t7a",
 1,
 "Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
 [
-"2,4 : 3,6 và 5 : 7,5",
-"3,6 : 2,4 và 5 : 7,5",
-"8 : 12 và 6 : 7,5",
-"0,6 : 0,9 và 4 : 7,5"
+"1,5 : 2,4 và 3 : 4,8",
+"2,4 : 1,5 và 3 : 4,8",
+"1,5 : 2,4 và 4 : 4,8",
+"−10 : −16 và 2 : 4,8"
 ],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 2,4 : 3,6 = 5 : 7,5 = 2/3. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 1,5 : 2,4 = 3 : 4,8 = 0,625. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
 ],
 [
 "t7a",
 1,
 "Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
 [
-"0,3 : 1,2 và 4 : 16",
-"1,2 : 0,3 và 4 : 16",
-"0,6 : 2,4 và 5 : 16",
-"−2 : −8 và 3 : 16"
+"8 : 20 và −4 : −10",
+"20 : 8 và −4 : −10",
+"−4 : −10 và −3 : −10",
+"5 : 12,5 và −5 : −10"
 ],
-"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 0,3 : 1,2 = 4 : 16 = 0,25. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 8 : 20 = −4 : −10 = 0,4. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"4,5 : 10,5 và 12 : 28",
+"10,5 : 4,5 và 12 : 28",
+"12 : 28 và 13 : 28",
+"1,8 : 4,2 và 11 : 28"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 4,5 : 10,5 = 12 : 28 = 3/7. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"0,3 : 1,2 và −2 : −8",
+"1,2 : 0,3 và −2 : −8",
+"4 : 16 và −1 : −8",
+"0,6 : 2,4 và −3 : −8"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 0,3 : 1,2 = −2 : −8 = 0,25. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"6 : 3,6 và 20 : 12",
+"3,6 : 6 và 20 : 12",
+"6 : 3,6 và 21 : 12",
+"3 : 1,8 và 19 : 12"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 6 : 3,6 = 20 : 12 = 5/3. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"1,8 : 1,5 và 7,2 : 6",
+"1,5 : 1,8 và 7,2 : 6",
+"24 : 20 và 8,2 : 6",
+"−12 : −10 và 6,2 : 6"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 1,8 : 1,5 = 7,2 : 6 = 1,2. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"36 : 16 và 2,7 : 1,2",
+"16 : 36 và 2,7 : 1,2",
+"36 : 16 và 3,7 : 1,2",
+"10,8 : 4,8 và 1,7 : 1,2"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 36 : 16 = 2,7 : 1,2 = 2,25. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"4,8 : 3 và 2,4 : 1,5",
+"3 : 4,8 và 2,4 : 1,5",
+"9,6 : 6 và 3,4 : 1,5",
+"4,8 : 3 và 1,4 : 1,5"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 4,8 : 3 = 2,4 : 1,5 = 1,6. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
+],
+[
+"t7a",
+1,
+"Cặp tỉ số nào sau đây lập thành một tỉ lệ thức?",
+[
+"1,8 : 4,8 và −6 : −16",
+"4,8 : 1,8 và −6 : −16",
+"−6 : −16 và −5 : −16",
+"7,5 : 20 và −7 : −16"
+],
+"Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau. Ở đây 1,8 : 4,8 = −6 : −16 = 0,375. Các cặp còn lại rút gọn ra hai giá trị khác nhau."
 ],
 [
 "t7f",
 1,
-"Tìm x biết x/2,5 = 9,6/(−6).",
+"Tìm x biết x/2 = (−36)/12.",
+[
+"−6",
+"−5",
+"−7",
+"−4"
+],
+"Từ tỉ lệ thức suy ra x = 2 · (−36) : 12 = −6 (tích chéo: x · 12 = 2 · (−36)).",
+{
+"n": [
+-6
+],
+"l": [
+"x"
+]
+}
+],
+[
+"t7f",
+1,
+"Tìm x biết x/(−3) = 28/12.",
+[
+"−7",
+"−6",
+"−8",
+"−5"
+],
+"Từ tỉ lệ thức suy ra x = (−3) · 28 : 12 = −7 (tích chéo: x · 12 = (−3) · 28).",
+{
+"n": [
+-7
+],
+"l": [
+"x"
+]
+}
+],
+[
+"t7f",
+1,
+"Tìm x biết x/2,5 = (−21,6)/9.",
+[
+"−6",
+"−5",
+"−7",
+"−4"
+],
+"Từ tỉ lệ thức suy ra x = 2,5 · (−21,6) : 9 = −6 (tích chéo: x · 9 = 2,5 · (−21,6)).",
+{
+"n": [
+-6
+],
+"l": [
+"x"
+]
+}
+],
+[
+"t7f",
+1,
+"Tìm x biết x/6 = (−2)/3.",
 [
 "−4",
 "−3",
 "−5",
 "−2"
 ],
-"Từ tỉ lệ thức suy ra x = 2,5 · 9,6 : (−6) = −4 (tích chéo: x · (−6) = 2,5 · 9,6).",
+"Từ tỉ lệ thức suy ra x = 6 · (−2) : 3 = −4 (tích chéo: x · 3 = 6 · (−2)).",
 {
 "n": [
 -4
@@ -3113,117 +3281,17 @@ const MATH_RAW=[
 [
 "t7f",
 1,
-"Tìm x biết x/1,2 = (−45)/6.",
+"Tìm x biết x/2 = (−24)/6.",
 [
-"−9",
 "−8",
-"−10",
-"−7"
-],
-"Từ tỉ lệ thức suy ra x = 1,2 · (−45) : 6 = −9 (tích chéo: x · 6 = 1,2 · (−45)).",
-{
-"n": [
--9
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-1,
-"Tìm x biết x/3 = 3/9.",
-[
-"1",
-"2",
-"0",
-"3"
-],
-"Từ tỉ lệ thức suy ra x = 3 · 3 : 9 = 1 (tích chéo: x · 9 = 3 · 3).",
-{
-"n": [
-1
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-1,
-"Tìm x biết x/6 = 7/3.",
-[
-"14",
-"15",
-"13",
-"16"
-],
-"Từ tỉ lệ thức suy ra x = 6 · 7 : 3 = 14 (tích chéo: x · 3 = 6 · 7).",
-{
-"n": [
-14
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-1,
-"Tìm x biết x/5 = 4,8/6.",
-[
-"4",
-"5",
-"3",
-"6"
-],
-"Từ tỉ lệ thức suy ra x = 5 · 4,8 : 6 = 4 (tích chéo: x · 6 = 5 · 4,8).",
-{
-"n": [
-4
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-1,
-"Tìm x biết x/2,5 = 16/5.",
-[
-"8",
-"9",
-"7",
-"10"
-],
-"Từ tỉ lệ thức suy ra x = 2,5 · 16 : 5 = 8 (tích chéo: x · 5 = 2,5 · 16).",
-{
-"n": [
-8
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-1,
-"Tìm x biết x/5 = (−8)/4.",
-[
-"−10",
+"−7",
 "−9",
-"−11",
-"−8"
+"−6"
 ],
-"Từ tỉ lệ thức suy ra x = 5 · (−8) : 4 = −10 (tích chéo: x · 4 = 5 · (−8)).",
+"Từ tỉ lệ thức suy ra x = 2 · (−24) : 6 = −8 (tích chéo: x · 6 = 2 · (−24)).",
 {
 "n": [
--10
+-8
 ],
 "l": [
 "x"
@@ -3232,78 +3300,58 @@ const MATH_RAW=[
 ],
 [
 "t7f",
-2,
-"Tìm x biết 15/(5x − 4) = 5/2.",
+1,
+"Tìm x biết x/2,5 = (−8)/5.",
 [
-"2",
+"−4",
+"−3",
+"−5",
+"−2"
+],
+"Từ tỉ lệ thức suy ra x = 2,5 · (−8) : 5 = −4 (tích chéo: x · 5 = 2,5 · (−8)).",
+{
+"n": [
+-4
+],
+"l": [
+"x"
+]
+}
+],
+[
+"t7f",
+1,
+"Tìm x biết x/(−3) = (−12)/12.",
+[
 "3",
-"1",
-"4"
-],
-"Tích chéo: 5 · (5x − 4) = 15 · 2, nên 5x − 4 = 30 : 5 = 6. Suy ra x = 2.",
-{
-"n": [
-2
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-2,
-"Tìm x biết 2/(2x − 5) = 2/3.",
-[
 "4",
-"5",
-"3",
-"6"
-],
-"Tích chéo: 2 · (2x − 5) = 2 · 3, nên 2x − 5 = 6 : 2 = 3. Suy ra x = 4.",
-{
-"n": [
-4
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-2,
-"Tìm x biết 3/(2x + 5) = 3/8.",
-[
-"1,5",
-"2,5",
-"0,5",
-"3,5"
-],
-"Tích chéo: 3 · (2x + 5) = 3 · 8, nên 2x + 5 = 24 : 3 = 8. Suy ra x = 1,5.",
-{
-"n": [
-1.5
-],
-"l": [
-"x"
-]
-}
-],
-[
-"t7f",
-2,
-"Tìm x biết −5/(x − 4) = 5/2.",
-[
 "2",
-"3",
-"1",
-"4"
+"5"
 ],
-"Tích chéo: 5 · (x − 4) = −5 · 2, nên x − 4 = −10 : 5 = −2. Suy ra x = 2.",
+"Từ tỉ lệ thức suy ra x = (−3) · (−12) : 12 = 3 (tích chéo: x · 12 = (−3) · (−12)).",
 {
 "n": [
-2
+3
+],
+"l": [
+"x"
+]
+}
+],
+[
+"t7f",
+2,
+"Tìm x biết −2/(3x − 4) = 2/7.",
+[
+"−1",
+"0",
+"−2",
+"1"
+],
+"Tích chéo: 2 · (3x − 4) = −2 · 7, nên 3x − 4 = −14 : 2 = −7. Suy ra x = −1.",
+{
+"n": [
+-1
 ],
 "l": [
 "x"
@@ -3372,67 +3420,61 @@ const MATH_RAW=[
 ],
 [
 "t7f",
-3,
-"Tìm x biết (x + 5)/5 = 5/(x + 5). Nhập nghiệm lớn hơn trước.",
+2,
+"Tìm x biết 105/(5x − 3) = 5/2.",
 [
-"0 ; −10",
-"1 ; −9",
-"−1 ; −11",
-"2 ; −8"
+"9",
+"10",
+"8",
+"11"
 ],
-"Tích chéo: (x + 5)² = 5 · 5 = 25 = 5². Nên x + 5 = 5 hoặc x + 5 = −5, tức x = 0 hoặc x = −10.",
+"Tích chéo: 5 · (5x − 3) = 105 · 2, nên 5x − 3 = 210 : 5 = 42. Suy ra x = 9.",
 {
 "n": [
-0,
--10
+9
 ],
 "l": [
-"Nghiệm lớn hơn",
-"Nghiệm nhỏ hơn"
+"x"
 ]
 }
 ],
 [
 "t7f",
-3,
-"Tìm x biết (x + 4)/3 = 3/(x + 4). Nhập nghiệm lớn hơn trước.",
+2,
+"Tìm x biết 40/(5x + 1) = 5/2.",
 [
-"−1 ; −7",
-"0 ; −6",
-"−2 ; −8",
-"1 ; −5"
+"3",
+"4",
+"2",
+"5"
 ],
-"Tích chéo: (x + 4)² = 3 · 3 = 9 = 3². Nên x + 4 = 3 hoặc x + 4 = −3, tức x = −1 hoặc x = −7.",
+"Tích chéo: 5 · (5x + 1) = 40 · 2, nên 5x + 1 = 80 : 5 = 16. Suy ra x = 3.",
 {
 "n": [
--1,
--7
+3
 ],
 "l": [
-"Nghiệm lớn hơn",
-"Nghiệm nhỏ hơn"
+"x"
 ]
 }
 ],
 [
 "t7f",
-3,
-"Tìm x biết (x + 3)/2 = 2/(x + 3). Nhập nghiệm lớn hơn trước.",
+2,
+"Tìm x biết 24/(4x + 6) = 4/5.",
 [
-"−1 ; −5",
-"0 ; −4",
-"−2 ; −6",
-"1 ; −3"
+"6",
+"7",
+"5",
+"8"
 ],
-"Tích chéo: (x + 3)² = 2 · 2 = 4 = 2². Nên x + 3 = 2 hoặc x + 3 = −2, tức x = −1 hoặc x = −5.",
+"Tích chéo: 4 · (4x + 6) = 24 · 5, nên 4x + 6 = 120 : 4 = 30. Suy ra x = 6.",
 {
 "n": [
--1,
--5
+6
 ],
 "l": [
-"Nghiệm lớn hơn",
-"Nghiệm nhỏ hơn"
+"x"
 ]
 }
 ],
@@ -3461,17 +3503,17 @@ const MATH_RAW=[
 [
 "t7f",
 3,
-"Tìm x biết x/7 = 7/x. Nhập nghiệm lớn hơn trước.",
+"Tìm x biết (x + 3)/8 = 2/(x + 3). Nhập nghiệm lớn hơn trước.",
 [
-"7 ; −7",
-"8 ; −6",
-"6 ; −8",
-"9 ; −5"
+"1 ; −7",
+"2 ; −6",
+"0 ; −8",
+"3 ; −5"
 ],
-"Tích chéo: x² = 7 · 7 = 49 = 7². Nên x = 7 hoặc x = −7, tức x = 7 hoặc x = −7.",
+"Tích chéo: (x + 3)² = 8 · 2 = 16 = 4². Nên x + 3 = 4 hoặc x + 3 = −4, tức x = 1 hoặc x = −7.",
 {
 "n": [
-7,
+1,
 -7
 ],
 "l": [
@@ -3483,18 +3525,18 @@ const MATH_RAW=[
 [
 "t7f",
 3,
-"Tìm x biết (x + 4)/4 = 4/(x + 4). Nhập nghiệm lớn hơn trước.",
+"Tìm x biết (x − 2)/4 = 16/(x − 2). Nhập nghiệm lớn hơn trước.",
 [
-"0 ; −8",
-"1 ; −7",
-"−1 ; −9",
-"2 ; −6"
+"10 ; −6",
+"11 ; −5",
+"9 ; −7",
+"12 ; −4"
 ],
-"Tích chéo: (x + 4)² = 4 · 4 = 16 = 4². Nên x + 4 = 4 hoặc x + 4 = −4, tức x = 0 hoặc x = −8.",
+"Tích chéo: (x − 2)² = 4 · 16 = 64 = 8². Nên x − 2 = 8 hoặc x − 2 = −8, tức x = 10 hoặc x = −6.",
 {
 "n": [
-0,
--8
+10,
+-6
 ],
 "l": [
 "Nghiệm lớn hơn",
@@ -3505,18 +3547,84 @@ const MATH_RAW=[
 [
 "t7f",
 3,
-"Tìm x biết (x − 3)/5 = 5/(x − 3). Nhập nghiệm lớn hơn trước.",
+"Tìm x biết (x + 5)/2 = 2/(x + 5). Nhập nghiệm lớn hơn trước.",
 [
-"8 ; −2",
-"9 ; −1",
-"7 ; −3",
-"10 ; 0"
+"−3 ; −7",
+"−2 ; −6",
+"−4 ; −8",
+"−1 ; −5"
 ],
-"Tích chéo: (x − 3)² = 5 · 5 = 25 = 5². Nên x − 3 = 5 hoặc x − 3 = −5, tức x = 8 hoặc x = −2.",
+"Tích chéo: (x + 5)² = 2 · 2 = 4 = 2². Nên x + 5 = 2 hoặc x + 5 = −2, tức x = −3 hoặc x = −7.",
 {
 "n": [
-8,
--2
+-3,
+-7
+],
+"l": [
+"Nghiệm lớn hơn",
+"Nghiệm nhỏ hơn"
+]
+}
+],
+[
+"t7f",
+3,
+"Tìm x biết (x + 2)/9 = 9/(x + 2). Nhập nghiệm lớn hơn trước.",
+[
+"7 ; −11",
+"8 ; −10",
+"6 ; −12",
+"9 ; −9"
+],
+"Tích chéo: (x + 2)² = 9 · 9 = 81 = 9². Nên x + 2 = 9 hoặc x + 2 = −9, tức x = 7 hoặc x = −11.",
+{
+"n": [
+7,
+-11
+],
+"l": [
+"Nghiệm lớn hơn",
+"Nghiệm nhỏ hơn"
+]
+}
+],
+[
+"t7f",
+3,
+"Tìm x biết (x + 3)/2 = 32/(x + 3). Nhập nghiệm lớn hơn trước.",
+[
+"5 ; −11",
+"6 ; −10",
+"4 ; −12",
+"7 ; −9"
+],
+"Tích chéo: (x + 3)² = 2 · 32 = 64 = 8². Nên x + 3 = 8 hoặc x + 3 = −8, tức x = 5 hoặc x = −11.",
+{
+"n": [
+5,
+-11
+],
+"l": [
+"Nghiệm lớn hơn",
+"Nghiệm nhỏ hơn"
+]
+}
+],
+[
+"t7f",
+3,
+"Tìm x biết (x + 4)/2 = 2/(x + 4). Nhập nghiệm lớn hơn trước.",
+[
+"−2 ; −6",
+"−1 ; −5",
+"−3 ; −7",
+"0 ; −4"
+],
+"Tích chéo: (x + 4)² = 2 · 2 = 4 = 2². Nên x + 4 = 2 hoặc x + 4 = −2, tức x = −2 hoặc x = −6.",
+{
+"n": [
+-2,
+-6
 ],
 "l": [
 "Nghiệm lớn hơn",
@@ -3527,94 +3635,14 @@ const MATH_RAW=[
 [
 "t7f",
 2,
-"Một ô tô đi 240 km hết 6 giờ. Với cùng tốc độ, ô tô đi 80 km hết bao nhiêu giờ?",
-[
-"2",
-"3",
-"1",
-"4"
-],
-"Gọi x là thời gian cần tìm. Năng suất không đổi nên 240/6 = 80/x, suy ra x = 80 · 6 : 240 = 2.",
-{
-"n": [
-2
-],
-"l": [
-"Số giờ"
-]
-}
-],
-[
-"t7f",
-2,
-"Một máy in in được 50 trang trong 2,5 phút. Với cùng năng suất, máy in 10 trang hết bao nhiêu phút?",
-[
-"0,5",
-"1,5",
-"−0,5",
-"2,5"
-],
-"Gọi x là thời gian cần tìm. Năng suất không đổi nên 50/2,5 = 10/x, suy ra x = 10 · 2,5 : 50 = 0,5.",
-{
-"n": [
-0.5
-],
-"l": [
-"Số phút"
-]
-}
-],
-[
-"t7f",
-2,
-"Một vòi nước chảy được 200 lít trong 5 phút. Với cùng lưu lượng, vòi chảy 140 lít hết bao nhiêu phút?",
-[
-"3,5",
-"4,5",
-"2,5",
-"5,5"
-],
-"Gọi x là thời gian cần tìm. Năng suất không đổi nên 200/5 = 140/x, suy ra x = 140 · 5 : 200 = 3,5.",
-{
-"n": [
-3.5
-],
-"l": [
-"Số phút"
-]
-}
-],
-[
-"t7f",
-2,
-"Bạn An đọc 60 trang sách trong 1,5 ngày. Với cùng tốc độ đọc, An đọc 100 trang hết bao nhiêu ngày?",
-[
-"2,5",
-"3,5",
-"1,5",
-"4,5"
-],
-"Gọi x là thời gian cần tìm. Năng suất không đổi nên 60/1,5 = 100/x, suy ra x = 100 · 1,5 : 60 = 2,5.",
-{
-"n": [
-2.5
-],
-"l": [
-"Số ngày"
-]
-}
-],
-[
-"t7f",
-2,
-"Một ô tô đi 48 km hết 4 giờ. Với cùng tốc độ, ô tô đi 12 km hết bao nhiêu giờ?",
+"Một ô tô đi 120 km hết 6 giờ. Với cùng tốc độ, ô tô đi 20 km hết bao nhiêu giờ?",
 [
 "1",
 "2",
 "0",
 "3"
 ],
-"Gọi x là thời gian cần tìm. Năng suất không đổi nên 48/4 = 12/x, suy ra x = 12 · 4 : 48 = 1.",
+"Gọi x là thời gian cần tìm. Năng suất không đổi nên 120/6 = 20/x, suy ra x = 20 · 6 : 120 = 1.",
 {
 "n": [
 1
@@ -3627,14 +3655,14 @@ const MATH_RAW=[
 [
 "t7f",
 2,
-"Một máy in in được 54 trang trong 3 phút. Với cùng năng suất, máy in 9 trang hết bao nhiêu phút?",
+"Một máy in in được 72 trang trong 6 phút. Với cùng năng suất, máy in 6 trang hết bao nhiêu phút?",
 [
 "0,5",
 "1,5",
 "−0,5",
 "2,5"
 ],
-"Gọi x là thời gian cần tìm. Năng suất không đổi nên 54/3 = 9/x, suy ra x = 9 · 3 : 54 = 0,5.",
+"Gọi x là thời gian cần tìm. Năng suất không đổi nên 72/6 = 6/x, suy ra x = 6 · 6 : 72 = 0,5.",
 {
 "n": [
 0.5
@@ -3645,112 +3673,82 @@ const MATH_RAW=[
 }
 ],
 [
-"t7g",
-1,
-"Tìm x, y biết x/5 = y/8 và x − y = −3.",
+"t7f",
+2,
+"Một vòi nước chảy được 72 lít trong 4 phút. Với cùng lưu lượng, vòi chảy 45 lít hết bao nhiêu phút?",
 [
-"5 ; 8",
-"6 ; 9",
-"4 ; 7",
-"7 ; 10"
+"2,5",
+"3,5",
+"1,5",
+"4,5"
 ],
-"Theo tính chất dãy tỉ số bằng nhau: x/5 = y/8 = (x − y)/(5 − 8) = −3/−3 = 1. Vậy x = 5, y = 8.",
+"Gọi x là thời gian cần tìm. Năng suất không đổi nên 72/4 = 45/x, suy ra x = 45 · 4 : 72 = 2,5.",
 {
 "n": [
-5,
-8
+2.5
 ],
 "l": [
-"x",
-"y"
+"Số phút"
 ]
 }
 ],
 [
-"t7g",
-1,
-"Tìm x, y biết x/5 = y/(−4) và x + y = 2.",
+"t7f",
+2,
+"Bạn An đọc 135 trang sách trong 3 ngày. Với cùng tốc độ đọc, An đọc 315 trang hết bao nhiêu ngày?",
 [
-"10 ; −8",
-"11 ; −7",
-"9 ; −9",
-"12 ; −6"
+"7",
+"8",
+"6",
+"9"
 ],
-"Theo tính chất dãy tỉ số bằng nhau: x/5 = y/(−4) = (x + y)/(5 + (−4)) = 2/1 = 2. Vậy x = 10, y = −8.",
+"Gọi x là thời gian cần tìm. Năng suất không đổi nên 135/3 = 315/x, suy ra x = 315 · 3 : 135 = 7.",
 {
 "n": [
-10,
--8
+7
 ],
 "l": [
-"x",
-"y"
+"Số ngày"
 ]
 }
 ],
 [
-"t7g",
-1,
-"Tìm x, y biết x/(−7) = y/9 và x − y = 96.",
+"t7f",
+2,
+"Một ô tô đi 90 km hết 6 giờ. Với cùng tốc độ, ô tô đi 75 km hết bao nhiêu giờ?",
 [
-"42 ; −54",
-"43 ; −53",
-"41 ; −55",
-"44 ; −52"
+"5",
+"6",
+"4",
+"7"
 ],
-"Theo tính chất dãy tỉ số bằng nhau: x/(−7) = y/9 = (x − y)/((−7) − 9) = 96/−16 = −6. Vậy x = 42, y = −54.",
+"Gọi x là thời gian cần tìm. Năng suất không đổi nên 90/6 = 75/x, suy ra x = 75 · 6 : 90 = 5.",
 {
 "n": [
-42,
--54
+5
 ],
 "l": [
-"x",
-"y"
+"Số giờ"
 ]
 }
 ],
 [
-"t7g",
-1,
-"Tìm x, y biết x/(−5) = y/(−4) và x + y = 18.",
+"t7f",
+2,
+"Một máy in in được 45 trang trong 1,5 phút. Với cùng năng suất, máy in 150 trang hết bao nhiêu phút?",
 [
-"10 ; 8",
-"11 ; 9",
-"9 ; 7",
-"12 ; 10"
+"5",
+"6",
+"4",
+"7"
 ],
-"Theo tính chất dãy tỉ số bằng nhau: x/(−5) = y/(−4) = (x + y)/((−5) + (−4)) = 18/−9 = −2. Vậy x = 10, y = 8.",
+"Gọi x là thời gian cần tìm. Năng suất không đổi nên 45/1,5 = 150/x, suy ra x = 150 · 1,5 : 45 = 5.",
 {
 "n": [
-10,
-8
+5
 ],
 "l": [
-"x",
-"y"
-]
-}
-],
-[
-"t7g",
-1,
-"Tìm x, y biết x/7 = y/2 và x + y = 18.",
-[
-"14 ; 4",
-"15 ; 5",
-"13 ; 3",
-"16 ; 6"
-],
-"Theo tính chất dãy tỉ số bằng nhau: x/7 = y/2 = (x + y)/(7 + 2) = 18/9 = 2. Vậy x = 14, y = 4.",
-{
-"n": [
-14,
-4
-],
-"l": [
-"x",
-"y"
+"Số phút"
 ]
 }
 ],
@@ -3800,20 +3798,130 @@ const MATH_RAW=[
 ],
 [
 "t7g",
-2,
-"Tìm x, y, z biết x/(−4) = y/4 = z/5 và 3x − 2y + 2z = −30.",
+1,
+"Tìm x, y biết x/5 = y/9 và x − y = 8.",
 [
-"−12 ; 12 ; 15",
-"−11 ; 13 ; 16",
-"−13 ; 11 ; 14",
-"−10 ; 14 ; 17"
+"−10 ; −18",
+"−9 ; −17",
+"−11 ; −19",
+"−8 ; −16"
 ],
-"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/(−4) = y/4 = z/5 = (3x − 2y + 2z)/(−10) = −30/(−10) = 3. Vậy x = −12, y = 12, z = 15.",
+"Theo tính chất dãy tỉ số bằng nhau: x/5 = y/9 = (x − y)/(5 − 9) = 8/−4 = −2. Vậy x = −10, y = −18.",
+{
+"n": [
+-10,
+-18
+],
+"l": [
+"x",
+"y"
+]
+}
+],
+[
+"t7g",
+1,
+"Tìm x, y biết x/6 = y/(−2) và x − y = 32.",
+[
+"24 ; −8",
+"25 ; −7",
+"23 ; −9",
+"26 ; −6"
+],
+"Theo tính chất dãy tỉ số bằng nhau: x/6 = y/(−2) = (x − y)/(6 − (−2)) = 32/8 = 4. Vậy x = 24, y = −8.",
+{
+"n": [
+24,
+-8
+],
+"l": [
+"x",
+"y"
+]
+}
+],
+[
+"t7g",
+1,
+"Tìm x, y biết x/3 = y/9 và x − y = −12.",
+[
+"6 ; 18",
+"7 ; 19",
+"5 ; 17",
+"8 ; 20"
+],
+"Theo tính chất dãy tỉ số bằng nhau: x/3 = y/9 = (x − y)/(3 − 9) = −12/−6 = 2. Vậy x = 6, y = 18.",
+{
+"n": [
+6,
+18
+],
+"l": [
+"x",
+"y"
+]
+}
+],
+[
+"t7g",
+1,
+"Tìm x, y biết x/(−7) = y/8 và x − y = −75.",
+[
+"−35 ; 40",
+"−34 ; 41",
+"−36 ; 39",
+"−33 ; 42"
+],
+"Theo tính chất dãy tỉ số bằng nhau: x/(−7) = y/8 = (x − y)/((−7) − 8) = −75/−15 = 5. Vậy x = −35, y = 40.",
+{
+"n": [
+-35,
+40
+],
+"l": [
+"x",
+"y"
+]
+}
+],
+[
+"t7g",
+1,
+"Tìm x, y biết x/(−3) = y/5 và x + y = 8.",
+[
+"−12 ; 20",
+"−11 ; 21",
+"−13 ; 19",
+"−10 ; 22"
+],
+"Theo tính chất dãy tỉ số bằng nhau: x/(−3) = y/5 = (x + y)/((−3) + 5) = 8/2 = 4. Vậy x = −12, y = 20.",
 {
 "n": [
 -12,
-12,
-15
+20
+],
+"l": [
+"x",
+"y"
+]
+}
+],
+[
+"t7g",
+2,
+"Tìm x, y, z biết x/(−3) = y/(−5) = z/(−6) và x + 3y − z = −72.",
+[
+"−18 ; −30 ; −36",
+"−17 ; −29 ; −35",
+"−19 ; −31 ; −37",
+"−16 ; −28 ; −34"
+],
+"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/(−3) = y/(−5) = z/(−6) = (x + 3y − z)/(−12) = −72/(−12) = 6. Vậy x = −18, y = −30, z = −36.",
+{
+"n": [
+-18,
+-30,
+-36
 ],
 "l": [
 "x",
@@ -3825,18 +3933,18 @@ const MATH_RAW=[
 [
 "t7g",
 2,
-"Tìm x, y, z biết x/2 = y/(−2) = z/(−6) và 2x − 2y − z = 14.",
+"Tìm x, y, z biết x/(−4) = y/6 = z/(−2) và x + 2y − 3z = 42.",
 [
-"2 ; −2 ; −6",
-"3 ; −1 ; −5",
-"1 ; −3 ; −7",
-"4 ; 0 ; −4"
+"−12 ; 18 ; −6",
+"−11 ; 19 ; −5",
+"−13 ; 17 ; −7",
+"−10 ; 20 ; −4"
 ],
-"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/2 = y/(−2) = z/(−6) = (2x − 2y − z)/14 = 14/14 = 1. Vậy x = 2, y = −2, z = −6.",
+"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/(−4) = y/6 = z/(−2) = (x + 2y − 3z)/14 = 42/14 = 3. Vậy x = −12, y = 18, z = −6.",
 {
 "n": [
-2,
--2,
+-12,
+18,
 -6
 ],
 "l": [
@@ -3849,43 +3957,19 @@ const MATH_RAW=[
 [
 "t7g",
 2,
-"Tìm x, y, z biết x/3 = y/(−3) = z/(−5) và x − y − 3z = −42.",
+"Tìm x, y, z biết x/8 = y/(−2) = z/(−5) và 2x − 2y + 3z = −10.",
 [
-"−6 ; 6 ; 10",
-"−5 ; 7 ; 11",
-"−7 ; 5 ; 9",
-"−4 ; 8 ; 12"
+"−16 ; 4 ; 10",
+"−15 ; 5 ; 11",
+"−17 ; 3 ; 9",
+"−14 ; 6 ; 12"
 ],
-"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/3 = y/(−3) = z/(−5) = (x − y − 3z)/21 = −42/21 = −2. Vậy x = −6, y = 6, z = 10.",
+"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/8 = y/(−2) = z/(−5) = (2x − 2y + 3z)/5 = −10/5 = −2. Vậy x = −16, y = 4, z = 10.",
 {
 "n": [
--6,
-6,
+-16,
+4,
 10
-],
-"l": [
-"x",
-"y",
-"z"
-]
-}
-],
-[
-"t7g",
-2,
-"Tìm x, y, z biết x/(−6) = y/5 = z/7 và 3x − y + 3z = −2.",
-[
-"−6 ; 5 ; 7",
-"−5 ; 6 ; 8",
-"−7 ; 4 ; 6",
-"−4 ; 7 ; 9"
-],
-"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/(−6) = y/5 = z/7 = (3x − y + 3z)/(−2) = −2/(−2) = 1. Vậy x = −6, y = 5, z = 7.",
-{
-"n": [
--6,
-5,
-7
 ],
 "l": [
 "x",
@@ -3968,63 +4052,43 @@ const MATH_RAW=[
 ],
 [
 "t7g",
-3,
-"Tìm x, y biết x/7 = y/9 và xy = 63. Nhập cặp nghiệm có x > 0.",
-[
-"7 ; 9",
-"8 ; 10",
-"6 ; 8",
-"9 ; 11"
-],
-"Đặt x/7 = y/9 = k thì x = 7k, y = 9k. Thay vào: 7k · 9k = 63k² = 63, nên k² = 1, k = ±1. Với x > 0 chọn k = 1: x = 7, y = 9. (Cặp còn lại: x = -7, y = −9.)",
-{
-"n": [
-7,
-9
-],
-"l": [
-"x",
-"y"
-]
-}
-],
-[
-"t7g",
-3,
-"Tìm x, y biết x/2 = y/6 và xy = 108. Nhập cặp nghiệm có x > 0.",
-[
-"6 ; 18",
-"7 ; 19",
-"5 ; 17",
-"8 ; 20"
-],
-"Đặt x/2 = y/6 = k thì x = 2k, y = 6k. Thay vào: 2k · 6k = 12k² = 108, nên k² = 9, k = ±3. Với x > 0 chọn k = 3: x = 6, y = 18. (Cặp còn lại: x = -6, y = −18.)",
-{
-"n": [
-6,
-18
-],
-"l": [
-"x",
-"y"
-]
-}
-],
-[
-"t7g",
-3,
-"Tìm x, y biết x/2 = y/9 và xy = 18. Nhập cặp nghiệm có x > 0.",
-[
-"2 ; 9",
-"3 ; 10",
-"1 ; 8",
-"4 ; 11"
-],
-"Đặt x/2 = y/9 = k thì x = 2k, y = 9k. Thay vào: 2k · 9k = 18k² = 18, nên k² = 1, k = ±1. Với x > 0 chọn k = 1: x = 2, y = 9. (Cặp còn lại: x = -2, y = −9.)",
-{
-"n": [
 2,
-9
+"Tìm x, y, z biết x/5 = y/2 = z/(−5) và x − 2y − 3z = 80.",
+[
+"25 ; 10 ; −25",
+"26 ; 11 ; −24",
+"24 ; 9 ; −26",
+"27 ; 12 ; −23"
+],
+"Nhân tử và mẫu cho hệ số rồi áp dụng dãy tỉ số bằng nhau: x/5 = y/2 = z/(−5) = (x − 2y − 3z)/16 = 80/16 = 5. Vậy x = 25, y = 10, z = −25.",
+{
+"n": [
+25,
+10,
+-25
+],
+"l": [
+"x",
+"y",
+"z"
+]
+}
+],
+[
+"t7g",
+3,
+"Tìm x, y biết x/4 = y/(−5) và xy = −80. Nhập cặp nghiệm có x > 0.",
+[
+"8 ; −10",
+"9 ; −9",
+"7 ; −11",
+"10 ; −8"
+],
+"Đặt x/4 = y/(−5) = k thì x = 4k, y = −5k. Thay vào: 4k · (−5)k = −20k² = −80, nên k² = 4, k = ±2. Với x > 0 chọn k = 2: x = 8, y = −10. (Cặp còn lại: x = -8, y = 10.)",
+{
+"n": [
+8,
+-10
 ],
 "l": [
 "x",
@@ -4123,67 +4187,111 @@ const MATH_RAW=[
 [
 "t7g",
 3,
-"Tìm x, y, z biết x/6 = y/4 = z/7 và 2x² − y² = 504. Nhập nghiệm có x > 0.",
+"Tìm x, y biết x/7 = y/6 và xy = 378. Nhập cặp nghiệm có x > 0.",
 [
-"18 ; 12 ; 21",
-"19 ; 13 ; 22",
-"17 ; 11 ; 20",
-"20 ; 14 ; 23"
+"21 ; 18",
+"22 ; 19",
+"20 ; 17",
+"23 ; 20"
 ],
-"Đặt x/6 = y/4 = z/7 = k thì x = 6k, y = 4k, z = 7k. Thay vào được 56k² = 504, k² = 9, k = ±3. Với x > 0 chọn k = 3: x = 18, y = 12, z = 21.",
+"Đặt x/7 = y/6 = k thì x = 7k, y = 6k. Thay vào: 7k · 6k = 42k² = 378, nên k² = 9, k = ±3. Với x > 0 chọn k = 3: x = 21, y = 18. (Cặp còn lại: x = -21, y = −18.)",
 {
 "n": [
-18,
-12,
-21
+21,
+18
 ],
 "l": [
 "x",
-"y",
-"z"
+"y"
 ]
 }
 ],
 [
 "t7g",
 3,
-"Tìm x, y, z biết x/3 = y/4 = z/7 và 2x² − y² = 8. Nhập nghiệm có x > 0.",
+"Tìm x, y biết x/7 = y/9 và xy = 567. Nhập cặp nghiệm có x > 0.",
 [
-"6 ; 8 ; 14",
-"7 ; 9 ; 15",
-"5 ; 7 ; 13",
-"8 ; 10 ; 16"
+"21 ; 27",
+"22 ; 28",
+"20 ; 26",
+"23 ; 29"
 ],
-"Đặt x/3 = y/4 = z/7 = k thì x = 3k, y = 4k, z = 7k. Thay vào được 2k² = 8, k² = 4, k = ±2. Với x > 0 chọn k = 2: x = 6, y = 8, z = 14.",
+"Đặt x/7 = y/9 = k thì x = 7k, y = 9k. Thay vào: 7k · 9k = 63k² = 567, nên k² = 9, k = ±3. Với x > 0 chọn k = 3: x = 21, y = 27. (Cặp còn lại: x = -21, y = −27.)",
 {
 "n": [
-6,
-8,
-14
+21,
+27
 ],
 "l": [
 "x",
-"y",
-"z"
+"y"
 ]
 }
 ],
 [
 "t7g",
 3,
-"Tìm x, y, z biết x/3 = y/2 = z/6 và x² + y² + z² = 49. Nhập nghiệm có x > 0.",
+"Tìm x, y, z biết x/5 = y/2 = z/3 và x² + y² − z² = 20. Nhập nghiệm có x > 0.",
 [
-"3 ; 2 ; 6",
-"4 ; 3 ; 7",
-"2 ; 1 ; 5",
-"5 ; 4 ; 8"
+"5 ; 2 ; 3",
+"6 ; 3 ; 4",
+"4 ; 1 ; 2",
+"7 ; 4 ; 5"
 ],
-"Đặt x/3 = y/2 = z/6 = k thì x = 3k, y = 2k, z = 6k. Thay vào được 49k² = 49, k² = 1, k = ±1. Với x > 0 chọn k = 1: x = 3, y = 2, z = 6.",
+"Đặt x/5 = y/2 = z/3 = k thì x = 5k, y = 2k, z = 3k. Thay vào được 20k² = 20, k² = 1, k = ±1. Với x > 0 chọn k = 1: x = 5, y = 2, z = 3.",
 {
 "n": [
-3,
+5,
 2,
+3
+],
+"l": [
+"x",
+"y",
+"z"
+]
+}
+],
+[
+"t7g",
+3,
+"Tìm x, y, z biết x/5 = y/4 = z/6 và 2x² − y² = 34. Nhập nghiệm có x > 0.",
+[
+"5 ; 4 ; 6",
+"6 ; 5 ; 7",
+"4 ; 3 ; 5",
+"7 ; 6 ; 8"
+],
+"Đặt x/5 = y/4 = z/6 = k thì x = 5k, y = 4k, z = 6k. Thay vào được 34k² = 34, k² = 1, k = ±1. Với x > 0 chọn k = 1: x = 5, y = 4, z = 6.",
+{
+"n": [
+5,
+4,
 6
+],
+"l": [
+"x",
+"y",
+"z"
+]
+}
+],
+[
+"t7g",
+3,
+"Tìm x, y, z biết x/2 = y/6 = z/7 và x² + y² + z² = 89. Nhập nghiệm có x > 0.",
+[
+"2 ; 6 ; 7",
+"3 ; 7 ; 8",
+"1 ; 5 ; 6",
+"4 ; 8 ; 9"
+],
+"Đặt x/2 = y/6 = z/7 = k thì x = 2k, y = 6k, z = 7k. Thay vào được 89k² = 89, k² = 1, k = ±1. Với x > 0 chọn k = 1: x = 2, y = 6, z = 7.",
+{
+"n": [
+2,
+6,
+7
 ],
 "l": [
 "x",
@@ -5351,6 +5459,138 @@ const MATH_RAW=[
 [
 "t7i",
 3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(3a − 9b)/(7a + 4b) = (3c − 9d)/(7c + 4d)",
+"(3a − 9b)/(7a + 4b) = (9c − 3d)/(7c + 4d)",
+"(3a − 9b)/(7a + 4b) = (3c − 9d)/(4c + 7d)",
+"(3a − 9b)/(7a + 4b) = (3c + 9d)/(7c + 4d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk − 9b)/(7bk + 4b) = (3k − 9)/(7k + 4). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(7a − 4b)/(4a + 3b) = (7c − 4d)/(4c + 3d)",
+"(7a − 4b)/(4a + 3b) = (4c − 7d)/(4c + 3d)",
+"(7a − 4b)/(4a + 3b) = (7c − 4d)/(3c + 4d)",
+"(7a − 4b)/(4a + 3b) = (7c + 4d)/(4c + 3d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (7bk − 4b)/(4bk + 3b) = (7k − 4)/(4k + 3). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(4a − 2b)/(7a + 6b) = (4c − 2d)/(7c + 6d)",
+"(4a − 2b)/(7a + 6b) = (2c − 4d)/(7c + 6d)",
+"(4a − 2b)/(7a + 6b) = (4c − 2d)/(6c + 7d)",
+"(4a − 2b)/(7a + 6b) = (4c + 2d)/(7c + 6d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (4bk − 2b)/(7bk + 6b) = (4k − 2)/(7k + 6). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(a + 8b)/(4a + 4b) = (c + 8d)/(4c + 4d)",
+"(a + 8b)/(4a + 4b) = (8c + d)/(4c + 4d)",
+"(a + 8b)/(4a + 4b) = (c − 8d)/(4c + 4d)",
+"(a + 8b)/(4a + 4b) = (c + 8d)/(4c − 4d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (bk + 8b)/(4bk + 4b) = (k + 8)/(4k + 4). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(7a + 2b)/(6a + 6b) = (7c + 2d)/(6c + 6d)",
+"(7a + 2b)/(6a + 6b) = (2c + 7d)/(6c + 6d)",
+"(7a + 2b)/(6a + 6b) = (7c − 2d)/(6c + 6d)",
+"(7a + 2b)/(6a + 6b) = (7c + 2d)/(6c − 6d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (7bk + 2b)/(6bk + 6b) = (7k + 2)/(6k + 6). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(4a + 7b)/(6a + 9b) = (4c + 7d)/(6c + 9d)",
+"(4a + 7b)/(6a + 9b) = (7c + 4d)/(6c + 9d)",
+"(4a + 7b)/(6a + 9b) = (4c + 7d)/(9c + 6d)",
+"(4a + 7b)/(6a + 9b) = (4c − 7d)/(6c + 9d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (4bk + 7b)/(6bk + 9b) = (4k + 7)/(6k + 9). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(7a − 6b)/(8a + 6b) = (7c − 6d)/(8c + 6d)",
+"(7a − 6b)/(8a + 6b) = (6c − 7d)/(8c + 6d)",
+"(7a − 6b)/(8a + 6b) = (7c − 6d)/(6c + 8d)",
+"(7a − 6b)/(8a + 6b) = (7c + 6d)/(8c + 6d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (7bk − 6b)/(8bk + 6b) = (7k − 6)/(8k + 6). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(8a − 9b)/(9a − 5b) = (8c − 9d)/(9c − 5d)",
+"(8a − 9b)/(9a − 5b) = (9c − 8d)/(9c − 5d)",
+"(8a − 9b)/(9a − 5b) = (8c − 9d)/(5c − 9d)",
+"(8a − 9b)/(9a − 5b) = (8c + 9d)/(9c − 5d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk − 9b)/(9bk − 5b) = (8k − 9)/(9k − 5). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(8a + 7b)/(3a − 2b) = (8c + 7d)/(3c − 2d)",
+"(8a + 7b)/(3a − 2b) = (7c + 8d)/(3c − 2d)",
+"(8a + 7b)/(3a − 2b) = (8c + 7d)/(2c − 3d)",
+"(8a + 7b)/(3a − 2b) = (8c − 7d)/(3c − 2d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk + 7b)/(3bk − 2b) = (8k + 7)/(3k − 2). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(3a + b)/(4a + 7b) = (3c + d)/(4c + 7d)",
+"(3a + b)/(4a + 7b) = (c + 3d)/(4c + 7d)",
+"(3a + b)/(4a + 7b) = (3c + d)/(7c + 4d)",
+"(3a + b)/(4a + 7b) = (3c − d)/(4c + 7d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk + 1b)/(4bk + 7b) = (3k + 1)/(4k + 7). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
+"Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?",
+[
+"(8a + 5b)/(6a + 6b) = (8c + 5d)/(6c + 6d)",
+"(8a + 5b)/(6a + 6b) = (5c + 8d)/(6c + 6d)",
+"(8a + 5b)/(6a + 6b) = (8c − 5d)/(6c + 6d)",
+"(8a + 5b)/(6a + 6b) = (8c + 5d)/(6c − 6d)"
+],
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk + 5b)/(6bk + 6b) = (8k + 5)/(6k + 6). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+],
+[
+"t7i",
+3,
 "Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Đẳng thức nào sau đây luôn đúng?",
 [
 "(a + c)/(b + d) = (a − c)/(b − d)",
@@ -5415,6 +5655,7 @@ function viewMath(v){
   v.innerHTML=`<div class="card"><h2>📐 Toán · lộ trình đến tuyển sinh 10</h2>
    <p class="small muted" style="margin:0">Học từ HK2 lớp 7, qua lớp 8, lớp 9, rồi luyện theo cấu trúc đề tuyển sinh 10 của Sở GD&ĐT TP.HCM và Trường Phổ thông Năng khiếu. Câu tính phải ghi phép tính vào ô nháp rồi tự điền đáp số.</p>
    <div class="row" style="margin-top:10px;flex-wrap:wrap">${MATH_TR.map(t=>`<button class="btn sm ${t.id===tr.id?'pri':''}" data-tr="${t.id}">${t.ic} ${t.name}</button>`).join('')}</div></div>
+   ${mathPlanHTML(tr,p)}
    <div class="card"><div class="row between"><h3 style="margin:0">${tr.ic} ${tr.name} <span class="small muted">(${all} câu)</span></h3></div>
    <div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="btn pri" data-all="20">Luyện trộn cả chặng (20 câu)</button><button class="btn" data-ex="tr">📝 Kiểm tra chặng (20 câu, 45 phút)</button>
    ${tr.id==='ms'?'<button class="btn acc" data-mx="so">🏫 Đề mô phỏng Sở (14 câu, 120 phút)</button>':''}
@@ -5422,6 +5663,7 @@ function viewMath(v){
    ${tr.chs.map(c=>{ const m=MATH_CH[c]; return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>${m.ic} ${m.name}</b><div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${esc(m.tip)}</div></details>`:''}</div><button class="btn sm" data-ch="${c}">Luyện 10 câu</button></div>`; }).join('')}
    <p class="small muted" style="margin:10px 0 0">Đề mô phỏng gồm câu tự soạn theo dạng bài của cấu trúc đề, chưa phải đề thật. Thầy cô gửi thêm đề để bổ sung ngân hàng.</p></div>`;
   $$('[data-tr]',v).forEach(b=>b.onclick=()=>{ DB.mathTr=b.dataset.tr; save(); viewMath(v); });
+  mathPlanBind(v,tr);
   $$('[data-ch]',v).forEach(b=>b.onclick=()=>{ const chs=[b.dataset.ch]; const mk=()=>mathDeck(chs,10); mathPrac(mk(),mk); });
   $$('[data-all]',v).forEach(b=>b.onclick=()=>{ const mk=()=>mathDeck(tr.chs,20); mathPrac(mk(),mk); });
   $$('[data-ex]',v).forEach(b=>b.onclick=()=>mathExam(mathDeck(tr.chs,20),45));
