@@ -6,12 +6,13 @@ function mathPlan(tr){
   const review=(label)=>{ if(!since.length) return; days.push({id:tr.id+'-on-'+days.length,title:label,chs:since.slice(),n:20,kind:'test'}); };
   tr.chs.forEach((c,ci)=>{ const cnt=MATH.filter(q=>q.ch===c).length; if(!cnt) return;
     const parts=cnt>=36?2:1;
-    for(let i=0;i<parts;i++) days.push({id:tr.id+'-'+c+'-'+i,title:MATH_CH[c].name+(parts>1?' (phần '+(i+1)+')':''),chs:[c],n:Math.min(20,Math.ceil(cnt/parts)),kind:'ws',part:i,parts});
+    for(let i=0;i<parts;i++) days.push({id:'c:'+c+':'+i,title:MATH_CH[c].name+(parts>1?' (phần '+(i+1)+')':''),chs:[c],n:Math.min(20,Math.ceil(cnt/parts)),kind:'ws',part:i,parts});
     since.push(c);
     if(since.length>=5&&ci<tr.chs.length-1){ review('Ôn tập: kiểm tra trộn '+since.length+' chủ đề vừa học'); since=[]; } });
-  review('Ôn tập cuối chặng: kiểm tra trộn');
+  review(/^k\d/.test(tr.id)?'Ôn tập cuối mạch: kiểm tra trộn cả mạch':'Ôn tập cuối chặng: kiểm tra trộn');
   return days.map((d,i)=>Object.assign(d,{no:i+1}));
 }
+function mathMigrate(p){ if(!p||p.mmig) return; ['mplan','mde'].forEach(k=>{ const o=p[k]; if(!o) return; Object.keys(o).forEach(id=>{ const m=id.match(/^m[0-9a-z]+-([a-z]\w*)-(\d)$/); if(m){ const nid='c:'+m[1]+':'+m[2]; if(!(nid in o)) o[nid]=o[id]; delete o[id]; } }); }); p.mmig=1; save(); }
 function mathDayDe(p,d){ return (p&&p.mde&&p.mde[d.id])||1; }
 function mathDayDeck(d,de){ const seed=buoiSeed(d.id,de);
   let pool=MATH.filter(q=>d.chs.includes(q.ch));
@@ -44,12 +45,13 @@ ${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(
 ${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${key}`:''}</body></html>`;
 }
 function mathPlanHTML(tr,p){
+  mathMigrate(p);
   const days=mathPlan(tr); const st=id=>p&&p.mplan&&p.mplan[id];
   const today=days.find(d=>!mPassed(p,d))||days[days.length-1];
   const chip=d=>{ const s=st(d.id); return s?`<span class="chip">${s.ok/s.n>=MATH_PASS?'✅':'❌'} ${s.ok}/${s.n}</span>`:(d===today?'<span class="chip" style="background:var(--acc,#f59f00);color:#fff">Hôm nay</span>':'<span class="small muted">chưa làm</span>'); };
   const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt ngày trước từ 70%"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
   const done=days.filter(d=>mPassed(p,d)).length;
-  return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${tr.name}</h3><span class="small muted">${done}/${days.length} ngày đã làm</span></div>
+  return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${esc(tr.name)}</h3><span class="small muted">${done}/${days.length} ngày đã làm</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${done/days.length*100}%"></i></div>
    <div class="box" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:8px 0"><b>Ngày ${today.no}: ${esc(today.title)}</b> <span class="small muted">· ${today.n} bài${today.kind==='test'?', 45 phút':''} · đề số ${mathDayDe(p,today)}</span>
     <div class="row" style="margin-top:8px;flex-wrap:wrap">${btns(today,true)}</div></div>
@@ -100,3 +102,19 @@ function mathRoadHTML(p){
    <li>Đạt phiếu trước ${MATH_CUTOFF.h}:${String(MATH_CUTOFF.m).padStart(2,'0')} thì được tính chuỗi ngày hôm đó; quá giờ chốt tính sang ngày hôm sau.</li>
    <li>Bỏ một ngày là mất chuỗi; mỗi tuần được tha 1 ngày nghỉ.</li><li>Câu tính bắt buộc ghi phép tính, bỏ trống nháp không được chấm.</li></ul></details></div>`;
 }
+
+// ===================== HỌC THEO MẠCH (7 mạch nối lớp 7 → 8 → 9) =====================
+function machTrack(k){ const m=MATH_MACH.find(x=>x.id===k)||MATH_MACH[0]; return {id:m.id,name:'Mạch '+m.no+' '+m.name,ic:'🧬',chs:m.chs.filter(c=>MATH.some(q=>q.ch===c))}; }
+function machMapHTML(sel){
+  const lv=c=>c[0]==='x'?'🔗':c[0]==='p'?'PTNK':c[0]==='s'?'Sở':'L'+c[1];
+  return `<div class="card"><h3 style="margin:0 0 6px">🧬 Sơ đồ 7 mạch kiến thức · lớp 7 → 8 → 9 → đề tuyển sinh</h3>
+   <p class="small muted" style="margin:0 0 8px">Học theo mạch có thể không đi cùng nhịp bài trên lớp, nhưng nền rất chắc khi lên lớp lớn. Tiến độ ghi chung với chế độ Theo lớp: làm ở đâu cũng được tính.</p>
+   <div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;min-width:640px;width:100%">
+   <tr><th style="text-align:left;padding:4px">Mạch</th><th style="text-align:left;padding:4px">Lớp 7</th><th style="text-align:left;padding:4px">Lớp 8</th><th style="text-align:left;padding:4px">Lớp 9 → đề</th></tr>
+   ${MATH_MACH.map(m=>`<tr data-mk="${m.id}" style="cursor:pointer;border-top:1px solid var(--line,#e5e5e5);${m.id===sel?'background:var(--ok-soft,#e6fcf5);font-weight:600':''}"><td style="padding:6px 4px;white-space:nowrap">${m.no} ${esc(m.name)}</td>${m.g.map(g=>`<td style="padding:6px 4px">${esc(g.replace(/^Lớp \d: /,''))}</td>`).join('')}</tr>`).join('')}</table></div>
+   <p class="small muted" style="margin:6px 0 0">Thứ tự học: ① → ② → ③ → ④ → ⑤ → ⑥ → ⑦ (Đại số đi trước vì là công cụ cho các mạch sau). Bấm vào một mạch để học.</p></div>`;
+}
+function machSumHTML(k){ const m=MATH_MACH.find(x=>x.id===k)||MATH_MACH[0];
+  return `<div class="card"><h3 style="margin:0">${m.no} Mạch ${esc(m.name)} · trang tóm lược</h3>
+   <p style="margin:8px 0"><b>Ý cốt lõi:</b> ${esc(m.core)}</p><ul style="margin:0 0 6px 18px">${m.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
+   <p class="small" style="margin:6px 0 0"><b>🔗 Ví dụ nối 3 lớp:</b> ${esc(m.ex)}</p></div>`; }

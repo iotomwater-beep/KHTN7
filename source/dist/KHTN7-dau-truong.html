@@ -4166,7 +4166,8 @@ function calcExam(v){
 // Mỗi câu: [chương, mức, câu hỏi, [đúng, sai, sai, sai], lời giải, {n:[đáp số], l:[nhãn ô]}?]
 // Câu có phần tử thứ 6 làm ở dạng tự điền đáp số + bắt buộc ghi phép tính (dùng chung với đề cương HK1).
 const MATH_TR=[{"id": "m7", "name": "Toán 7 · HK2", "ic": "7️⃣", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i", "t7b", "t7c", "t7d", "t7e"]}, {"id": "m8", "name": "Lớp 8", "ic": "8️⃣", "chs": ["t8a", "t8b", "t8c", "t8d", "t8e"]}, {"id": "m9", "name": "Lớp 9", "ic": "9️⃣", "chs": ["t9a", "t9b", "t9c", "t9d", "t9e", "t9f"]}, {"id": "ms", "name": "Đề Sở TP.HCM", "ic": "🏫", "chs": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"]}, {"id": "mp", "name": "PTNK", "ic": "🎓", "chs": ["p1", "p2", "p3", "p4", "p5"]}];
-const MATH_CH={"t7a": {"name": "Tỉ lệ thức · Dạng 1: Lập tỉ lệ thức", "ic": "①", "tip": "Từ ad = bc (a, b, c, d ≠ 0) lập được 4 tỉ lệ thức: a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau.", "tr": "m7"}, "t7f": {"name": "Tỉ lệ thức · Dạng 2: Tìm số hạng chưa biết", "ic": "②", "tip": "Từ a/b = c/d suy ra ad = bc, nên a = bc/d, d = bc/a… Khi ẩn xuất hiện ở cả hai mẫu, tích chéo có thể ra bình phương: (x + p)² = m² cho hai nghiệm.", "tr": "m7"}, "t7g": {"name": "Tỉ lệ thức · Dạng 3: Tìm x, y, z (dãy tỉ số bằng nhau)", "ic": "③", "tip": "Có tổng/hiệu: x/a = y/b = z/c = (mx ± ny ± pz)/(ma ± nb ± pc). Có tích hoặc bình phương: đặt tỉ số chung bằng k (x = ak, y = bk…). Có ax = by = cz: chia cho BCNN(a, b, c).", "tr": "m7"}, "t7h": {"name": "Tỉ lệ thức · Dạng 4: Chia theo tỉ lệ, toán thực tế", "ic": "④", "tip": "Gọi ẩn, đặt điều kiện; lập dãy tỉ số từ đề (tỉ lệ thuận: x/a = y/b; tỉ lệ nghịch: ax = by); dùng tổng, hiệu đã biết để tìm tỉ số chung; đối chiếu điều kiện rồi kết luận.", "tr": "m7"}, "t7i": {"name": "Tỉ lệ thức · Dạng 5: Chứng minh tỉ lệ thức", "ic": "⑤", "tip": "Đặt a/b = c/d = k thì a = bk, c = dk. Thay vào hai vế, rút gọn: nếu hai vế ra cùng một biểu thức của k thì tỉ lệ thức đúng.", "tr": "m7"}, "t7b": {"name": "Biểu thức đại số & đa thức một biến", "ic": "✖️", "tip": "", "tr": "m7"}, "t7c": {"name": "Biến cố & xác suất", "ic": "🎲", "tip": "", "tr": "m7"}, "t7d": {"name": "Quan hệ giữa các yếu tố trong tam giác", "ic": "📐", "tip": "", "tr": "m7"}, "t7e": {"name": "Hình khối trong thực tiễn", "ic": "🧊", "tip": "", "tr": "m7"}, "t8a": {"name": "Đa thức, hằng đẳng thức, nhân tử", "ic": "🧮", "tip": "", "tr": "m8"}, "t8b": {"name": "Phân thức đại số", "ic": "➗", "tip": "", "tr": "m8"}, "t8c": {"name": "Phương trình & hàm số bậc nhất", "ic": "📈", "tip": "", "tr": "m8"}, "t8d": {"name": "Pythagore, tứ giác, Thales, đồng dạng", "ic": "📐", "tip": "", "tr": "m8"}, "t8e": {"name": "Dữ liệu & xác suất", "ic": "📊", "tip": "", "tr": "m8"}, "t9a": {"name": "Hệ phương trình & bất phương trình", "ic": "⚖️", "tip": "", "tr": "m9"}, "t9b": {"name": "Căn thức", "ic": "√", "tip": "", "tr": "m9"}, "t9c": {"name": "Hàm số y = ax², PT bậc hai, Viète", "ic": "📉", "tip": "", "tr": "m9"}, "t9d": {"name": "Tỉ số lượng giác & hệ thức lượng", "ic": "📏", "tip": "", "tr": "m9"}, "t9e": {"name": "Đường tròn", "ic": "⭕", "tip": "", "tr": "m9"}, "t9f": {"name": "Hình trụ, nón, cầu & thống kê", "ic": "🥫", "tip": "", "tr": "m9"}, "s1": {"name": "Bài 1 · Hàm số y = ax²", "ic": "📉", "tip": "", "tr": "ms"}, "s2": {"name": "Bài 2 · PT bậc hai & Viète", "ic": "🔢", "tip": "", "tr": "ms"}, "s3": {"name": "Bài 3 · Xác suất, thống kê thực tế", "ic": "🎲", "tip": "", "tr": "ms"}, "s4": {"name": "Bài 4 · Toán thực tế với biểu thức", "ic": "💰", "tip": "", "tr": "ms"}, "s5": {"name": "Bài 5 · Hình học thực tế", "ic": "🥫", "tip": "", "tr": "ms"}, "s6": {"name": "Bài 6 · PT, hệ PT, BPT thực tế", "ic": "⚖️", "tip": "", "tr": "ms"}, "s7": {"name": "Bài 7 · Hình học phẳng, đường tròn", "ic": "⭕", "tip": "", "tr": "ms"}, "p1": {"name": "Đại số: biến đổi, PT, hệ, Viète", "ic": "🧮", "tip": "", "tr": "mp"}, "p2": {"name": "Bất đẳng thức & cực trị", "ic": "📈", "tip": "", "tr": "mp"}, "p3": {"name": "Số học", "ic": "🔢", "tip": "", "tr": "mp"}, "p4": {"name": "Tổ hợp: Dirichlet, đếm", "ic": "🧩", "tip": "", "tr": "mp"}, "p5": {"name": "Hình học nâng cao", "ic": "⭕", "tip": "", "tr": "mp"}};
+const MATH_CH={"t7a": {"name": "Tỉ lệ thức · Dạng 1: Lập tỉ lệ thức", "ic": "①", "tip": "Từ ad = bc (a, b, c, d ≠ 0) lập được 4 tỉ lệ thức: a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau.", "tr": "m7"}, "t7f": {"name": "Tỉ lệ thức · Dạng 2: Tìm số hạng chưa biết", "ic": "②", "tip": "Từ a/b = c/d suy ra ad = bc, nên a = bc/d, d = bc/a… Khi ẩn xuất hiện ở cả hai mẫu, tích chéo có thể ra bình phương: (x + p)² = m² cho hai nghiệm.", "tr": "m7"}, "t7g": {"name": "Tỉ lệ thức · Dạng 3: Tìm x, y, z (dãy tỉ số bằng nhau)", "ic": "③", "tip": "Có tổng/hiệu: x/a = y/b = z/c = (mx ± ny ± pz)/(ma ± nb ± pc). Có tích hoặc bình phương: đặt tỉ số chung bằng k (x = ak, y = bk…). Có ax = by = cz: chia cho BCNN(a, b, c).", "tr": "m7"}, "t7h": {"name": "Tỉ lệ thức · Dạng 4: Chia theo tỉ lệ, toán thực tế", "ic": "④", "tip": "Gọi ẩn, đặt điều kiện; lập dãy tỉ số từ đề (tỉ lệ thuận: x/a = y/b; tỉ lệ nghịch: ax = by); dùng tổng, hiệu đã biết để tìm tỉ số chung; đối chiếu điều kiện rồi kết luận.", "tr": "m7"}, "t7i": {"name": "Tỉ lệ thức · Dạng 5: Chứng minh tỉ lệ thức", "ic": "⑤", "tip": "Đặt a/b = c/d = k thì a = bk, c = dk. Thay vào hai vế, rút gọn: nếu hai vế ra cùng một biểu thức của k thì tỉ lệ thức đúng.", "tr": "m7"}, "t7b": {"name": "Biểu thức đại số & đa thức một biến", "ic": "✖️", "tip": "", "tr": "m7"}, "t7c": {"name": "Biến cố & xác suất", "ic": "🎲", "tip": "", "tr": "m7"}, "t7d": {"name": "Quan hệ giữa các yếu tố trong tam giác", "ic": "📐", "tip": "", "tr": "m7"}, "t7e": {"name": "Hình khối trong thực tiễn", "ic": "🧊", "tip": "", "tr": "m7"}, "t8a": {"name": "Đa thức, hằng đẳng thức, nhân tử", "ic": "🧮", "tip": "", "tr": "m8"}, "t8b": {"name": "Phân thức đại số", "ic": "➗", "tip": "", "tr": "m8"}, "t8c": {"name": "Phương trình & hàm số bậc nhất", "ic": "📈", "tip": "", "tr": "m8"}, "t8d": {"name": "Pythagore, tứ giác, Thales, đồng dạng", "ic": "📐", "tip": "", "tr": "m8"}, "t8e": {"name": "Dữ liệu & xác suất", "ic": "📊", "tip": "", "tr": "m8"}, "t9a": {"name": "Hệ phương trình & bất phương trình", "ic": "⚖️", "tip": "", "tr": "m9"}, "t9b": {"name": "Căn thức", "ic": "√", "tip": "", "tr": "m9"}, "t9c": {"name": "Hàm số y = ax², PT bậc hai, Viète", "ic": "📉", "tip": "", "tr": "m9"}, "t9d": {"name": "Tỉ số lượng giác & hệ thức lượng", "ic": "📏", "tip": "", "tr": "m9"}, "t9e": {"name": "Đường tròn", "ic": "⭕", "tip": "", "tr": "m9"}, "t9f": {"name": "Hình trụ, nón, cầu & thống kê", "ic": "🥫", "tip": "", "tr": "m9"}, "s1": {"name": "Bài 1 · Hàm số y = ax²", "ic": "📉", "tip": "", "tr": "ms"}, "s2": {"name": "Bài 2 · PT bậc hai & Viète", "ic": "🔢", "tip": "", "tr": "ms"}, "s3": {"name": "Bài 3 · Xác suất, thống kê thực tế", "ic": "🎲", "tip": "", "tr": "ms"}, "s4": {"name": "Bài 4 · Toán thực tế với biểu thức", "ic": "💰", "tip": "", "tr": "ms"}, "s5": {"name": "Bài 5 · Hình học thực tế", "ic": "🥫", "tip": "", "tr": "ms"}, "s6": {"name": "Bài 6 · PT, hệ PT, BPT thực tế", "ic": "⚖️", "tip": "", "tr": "ms"}, "s7": {"name": "Bài 7 · Hình học phẳng, đường tròn", "ic": "⭕", "tip": "", "tr": "ms"}, "p1": {"name": "Đại số: biến đổi, PT, hệ, Viète", "ic": "🧮", "tip": "", "tr": "mp"}, "p2": {"name": "Bất đẳng thức & cực trị", "ic": "📈", "tip": "", "tr": "mp"}, "p3": {"name": "Số học", "ic": "🔢", "tip": "", "tr": "mp"}, "p4": {"name": "Tổ hợp: Dirichlet, đếm", "ic": "🧩", "tip": "", "tr": "mp"}, "p5": {"name": "Hình học nâng cao", "ic": "⭕", "tip": "", "tr": "mp"}, "x1": {"name": "Câu nối ① Đại số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x2": {"name": "Câu nối ② Tỉ số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x3": {"name": "Câu nối ③ Hàm số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x4": {"name": "Câu nối ④ Phương trình 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x5": {"name": "Câu nối ⑤ Hình phẳng 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x6": {"name": "Câu nối ⑥ Hình khối 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x7": {"name": "Câu nối ⑦ Xác suất 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}};
+const MATH_MACH=[{"id": "k1", "no": "①", "name": "Đại số, biến đổi", "chs": ["t7b", "t8a", "t8b", "t9b", "t9c", "s2", "x1", "p1", "p2", "p3"], "core": "Biến đổi tương đương: viết một biểu thức thành dạng khác bằng nó để dễ tính, dễ giải.", "g": ["Lớp 7: biểu thức đại số, đa thức một biến, nghiệm của đa thức.", "Lớp 8: hằng đẳng thức, phân tích nhân tử, phân thức.", "Lớp 9: căn thức, phương trình bậc hai, Viète (Bài 2 đề Sở)."], "ex": "x² − 4: lớp 7 tìm nghiệm ±2; lớp 8 viết (x − 2)(x + 2); lớp 9 giải x² = 4 và dùng Viète cho phương trình bậc hai."}, {"id": "k2", "no": "②", "name": "Tỉ số, tỉ lệ", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i", "t8d", "t9d", "x2"], "core": "So sánh hai đại lượng bằng tỉ số; khi nhiều tỉ số bằng nhau thì đặt chung bằng k.", "g": ["Lớp 7: tỉ lệ thức, dãy tỉ số bằng nhau, chia theo tỉ lệ.", "Lớp 8: định lí Thales, tam giác đồng dạng (các cạnh tỉ lệ).", "Lớp 9: tỉ số lượng giác sin, cos, tan; hệ thức lượng trong tam giác vuông."], "ex": "DE ∥ BC thì AD/AB = DE/BC (lớp 8) là một tỉ lệ thức (lớp 7); tan B = AC/AB (lớp 9) cũng là một tỉ số giữa hai cạnh."}, {"id": "k3", "no": "③", "name": "Hàm số", "chs": ["t8c", "s1", "x3"], "core": "Một đại lượng thay đổi theo đại lượng kia; mỗi x cho đúng một y, vẽ được thành đồ thị.", "g": ["Lớp 7: đại lượng tỉ lệ thuận y = kx, tỉ lệ nghịch y = a/x (học trong Tỉ lệ thức · Dạng 4).", "Lớp 8: hàm số bậc nhất y = ax + b, hệ số góc, đồ thị là đường thẳng.", "Lớp 9: hàm số y = ax², parabol, giao điểm parabol và đường thẳng (Bài 1 đề Sở)."], "ex": "Tiền taxi y = 10x + 12 là hàm bậc nhất; tìm giao điểm của y = x² và y = 2x + 3 là giải phương trình bậc hai x² − 2x − 3 = 0."}, {"id": "k4", "no": "④", "name": "Phương trình, toán thực tế", "chs": ["t9a", "s4", "s6", "x4"], "core": "Gọi ẩn và đặt điều kiện → lập phương trình (hệ phương trình) → giải → đối chiếu điều kiện, trả lời.", "g": ["Lớp 7: tìm x trong tỉ lệ thức, bài toán chia theo tỉ lệ.", "Lớp 8: phương trình bậc nhất, giải bài toán bằng cách lập phương trình.", "Lớp 9: hệ phương trình, bất phương trình, phương trình bậc hai thực tế (Bài 4, 6 đề Sở)."], "ex": "\"Chia 180 kg theo tỉ lệ 4 : 5\" (lớp 7) và \"tổng 40, hiệu 8\" (hệ phương trình lớp 9) đều theo đúng 4 bước gọi ẩn – lập – giải – kết luận."}, {"id": "k5", "no": "⑤", "name": "Hình học phẳng", "chs": ["t7d", "t9e", "s7", "x5", "p5"], "core": "Chứng minh qua tam giác: tam giác bằng nhau, đồng dạng, vuông; góc và cạnh liên hệ với nhau.", "g": ["Lớp 7: tam giác bằng nhau, quan hệ cạnh – góc, các đường đồng quy trong tam giác.", "Lớp 8: tứ giác, định lí Pythagore (luyện ở mạch ② và trong chặng Lớp 8).", "Lớp 9: đường tròn, góc nội tiếp, tứ giác nội tiếp, tiếp tuyến (Bài 7 đề Sở)."], "ex": "Tiếp tuyến vuông góc bán kính (lớp 9) tạo tam giác vuông, nên tính độ dài tiếp tuyến bằng Pythagore (lớp 8)."}, {"id": "k6", "no": "⑥", "name": "Hình khối", "chs": ["t7e", "t9f", "s5", "x6"], "core": "Hình thẳng đứng: V = S đáy × h; hình nhọn (chóp, nón): V = 1/3 S đáy × h.", "g": ["Lớp 7: hình hộp chữ nhật, lập phương, lăng trụ đứng.", "Lớp 8: hình chóp tam giác đều, tứ giác đều.", "Lớp 9: hình trụ, hình nón, hình cầu (Bài 5 đề Sở)."], "ex": "Lăng trụ ↔ hình chóp, hình trụ ↔ hình nón: cùng đáy, cùng chiều cao thì thể tích hình nhọn bằng 1/3."}, {"id": "k7", "no": "⑦", "name": "Thống kê, xác suất", "chs": ["t7c", "t8e", "s3", "x7", "p4"], "core": "Đếm khả năng: xác suất = số kết quả thuận lợi : số kết quả có thể (khi các kết quả như nhau).", "g": ["Lớp 7: biến cố chắc chắn, không thể, ngẫu nhiên; xác suất đơn giản.", "Lớp 8: xác suất thực nghiệm, thu thập và biểu diễn dữ liệu.", "Lớp 9: tần số, tần số tương đối, không gian mẫu (Bài 3 đề Sở)."], "ex": "Gieo hai đồng xu: liệt kê không gian mẫu {NN, NS, SN, SS} (lớp 9) rồi đếm như lớp 7: P(hai mặt ngửa) = 1/4."}];
 const MATH_RAW=[
 [
 "t7f",
@@ -7075,6 +7076,754 @@ const MATH_RAW=[
 }
 ],
 [
+"x1",
+2,
+"Giải phương trình x² − 5x + 6 = 0 bằng cách phân tích vế trái thành nhân tử (lớp 8) rồi giải phương trình tích (lớp 9). Nhập nghiệm lớn hơn trước.",
+[
+"3 ; 2",
+"4 ; 3",
+"2 ; 1",
+"5 ; 4"
+],
+"x² − 5x + 6 = (x − 2)(x − 3) = 0, nên x = 2 hoặc x = 3.",
+{
+"n": [
+3,
+2
+],
+"l": [
+"Nghiệm lớn hơn",
+"Nghiệm nhỏ hơn"
+]
+}
+],
+[
+"x1",
+2,
+"Rút gọn A = (x² − 9)/(x − 3) với x ≠ 3 (lớp 8), rồi tính A tại x = √16 (lớp 9).",
+[
+"7",
+"8",
+"6",
+"9"
+],
+"A = (x − 3)(x + 3)/(x − 3) = x + 3. Với x = √16 = 4 thì A = 7.",
+{
+"n": [
+7
+],
+"l": [
+"A"
+]
+}
+],
+[
+"x1",
+3,
+"Tính giá trị của đa thức P(x) = x² − 2x − 1 (lớp 7) tại x = 1 + √2 (lớp 9).",
+[
+"0",
+"1",
+"-1",
+"2"
+],
+"P(x) = (x − 1)² − 2 (hằng đẳng thức lớp 8). Với x = 1 + √2: (√2)² − 2 = 0.",
+{
+"n": [
+0
+],
+"l": [
+"P"
+]
+}
+],
+[
+"x1",
+2,
+"Phương trình x² − 6x + m = 0 có một nghiệm x = 2. Tìm m và nghiệm còn lại.",
+[
+"8 ; 4",
+"9 ; 5",
+"7 ; 3",
+"10 ; 6"
+],
+"Thay x = 2: 4 − 12 + m = 0 nên m = 8. Theo Viète, tổng hai nghiệm bằng 6 nên nghiệm còn lại là 4.",
+{
+"n": [
+8,
+4
+],
+"l": [
+"m",
+"Nghiệm còn lại"
+]
+}
+],
+[
+"x1",
+3,
+"Gọi x₁, x₂ là hai nghiệm của x² − 4x + 1 = 0. Dùng hằng đẳng thức (lớp 8) và Viète (lớp 9), tính x₁³ + x₂³.",
+[
+"52",
+"53",
+"51",
+"54"
+],
+"S = 4, P = 1. x₁³ + x₂³ = (x₁ + x₂)³ − 3x₁x₂(x₁ + x₂) = 64 − 12 = 52.",
+{
+"n": [
+52
+],
+"l": [
+"x₁³ + x₂³"
+]
+}
+],
+[
+"x1",
+2,
+"Đa thức x² − 4 (lớp 7) có nghiệm ±2; ở lớp 8 ta viết x² − 4 = (x − 2)(x + 2). Ở lớp 9, phương trình x² = 4 được giải đúng là",
+[
+"x = 2 hoặc x = −2 (lấy căn bậc hai hai phía)",
+"Chỉ có x = 2",
+"x = 4 : 2 = 2",
+"Vô nghiệm"
+],
+"x² = 4 ⇔ x = ±√4 = ±2. Không được bỏ nghiệm âm."
+],
+[
+"x2",
+2,
+"Tam giác ABC có DE ∥ BC (D thuộc AB, E thuộc AC), AD/AB = 2/5 và BC = 15 cm. Tính DE (cm).",
+[
+"6",
+"7",
+"5",
+"8"
+],
+"Hệ quả Thales (lớp 8): DE/BC = AD/AB = 2/5, nên DE = 15 · 2/5 = 6 cm. Đây chính là tỉ lệ thức của lớp 7.",
+{
+"n": [
+6
+],
+"l": [
+"DE (cm)"
+]
+}
+],
+[
+"x2",
+2,
+"Hai tam giác đồng dạng có tỉ số chu vi là 3/4. Cạnh nhỏ nhất của tam giác lớn là 8 cm. Tính cạnh nhỏ nhất của tam giác nhỏ (cm).",
+[
+"6",
+"7",
+"5",
+"8"
+],
+"Tỉ số đồng dạng bằng tỉ số chu vi: x/8 = 3/4, nên x = 6 cm.",
+{
+"n": [
+6
+],
+"l": [
+"Cạnh (cm)"
+]
+}
+],
+[
+"x2",
+2,
+"Tam giác ABC vuông tại A có AB = 8 cm, AC = 6 cm. Tính tan B (lớp 9).",
+[
+"0,75",
+"1,75",
+"-0,25",
+"2,75"
+],
+"tan B = cạnh đối/cạnh kề = AC/AB = 6/8 = 0,75. Tỉ số lượng giác cũng là một tỉ số.",
+{
+"n": [
+0.75
+],
+"l": [
+"tan B"
+]
+}
+],
+[
+"x2",
+3,
+"Ba cạnh của một tam giác tỉ lệ với 3; 4; 5 và chu vi là 36 cm (lớp 7). Tam giác này vuông (Pythagore, lớp 8). Tính diện tích tam giác (cm²).",
+[
+"54",
+"55",
+"53",
+"56"
+],
+"Dãy tỉ số: a/3 = b/4 = c/5 = 36/12 = 3, nên ba cạnh 9; 12; 15. Vì 9² + 12² = 15² nên tam giác vuông, diện tích = 9 · 12 : 2 = 54 cm².",
+{
+"n": [
+54
+],
+"l": [
+"Diện tích (cm²)"
+]
+}
+],
+[
+"x2",
+3,
+"Một cây có bóng dài 12 m trên mặt đất; tia nắng tạo với mặt đất góc α có tan α = 0,75. Tính chiều cao cây (m).",
+[
+"9",
+"10",
+"8",
+"11"
+],
+"tan α = chiều cao/bóng, nên chiều cao = 12 · 0,75 = 9 m.",
+{
+"n": [
+9
+],
+"l": [
+"Chiều cao (m)"
+]
+}
+],
+[
+"x2",
+2,
+"Nếu △ABC đồng dạng △A′B′C′ theo tỉ số k (các cạnh tương ứng tỉ lệ như một dãy tỉ số bằng nhau) thì tỉ số diện tích hai tam giác là",
+[
+"k²",
+"k",
+"2k",
+"√k"
+],
+"Diện tích tỉ lệ với tích hai kích thước (đáy × chiều cao), mỗi kích thước nhân k, nên tỉ số diện tích là k²."
+],
+[
+"x3",
+1,
+"y tỉ lệ thuận với x theo hệ số k = 3 (lớp 7); đồ thị y = 3x là đường thẳng qua gốc tọa độ (lớp 8). Tính y khi x = −4.",
+[
+"-12",
+"-11",
+"-13",
+"-10"
+],
+"y = 3 · (−4) = −12.",
+{
+"n": [
+-12
+],
+"l": [
+"y"
+]
+}
+],
+[
+"x3",
+2,
+"Đường thẳng y = ax + 2 đi qua điểm A(1; 5). Tìm a.",
+[
+"3",
+"4",
+"2",
+"5"
+],
+"Thay x = 1, y = 5: 5 = a + 2, nên a = 3.",
+{
+"n": [
+3
+],
+"l": [
+"a"
+]
+}
+],
+[
+"x3",
+2,
+"Tìm hoành độ giao điểm của (P): y = x² và (d): y = 2x + 3. Nhập hoành độ lớn hơn trước.",
+[
+"3 ; -1",
+"4 ; 0",
+"2 ; -2",
+"5 ; 1"
+],
+"Phương trình hoành độ giao điểm: x² = 2x + 3 ⇔ x² − 2x − 3 = 0 ⇔ x = 3 hoặc x = −1.",
+{
+"n": [
+3,
+-1
+],
+"l": [
+"Hoành độ lớn",
+"Hoành độ nhỏ"
+]
+}
+],
+[
+"x3",
+3,
+"Tìm m để (P): y = x²/2 và (d): y = x + m tiếp xúc nhau (phương trình hoành độ có nghiệm kép).",
+[
+"-0,5",
+"0,5",
+"-1,5",
+"1,5"
+],
+"x²/2 = x + m ⇔ x² − 2x − 2m = 0. Nghiệm kép khi Δ' = 1 + 2m = 0, tức m = −0,5.",
+{
+"n": [
+-0.5
+],
+"l": [
+"m"
+]
+}
+],
+[
+"x3",
+2,
+"Cặp đại lượng nào tỉ lệ nghịch với nhau?",
+[
+"Vận tốc và thời gian đi hết một quãng đường cố định",
+"Số ki-lô-gam táo và số tiền phải trả",
+"Cạnh hình vuông và chu vi hình vuông",
+"Thời gian và quãng đường khi vận tốc không đổi"
+],
+"v · t = s không đổi nên v và t tỉ lệ nghịch (y = a/x). Các cặp còn lại tỉ lệ thuận (y = kx)."
+],
+[
+"x3",
+2,
+"Tiền taxi được tính theo hàm số y = 10x + 12 (nghìn đồng, x là số km). Đi bao nhiêu km thì hết 152 nghìn đồng?",
+[
+"14",
+"15",
+"13",
+"16"
+],
+"10x + 12 = 152 nên 10x = 140, x = 14 km.",
+{
+"n": [
+14
+],
+"l": [
+"Số km"
+]
+}
+],
+[
+"x4",
+2,
+"Chia 180 kg gạo cho hai thôn theo tỉ lệ 4 : 5. Thôn thứ hai nhận bao nhiêu kg?",
+[
+"100",
+"101",
+"99",
+"102"
+],
+"x/4 = y/5 = 180/9 = 20, nên thôn thứ hai nhận 5 · 20 = 100 kg.",
+{
+"n": [
+100
+],
+"l": [
+"Số kg"
+]
+}
+],
+[
+"x4",
+2,
+"Tổng hai số là 40, hiệu là 8. Tìm hai số (nhập số lớn trước).",
+[
+"24 ; 16",
+"25 ; 17",
+"23 ; 15",
+"26 ; 18"
+],
+"Hệ x + y = 40, x − y = 8. Cộng lại: 2x = 48, x = 24, y = 16.",
+{
+"n": [
+24,
+16
+],
+"l": [
+"Số lớn",
+"Số bé"
+]
+}
+],
+[
+"x4",
+2,
+"Vé xem phim trẻ em giá 50 nghìn, người lớn giá 80 nghìn. Một nhóm mua 6 vé hết 390 nghìn đồng. Hỏi nhóm mua bao nhiêu vé người lớn?",
+[
+"3",
+"4",
+"2",
+"5"
+],
+"Gọi số vé người lớn là x: 80x + 50(6 − x) = 390, nên 30x = 90, x = 3.",
+{
+"n": [
+3
+],
+"l": [
+"Vé người lớn"
+]
+}
+],
+[
+"x4",
+3,
+"Một mảnh vườn hình chữ nhật có chiều dài hơn chiều rộng 3 m và diện tích 70 m². Tính chiều rộng (m).",
+[
+"7",
+"8",
+"6",
+"9"
+],
+"x(x + 3) = 70 ⇔ x² + 3x − 70 = 0 ⇔ x = 7 (loại x = −10).",
+{
+"n": [
+7
+],
+"l": [
+"Chiều rộng (m)"
+]
+}
+],
+[
+"x4",
+2,
+"Giá một chiếc điện thoại sau khi giảm 15% là 6120 nghìn đồng. Tính giá ban đầu (nghìn đồng).",
+[
+"7200",
+"7201",
+"7199",
+"7202"
+],
+"Giá sau giảm bằng 85% giá ban đầu: x = 6120 : 0,85 = 7200 nghìn đồng.",
+{
+"n": [
+7200
+],
+"l": [
+"Giá ban đầu (nghìn đồng)"
+]
+}
+],
+[
+"x4",
+3,
+"Một ô tô đi quãng đường 120 km. Nếu tăng vận tốc thêm 10 km/h thì đến sớm hơn 1 giờ. Tính vận tốc ban đầu (km/h).",
+[
+"30",
+"31",
+"29",
+"32"
+],
+"120/x − 120/(x + 10) = 1 ⇔ x² + 10x − 1200 = 0 ⇔ x = 30 (loại x = −40).",
+{
+"n": [
+30
+],
+"l": [
+"Vận tốc (km/h)"
+]
+}
+],
+[
+"x5",
+2,
+"Từ M ở ngoài đường tròn (O; 5 cm), kẻ tiếp tuyến MA (A là tiếp điểm), OM = 13 cm. Tính MA (cm).",
+[
+"12",
+"13",
+"11",
+"14"
+],
+"OA ⊥ MA (lớp 9) nên theo Pythagore (lớp 8): MA² = 169 − 25 = 144, MA = 12 cm.",
+{
+"n": [
+12
+],
+"l": [
+"MA (cm)"
+]
+}
+],
+[
+"x5",
+2,
+"Tam giác ABC cân tại A có ∠B = 65°. Tính ∠A (độ).",
+[
+"50",
+"51",
+"49",
+"52"
+],
+"Tam giác cân có ∠C = ∠B = 65°, nên ∠A = 180° − 130° = 50°.",
+{
+"n": [
+50
+],
+"l": [
+"∠A (độ)"
+]
+}
+],
+[
+"x5",
+2,
+"Tam giác ABC nội tiếp đường tròn (O) có ∠BAC = 50°. Tính số đo cung BC không chứa A (độ).",
+[
+"100",
+"101",
+"99",
+"102"
+],
+"Góc nội tiếp bằng nửa số đo cung bị chắn, nên cung BC = 2 · 50° = 100°.",
+{
+"n": [
+100
+],
+"l": [
+"Số đo cung (độ)"
+]
+}
+],
+[
+"x5",
+2,
+"Để chứng minh một tứ giác nội tiếp đường tròn, cách nào sau đây đúng?",
+[
+"Chứng minh tổng hai góc đối bằng 180°",
+"Chứng minh hai cạnh đối bằng nhau",
+"Chứng minh hai đường chéo bằng nhau",
+"Chứng minh tứ giác có một góc vuông"
+],
+"Tứ giác có tổng hai góc đối bằng 180° thì nội tiếp. Các điều kiện còn lại không đủ."
+],
+[
+"x5",
+3,
+"Tam giác ABC vuông tại A có AB = 9 cm, AC = 12 cm. Tính bán kính đường tròn ngoại tiếp tam giác (cm).",
+[
+"7,5",
+"8,5",
+"6,5",
+"9,5"
+],
+"BC = √(81 + 144) = 15. Tâm đường tròn ngoại tiếp tam giác vuông là trung điểm cạnh huyền, nên R = 7,5 cm.",
+{
+"n": [
+7.5
+],
+"l": [
+"R (cm)"
+]
+}
+],
+[
+"x5",
+2,
+"Giao điểm ba đường trung trực của tam giác (lớp 7) chính là",
+[
+"tâm đường tròn ngoại tiếp tam giác (lớp 9)",
+"tâm đường tròn nội tiếp tam giác",
+"trọng tâm của tam giác",
+"trực tâm của tam giác"
+],
+"Điểm đó cách đều ba đỉnh nên là tâm đường tròn đi qua ba đỉnh, tức đường tròn ngoại tiếp."
+],
+[
+"x6",
+2,
+"Hình lập phương cạnh 6 cm và hình trụ bán kính đáy 3 cm, cao 6 cm. Thể tích hình lập phương lớn hơn thể tích hình trụ bao nhiêu cm³ (π ≈ 3,14, làm tròn đến hàng phần mười)?",
+[
+"46,4",
+"47,4",
+"45,4",
+"48,4"
+],
+"V lập phương = 216; V trụ = 3,14 · 9 · 6 = 169,56. Hiệu ≈ 46,44 ≈ 46,4 cm³.",
+{
+"n": [
+46.4
+],
+"l": [
+"Hiệu (cm³)"
+]
+}
+],
+[
+"x6",
+2,
+"Một hộp sữa hình hộp chữ nhật có đáy 6 cm × 4 cm, chứa được 240 ml sữa. Tính chiều cao hộp (cm).",
+[
+"10",
+"11",
+"9",
+"12"
+],
+"240 ml = 240 cm³. h = 240 : (6 · 4) = 10 cm.",
+{
+"n": [
+10
+],
+"l": [
+"Chiều cao (cm)"
+]
+}
+],
+[
+"x6",
+2,
+"Hình chóp tứ giác đều có cạnh đáy 6 cm, chiều cao 5 cm. Tính thể tích (cm³).",
+[
+"60",
+"61",
+"59",
+"62"
+],
+"V = 1/3 · S đáy · h = 1/3 · 36 · 5 = 60 cm³.",
+{
+"n": [
+60
+],
+"l": [
+"V (cm³)"
+]
+}
+],
+[
+"x6",
+3,
+"Hình nón và hình trụ có cùng bán kính đáy và cùng chiều cao. Thể tích hình trụ là 90 cm³. Tính thể tích hình nón (cm³).",
+[
+"30",
+"31",
+"29",
+"32"
+],
+"V nón = 1/3 V trụ = 30 cm³ (giống quan hệ hình chóp và lăng trụ ở lớp 8).",
+{
+"n": [
+30
+],
+"l": [
+"V nón (cm³)"
+]
+}
+],
+[
+"x6",
+2,
+"Công thức nào đúng cho cả hình hộp chữ nhật, hình lăng trụ đứng và hình trụ?",
+[
+"V = S đáy × h",
+"V = 1/3 S đáy × h",
+"V = 4/3 πR³",
+"V = S xung quanh × h"
+],
+"Các hình \"thẳng đứng\" có đáy không đổi theo chiều cao đều có V = S đáy × h. Chóp và nón thì nhân thêm 1/3."
+],
+[
+"x7",
+1,
+"Gieo một con xúc xắc. Xác suất của biến cố \"ra mặt 7 chấm\" là",
+[
+"0",
+"1/6",
+"1/7",
+"1"
+],
+"Đây là biến cố không thể nên xác suất bằng 0."
+],
+[
+"x7",
+2,
+"Gieo một đồng xu 200 lần, có 112 lần ra mặt ngửa. Tính xác suất thực nghiệm của mặt ngửa.",
+[
+"0,56",
+"1,56",
+"-0,44",
+"2,56"
+],
+"112/200 = 0,56.",
+{
+"n": [
+0.56
+],
+"l": [
+"Xác suất"
+]
+}
+],
+[
+"x7",
+2,
+"Gieo hai đồng xu. Không gian mẫu gồm bao nhiêu kết quả?",
+[
+"4",
+"3",
+"2",
+"6"
+],
+"Các kết quả: NN, NS, SN, SS, tổng cộng 4 kết quả (NS và SN khác nhau)."
+],
+[
+"x7",
+2,
+"Rút ngẫu nhiên 1 thẻ từ 10 thẻ ghi số 1 đến 10. Xác suất rút được số chia hết cho 3 là",
+[
+"3/10",
+"1/3",
+"3/7",
+"1/10"
+],
+"Có 3 số chia hết cho 3 (3, 6, 9) trong 10 số."
+],
+[
+"x7",
+2,
+"Lớp có 40 học sinh, tần số tương đối của nhóm thích môn Toán là 35%. Có bao nhiêu học sinh thích môn Toán?",
+[
+"14",
+"15",
+"13",
+"16"
+],
+"40 · 35% = 14 học sinh.",
+{
+"n": [
+14
+],
+"l": [
+"Số học sinh"
+]
+}
+],
+[
+"x7",
+3,
+"Gieo hai con xúc xắc cân đối. Xác suất tổng số chấm bằng 10 là",
+[
+"1/12",
+"1/6",
+"1/10",
+"5/36"
+],
+"Có 36 kết quả. Tổng bằng 10: (4;6), (5;5), (6;4), tức 3 kết quả. Xác suất 3/36 = 1/12."
+],
+[
 "t7a",
 1,
 "Từ đẳng thức (−1,8) · 18 = 9 · (−3,6), lập được tỉ lệ thức nào sau đây?",
@@ -9812,13 +10561,15 @@ function mathExamDeck(k){ return MATH_EXAMS[k].plan.flatMap(([ch,n])=>shuffle(MA
 function mathPrac(deck,mk){ if(!deck.length){ toast('Chưa có câu hỏi ở phần này'); return; } PS={deck,i:0,ok:0,picked:null,mk,back:'math'}; go('practice'); }
 function mathExam(deck,min){ if(!deck.length){ toast('Chưa có câu hỏi ở phần này'); return; } ES={deck,ans:Array(deck.length).fill(null),i:0,end:Date.now()+min*60000,done:false,back:'math'}; go('exam'); }
 function viewMath(v){
-  const p=curP(); const tr=MATH_TR.find(t=>t.id===DB.mathTr)||MATH_TR[0];
+  const p=curP(); const mach=DB.mathMode==='mach'; const tr=mach?machTrack(DB.mathMk||'k1'):(MATH_TR.find(t=>t.id===DB.mathTr)||MATH_TR[0]);
   const cnt=ch=>MATH.filter(q=>q.ch===ch).length;
   const pct=ch=>{ const r=p&&p.pr&&p.pr[ch]; return r&&r.n?Math.round(r.ok/r.n*100)+'% đúng ('+r.n+' câu)':'chưa luyện'; };
   const all=tr.chs.reduce((s,c)=>s+cnt(c),0);
   v.innerHTML=`<div class="card"><h2>📐 Toán · lộ trình đến tuyển sinh 10</h2>
    <p class="small muted" style="margin:0">Học từ HK2 lớp 7, qua lớp 8, lớp 9, rồi luyện theo cấu trúc đề tuyển sinh 10 của Sở GD&ĐT TP.HCM và Trường Phổ thông Năng khiếu. Câu tính phải ghi phép tính vào ô nháp rồi tự điền đáp số.</p>
-   <div class="row" style="margin-top:10px;flex-wrap:wrap">${MATH_TR.map(t=>`<button class="btn sm ${t.id===tr.id?'pri':''}" data-tr="${t.id}">${t.ic} ${t.name}</button>`).join('')}</div></div>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm ${mach?'':'acc'}" data-mode="lop">📚 Theo lớp</button><button class="btn sm ${mach?'acc':''}" data-mode="mach">🧬 Theo mạch</button></div>
+   <div class="row" style="margin-top:8px;flex-wrap:wrap">${mach?MATH_MACH.map(m=>`<button class="btn sm ${m.id===tr.id?'pri':''}" data-mk="${m.id}">${m.no} ${m.name}</button>`).join(''):MATH_TR.map(t=>`<button class="btn sm ${t.id===tr.id?'pri':''}" data-tr="${t.id}">${t.ic} ${t.name}</button>`).join('')}</div></div>
+   ${mach?machMapHTML(tr.id)+machSumHTML(tr.id):''}
    ${mathRoadHTML(p)}${mathPlanHTML(tr,p)}
    <div class="card"><div class="row between"><h3 style="margin:0">${tr.ic} ${tr.name} <span class="small muted">(${all} câu)</span></h3></div>
    <div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="btn pri" data-all="20">Luyện trộn cả chặng (20 câu)</button><button class="btn" data-ex="tr">📝 Kiểm tra chặng (20 câu, 45 phút)</button>
@@ -9827,6 +10578,8 @@ function viewMath(v){
    ${tr.chs.map(c=>{ const m=MATH_CH[c]; return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>${m.ic} ${m.name}</b><div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${esc(m.tip)}</div></details>`:''}</div><button class="btn sm" data-ch="${c}">Luyện 10 câu</button></div>`; }).join('')}
    <p class="small muted" style="margin:10px 0 0">Đề mô phỏng gồm câu tự soạn theo dạng bài của cấu trúc đề, chưa phải đề thật. Thầy cô gửi thêm đề để bổ sung ngân hàng.</p></div>`;
   $$('[data-tr]',v).forEach(b=>b.onclick=()=>{ DB.mathTr=b.dataset.tr; save(); viewMath(v); });
+  $$('[data-mode]',v).forEach(b=>b.onclick=()=>{ DB.mathMode=b.dataset.mode; save(); viewMath(v); });
+  $$('[data-mk]',v).forEach(b=>b.onclick=()=>{ DB.mathMk=b.dataset.mk; save(); viewMath(v); });
   mathPlanBind(v,tr);
   $$('[data-ch]',v).forEach(b=>b.onclick=()=>{ const chs=[b.dataset.ch]; const mk=()=>mathDeck(chs,10); mathPrac(mk(),mk); });
   $$('[data-all]',v).forEach(b=>b.onclick=()=>{ const mk=()=>mathDeck(tr.chs,20); mathPrac(mk(),mk); });
@@ -9842,12 +10595,13 @@ function mathPlan(tr){
   const review=(label)=>{ if(!since.length) return; days.push({id:tr.id+'-on-'+days.length,title:label,chs:since.slice(),n:20,kind:'test'}); };
   tr.chs.forEach((c,ci)=>{ const cnt=MATH.filter(q=>q.ch===c).length; if(!cnt) return;
     const parts=cnt>=36?2:1;
-    for(let i=0;i<parts;i++) days.push({id:tr.id+'-'+c+'-'+i,title:MATH_CH[c].name+(parts>1?' (phần '+(i+1)+')':''),chs:[c],n:Math.min(20,Math.ceil(cnt/parts)),kind:'ws',part:i,parts});
+    for(let i=0;i<parts;i++) days.push({id:'c:'+c+':'+i,title:MATH_CH[c].name+(parts>1?' (phần '+(i+1)+')':''),chs:[c],n:Math.min(20,Math.ceil(cnt/parts)),kind:'ws',part:i,parts});
     since.push(c);
     if(since.length>=5&&ci<tr.chs.length-1){ review('Ôn tập: kiểm tra trộn '+since.length+' chủ đề vừa học'); since=[]; } });
-  review('Ôn tập cuối chặng: kiểm tra trộn');
+  review(/^k\d/.test(tr.id)?'Ôn tập cuối mạch: kiểm tra trộn cả mạch':'Ôn tập cuối chặng: kiểm tra trộn');
   return days.map((d,i)=>Object.assign(d,{no:i+1}));
 }
+function mathMigrate(p){ if(!p||p.mmig) return; ['mplan','mde'].forEach(k=>{ const o=p[k]; if(!o) return; Object.keys(o).forEach(id=>{ const m=id.match(/^m[0-9a-z]+-([a-z]\w*)-(\d)$/); if(m){ const nid='c:'+m[1]+':'+m[2]; if(!(nid in o)) o[nid]=o[id]; delete o[id]; } }); }); p.mmig=1; save(); }
 function mathDayDe(p,d){ return (p&&p.mde&&p.mde[d.id])||1; }
 function mathDayDeck(d,de){ const seed=buoiSeed(d.id,de);
   let pool=MATH.filter(q=>d.chs.includes(q.ch));
@@ -9880,12 +10634,13 @@ ${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(
 ${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${key}`:''}</body></html>`;
 }
 function mathPlanHTML(tr,p){
+  mathMigrate(p);
   const days=mathPlan(tr); const st=id=>p&&p.mplan&&p.mplan[id];
   const today=days.find(d=>!mPassed(p,d))||days[days.length-1];
   const chip=d=>{ const s=st(d.id); return s?`<span class="chip">${s.ok/s.n>=MATH_PASS?'✅':'❌'} ${s.ok}/${s.n}</span>`:(d===today?'<span class="chip" style="background:var(--acc,#f59f00);color:#fff">Hôm nay</span>':'<span class="small muted">chưa làm</span>'); };
   const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt ngày trước từ 70%"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
   const done=days.filter(d=>mPassed(p,d)).length;
-  return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${tr.name}</h3><span class="small muted">${done}/${days.length} ngày đã làm</span></div>
+  return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${esc(tr.name)}</h3><span class="small muted">${done}/${days.length} ngày đã làm</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${done/days.length*100}%"></i></div>
    <div class="box" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:8px 0"><b>Ngày ${today.no}: ${esc(today.title)}</b> <span class="small muted">· ${today.n} bài${today.kind==='test'?', 45 phút':''} · đề số ${mathDayDe(p,today)}</span>
     <div class="row" style="margin-top:8px;flex-wrap:wrap">${btns(today,true)}</div></div>
@@ -9936,6 +10691,22 @@ function mathRoadHTML(p){
    <li>Đạt phiếu trước ${MATH_CUTOFF.h}:${String(MATH_CUTOFF.m).padStart(2,'0')} thì được tính chuỗi ngày hôm đó; quá giờ chốt tính sang ngày hôm sau.</li>
    <li>Bỏ một ngày là mất chuỗi; mỗi tuần được tha 1 ngày nghỉ.</li><li>Câu tính bắt buộc ghi phép tính, bỏ trống nháp không được chấm.</li></ul></details></div>`;
 }
+
+// ===================== HỌC THEO MẠCH (7 mạch nối lớp 7 → 8 → 9) =====================
+function machTrack(k){ const m=MATH_MACH.find(x=>x.id===k)||MATH_MACH[0]; return {id:m.id,name:'Mạch '+m.no+' '+m.name,ic:'🧬',chs:m.chs.filter(c=>MATH.some(q=>q.ch===c))}; }
+function machMapHTML(sel){
+  const lv=c=>c[0]==='x'?'🔗':c[0]==='p'?'PTNK':c[0]==='s'?'Sở':'L'+c[1];
+  return `<div class="card"><h3 style="margin:0 0 6px">🧬 Sơ đồ 7 mạch kiến thức · lớp 7 → 8 → 9 → đề tuyển sinh</h3>
+   <p class="small muted" style="margin:0 0 8px">Học theo mạch có thể không đi cùng nhịp bài trên lớp, nhưng nền rất chắc khi lên lớp lớn. Tiến độ ghi chung với chế độ Theo lớp: làm ở đâu cũng được tính.</p>
+   <div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;min-width:640px;width:100%">
+   <tr><th style="text-align:left;padding:4px">Mạch</th><th style="text-align:left;padding:4px">Lớp 7</th><th style="text-align:left;padding:4px">Lớp 8</th><th style="text-align:left;padding:4px">Lớp 9 → đề</th></tr>
+   ${MATH_MACH.map(m=>`<tr data-mk="${m.id}" style="cursor:pointer;border-top:1px solid var(--line,#e5e5e5);${m.id===sel?'background:var(--ok-soft,#e6fcf5);font-weight:600':''}"><td style="padding:6px 4px;white-space:nowrap">${m.no} ${esc(m.name)}</td>${m.g.map(g=>`<td style="padding:6px 4px">${esc(g.replace(/^Lớp \d: /,''))}</td>`).join('')}</tr>`).join('')}</table></div>
+   <p class="small muted" style="margin:6px 0 0">Thứ tự học: ① → ② → ③ → ④ → ⑤ → ⑥ → ⑦ (Đại số đi trước vì là công cụ cho các mạch sau). Bấm vào một mạch để học.</p></div>`;
+}
+function machSumHTML(k){ const m=MATH_MACH.find(x=>x.id===k)||MATH_MACH[0];
+  return `<div class="card"><h3 style="margin:0">${m.no} Mạch ${esc(m.name)} · trang tóm lược</h3>
+   <p style="margin:8px 0"><b>Ý cốt lõi:</b> ${esc(m.core)}</p><ul style="margin:0 0 6px 18px">${m.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
+   <p class="small" style="margin:6px 0 0"><b>🔗 Ví dụ nối 3 lớp:</b> ${esc(m.ex)}</p></div>`; }
 
 // ===================== 🎬 HỌC TRỰC QUAN: PHÒNG THÍ NGHIỆM CHUYỂN ĐỘNG =====================
 // Hoạt hình xe chạy + đồ thị quãng đường – thời gian vẽ trực tiếp. Các bé kéo thanh trượt đổi số liệu để tự khám phá công thức.
