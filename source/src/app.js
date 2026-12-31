@@ -7,8 +7,8 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const chName=id=>(typeof CALC_TR!=='undefined'&&CALC_TR[id])?CALC_TR[id].name:(CHAPTERS.find(c=>c.id===id)||{short:id}).short;
-const chIc=id=>(typeof CALC_TR!=='undefined'&&CALC_TR[id])?CALC_TR[id].ic:(CHAPTERS.find(c=>c.id===id)||{ic:'📘'}).ic;
+const chName=id=>(typeof MATH_CH!=='undefined'&&MATH_CH[id])?MATH_CH[id].name:(typeof CALC_TR!=='undefined'&&CALC_TR[id])?CALC_TR[id].name:(CHAPTERS.find(c=>c.id===id)||{short:id}).short;
+const chIc=id=>(typeof MATH_CH!=='undefined'&&MATH_CH[id])?MATH_CH[id].ic:(typeof CALC_TR!=='undefined'&&CALC_TR[id])?CALC_TR[id].ic:(CHAPTERS.find(c=>c.id===id)||{ic:'📘'}).ic;
 function toast(m,ms=2200){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
 function modal(html){ const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="card">${html}</div>`; m.addEventListener('click',e=>{ if(e.target===m) m.remove(); }); document.body.appendChild(m); return m; }
 function confirmBox(msg,ok){ const m=modal(`<h3>${esc(msg)}</h3><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-x>Huỷ</button><button class="btn bad" data-y>Đồng ý</button></div>`); $('[data-x]',m).onclick=()=>m.remove(); $('[data-y]',m).onclick=()=>{m.remove();ok();}; }
@@ -38,7 +38,7 @@ function addProgress(p,ch,ok,src,lv){ if(!p) return 0; p.pr[ch]=p.pr[ch]||{ok:0,
 const SRC={sgk:'SGK KNTT',dp:'Đột phá tư duy',hsg:'Đề HSG',khac:'Khác'};
 const BUILTIN=BANK_RAW.map((r,i)=>({id:'b'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'app'})).concat(HK1_RAW.map((r,i)=>({id:'h'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'hk1',num:r[5]})));
 // Câu tính của đề cương: tự điền đáp số + bắt buộc ghi phép tính vào ô nháp
-function numParse(t){ const m=String(t||'').replace(/\s/g,'').replace(',','.').match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):NaN; }
+function numParse(t){ let s=String(t||'').replace(/\s/g,'').replace(/[−–]/g,'-'); if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); const m=s.replace(',','.').match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):NaN; }
 function numOk(q,vals){ return !!q.num&&q.num.n.every((n,i)=>{ const x=numParse(vals&&vals[i]); return isFinite(x)&&Math.abs(x-n)<=Math.max(Math.abs(n)*0.01,0.05); }); }
 function hasWork(w){ return /\d/.test(w||'')&&String(w).trim().length>=3; }
 function qOk(q,a){ return q.num?(!!a&&typeof a==='object'&&numOk(q,a.v)):a===q.ans; }
@@ -113,7 +113,7 @@ function bindFilter(id,f,onchg){
 }
 
 // ===================== ĐIỀU HƯỚNG =====================
-const TABS=[['home','🏠 Trang chủ'],['practice','📚 Luyện tập'],['calc','🧮 Bài tính'],['learn','🗓️ Học theo buổi'],['exam','📝 Thi thử'],['arena','⚔️ Đấu trường'],['online','🌐 Online'],['tour','🏆 Giải đấu'],['myq','✍️ Câu của tôi'],['class','👩‍🏫 Lớp học']];
+const TABS=[['home','🏠 Trang chủ'],['practice','📚 Luyện tập'],['calc','🧮 Bài tính'],['math','📐 Toán'],['learn','🗓️ Học theo buổi'],['exam','📝 Thi thử'],['arena','⚔️ Đấu trường'],['online','🌐 Online'],['tour','🏆 Giải đấu'],['myq','✍️ Câu của tôi'],['class','👩‍🏫 Lớp học']];
 let TAB='home'; let cleanup=null;
 function go(t){ if(cleanup){ try{cleanup();}catch(e){} cleanup=null; } TAB=t; try{ if(location.hash.slice(1)!==t) history.replaceState(null,'','#'+t);}catch(e){} render(); window.scrollTo(0,0); }
 function render(){
@@ -127,7 +127,7 @@ function render(){
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${n}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   const v=$('#view'); v.innerHTML='';
-  ({home:viewHome,practice:viewPractice,exam:viewExam,arena:viewArena,online:viewOnline,tour:viewTour,myq:viewMyQ,class:viewClass,calc:viewCalc,learn:viewLearn}[TAB]||viewHome)(v);
+  ({home:viewHome,practice:viewPractice,exam:viewExam,arena:viewArena,online:viewOnline,tour:viewTour,myq:viewMyQ,class:viewClass,calc:viewCalc,math:viewMath,learn:viewLearn}[TAB]||viewHome)(v);
   cdMount(v);
 }
 function switchProfile(){
@@ -179,8 +179,8 @@ function viewPractice(v){
   const q=PS.deck[PS.i];
   if(!q){ if(!PS.deck.length){ PS=null; return viewPractice(v); } const pct=Math.round(PS.ok/PS.deck.length*100);
     if(!PS.logged){ PS.logged=1; logAct(curP(),'Luyện tập',{ch:PRF.chs.map(chName).join(', ')||'Trộn chương',r:PS.ok+'/'+PS.deck.length+' đúng'}); save(); }
-    v.innerHTML=`<div class="card" style="text-align:center"><div class="big">${PS.ok}/${PS.deck.length}</div><p>${pct>=80?'🌟 Xuất sắc!':pct>=50?'👍 Khá lắm, luyện thêm chút nữa!':'💪 Cố lên, xem lại lời giải nhé!'}</p><div class="row" style="justify-content:center"><button class="btn pri" id="again">Luyện tiếp</button><button class="btn ghost" id="back">Đổi bộ lọc</button></div></div>`;
-    $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk}; viewPractice(v); }; $('#back').onclick=()=>{PS=null;viewPractice(v);}; return; }
+    v.innerHTML=`<div class="card" style="text-align:center"><div class="big">${PS.ok}/${PS.deck.length}</div><p>${pct>=80?'🌟 Xuất sắc!':pct>=50?'👍 Khá lắm, luyện thêm chút nữa!':'💪 Cố lên, xem lại lời giải nhé!'}</p><div class="row" style="justify-content:center"><button class="btn pri" id="again">Luyện tiếp</button><button class="btn ghost" id="back">${PS.back?'Về trang Toán':'Đổi bộ lọc'}</button></div></div>`;
+    $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk,back:PS.back}; viewPractice(v); }; $('#back').onclick=()=>{ const b=PS.back; PS=null; b?go(b):viewPractice(v);}; return; }
   v.innerHTML=`<div class="card"><div class="row between"><span class="small muted">Câu ${PS.i+1}/${PS.deck.length} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</span><span class="chip">✅ ${PS.ok}</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${PS.i/PS.deck.length*100}%"></i></div>
    <div class="qbox">${esc(q.q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`}
@@ -233,11 +233,11 @@ function viewExam(v){
   const d=ES.deck;
   if(ES.done){ const sc=d.reduce((s,q,i)=>s+(qOk(q,ES.ans[i])?1:0),0); const ten=Math.round(sc/d.length*100)/10;
     const p=curP(); if(!ES.saved){ d.forEach((q,i)=>addProgress(p,q.ch,qOk(q,ES.ans[i]),'prac',q.lv)); logAct(p,'Thi thử',{ch:EXF.chs.map(chName).join(', ')||'Trộn chương',r:String(ten).replace('.',',')+' điểm ('+sc+'/'+d.length+')'}); save(); ES.saved=true; }
-    v.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Điểm</div><div class="big">${String(ten).replace('.',',')}<span class="muted" style="font-size:20px">/10</span></div><p>Đúng ${sc}/${d.length} câu</p><button class="btn pri" id="enew">Làm đề khác</button></div>
+    v.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Điểm</div><div class="big">${String(ten).replace('.',',')}<span class="muted" style="font-size:20px">/10</span></div><p>Đúng ${sc}/${d.length} câu</p><button class="btn pri" id="enew">${ES.back?'Về trang Toán':'Làm đề khác'}</button></div>
     ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${esc(q.q)}</div>
      ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${esc(o)}</span></div>`).join('')}
      ${ES.ans[i]===null?'<div class="small" style="color:var(--bad)">Bỏ trống</div>':''}<div class="ex">${esc(q.ex||'')}</div></div>`).join('')}`;
-    $('#enew').onclick=()=>{ES=null;viewExam(v);}; return; }
+    $('#enew').onclick=()=>{ const b=ES.back; ES=null; b?go(b):viewExam(v);}; return; }
   const q=d[ES.i];
   v.innerHTML=`<div class="card"><div class="row between"><b id="eclk">⏱</b><button class="btn acc sm" id="esub">Nộp bài</button></div>
    <div class="mgrid" style="margin:10px 0">${d.map((_,i)=>`<button class="${ES.ans[i]!==null&&!(ES.ans[i]&&ES.ans[i].draft)?'done':''} ${i===ES.i?'cur':''}" data-j="${i}">${i+1}</button>`).join('')}</div>
