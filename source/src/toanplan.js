@@ -46,7 +46,7 @@ function mathDayStart(d){ const p=curP(); const de=mathDayDe(p,d); const deck=ma
   else { mathPrac(deck,()=>mathDayDeck(d,de)); PS.onDone=(ok,n)=>mathDayDone(d,ok,n); } }
 function mathWsHTML(d,de,withSol,word){
   const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const prs=d.kind==='cm'?mathCmProofs(d,de):[]; const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
-  const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${F(q.q)}</p>${q.num
+  const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${F(q.q)}</p>${q.fig?`<div>${q.fig}</div>`:''}${q.num
     ?`<div class="lines"><div>Bài làm: ..........................................................................................................</div><div>..................................................................................................................</div><div>..................................................................................................................</div><div>${q.num.l.map(l=>L(l)+' = ...............').join('&nbsp;&nbsp;&nbsp; ')}</div></div>`
     :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${F(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
   const prBody=prs.map(p=>`<div class="bt">${proofDeHTML(p,word)}<div class="lines">${Array(9).fill('<div>'+'.'.repeat(118)+'</div>').join('')}</div></div>`).join('');

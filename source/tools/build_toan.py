@@ -4,6 +4,7 @@ import data_x  # thêm câu nối x1–x7 vào Q
 from gen_tlt import OUT
 from gen_t7 import OUT as OUT7
 from proofs import PR
+from gen_hk import OUT as OUTK
 OUTH=[]
 for p in PR:
     for q,ok,wr,ex in p['mcq']: OUTH.append(['h7'+p['grp'].lower(),p['lv'],q,[ok]+wr,ex,None,p['id']])
@@ -12,7 +13,10 @@ remap={'Tìm x biết x/4':'t7f','Từ đẳng thức 3':'t7a','Tìm hai số x,
 for q in Q:
     if q[0]=='t7a':
         k=[v for t,v in remap.items() if q[2].startswith(t) or t in q[2]]; assert k,q[2]; q[0]=k[0]
-ALL=Q+OUT+OUT7+OUTH
+for q in Q:
+    if q[0]=='t7e' and 'Lăng trụ' in q[2]: q[0]='t7q'
+    elif q[0]=='t7e' and 'bể' in q[2]: q[0]='t7r'
+ALL=Q+OUT+[q for q in OUT7 if q[0]!='t7e']+OUTH+OUTK
 tracks=[
  {'id':'m7','name':'Toán 7 · HK2','ic':'7️⃣','chs':[
    ('t7a','Tỉ lệ thức · Dạng 1: Lập tỉ lệ thức','①','Từ ad = bc (a, b, c, d ≠ 0) lập được 4 tỉ lệ thức: a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau.'),
@@ -33,19 +37,21 @@ tracks=[
    ('h7a','Chứng minh hình · Tam giác bằng nhau, tam giác cân','✍️','Trình bày 3 bước: “Xét ΔABC và ΔDEF có: … (lí do từng cặp)” → “Do đó ΔABC = ΔDEF (trường hợp …)” → “Suy ra … (cạnh, góc tương ứng)”. Muốn chứng minh hai đoạn hoặc hai góc bằng nhau, hãy tìm hai tam giác chứa chúng.'),
    ('h7b','Chứng minh hình · Đường đồng quy, trung trực, phân giác','✍️','Nhận ra điểm đặc biệt: giao hai trung tuyến là trọng tâm (chia 2 : 1), giao hai đường cao là trực tâm (đường thứ ba cũng vuông góc), giao hai phân giác cách đều ba cạnh, giao hai trung trực cách đều ba đỉnh. Kéo dài trung tuyến gấp đôi để tạo tam giác bằng nhau.'),
    ('h7c','Chứng minh hình · Bài tổng hợp kiểu đề thi','🏆','Ý a thường là tam giác bằng nhau hoặc tam giác cân; ý b dùng kết quả ý a; ý c cần nhìn ra trực tâm, trung trực hoặc vẽ thêm hình. Ghi rõ lí do từng bước vì đề thi chấm theo bước.'),
-   ('t7e','Hình khối trong thực tiễn','🧊','Hộp chữ nhật: V = a · b · c, Sxq = 2(a + b) · c. Lập phương: V = a³, Stp = 6a². Lăng trụ đứng: V = S đáy · h, Sxq = chu vi đáy · h. Đổi 1 m³ = 1000 lít.')]},
+   ('t7e','Hình hộp chữ nhật, hình lập phương','🧊','Hộp chữ nhật: 8 đỉnh, 12 cạnh, 6 mặt; V = a · b · c, Sxq = 2(a + b) · c, Stp = Sxq + 2ab. Lập phương: V = a³, Stp = 6a²; cạnh gấp k lần thì diện tích gấp k² lần, thể tích gấp k³ lần. Hình khai triển: hai ô cách nhau một ô trên cùng hàng là hai mặt đối diện.'),
+   ('t7q','Hình lăng trụ đứng tam giác, tứ giác','🔺','Mặt bên là hình chữ nhật. Sxq = chu vi đáy · h; Stp = Sxq + 2 · S đáy; V = S đáy · h. Tìm đúng hình đáy (tam giác, hình thang, hình thoi) rồi tính diện tích đáy trước. Lều, mương, khối bê tông, mái nhà đều là lăng trụ đứng.'),
+   ('t7r','Hình khối: toán thực tế và nâng cao','🏗️','Đổi đơn vị trước: 1 dm³ = 1 lít, 1 m³ = 1000 lít. Bể: thời gian = thể tích : lưu lượng; mực nước = thể tích : diện tích đáy; vật chìm làm nước dâng đúng bằng thể tích vật. Sơn, lát gạch: tính diện tích các mặt cần làm, mua vật liệu thì làm tròn lên.')]},
  {'id':'m8','name':'Lớp 8','ic':'8️⃣','chs':[('t8a','Đa thức, hằng đẳng thức, nhân tử','🧮',''),('t8b','Phân thức đại số','➗',''),('t8c','Phương trình & hàm số bậc nhất','📈',''),('t8d','Pythagore, tứ giác, Thales, đồng dạng','📐',''),('t8e','Dữ liệu & xác suất','📊','')]},
  {'id':'m9','name':'Lớp 9','ic':'9️⃣','chs':[('t9a','Hệ phương trình & bất phương trình','⚖️',''),('t9b','Căn thức','√',''),('t9c','Hàm số y = ax², PT bậc hai, Viète','📉',''),('t9d','Tỉ số lượng giác & hệ thức lượng','📏',''),('t9e','Đường tròn','⭕',''),('t9f','Hình trụ, nón, cầu & thống kê','🥫','')]},
  {'id':'ms','name':'Đề Sở TP.HCM','ic':'🏫','chs':[('s1','Bài 1 · Hàm số y = ax²','📉',''),('s2','Bài 2 · PT bậc hai & Viète','🔢',''),('s3','Bài 3 · Xác suất, thống kê thực tế','🎲',''),('s4','Bài 4 · Toán thực tế với biểu thức','💰',''),('s5','Bài 5 · Hình học thực tế','🥫',''),('s6','Bài 6 · PT, hệ PT, BPT thực tế','⚖️',''),('s7','Bài 7 · Hình học phẳng, đường tròn','⭕','')]},
  {'id':'mp','name':'PTNK','ic':'🎓','chs':[('p1','Đại số: biến đổi, PT, hệ, Viète','🧮',''),('p2','Bất đẳng thức & cực trị','📈',''),('p3','Số học','🔢',''),('p4','Tổ hợp: Dirichlet, đếm','🧩',''),('p5','Hình học nâng cao','⭕','')]}]
-BQ={'t7a':[1,20],'t7f':[2,10],'t7g':[5,8],'t7h':[2,10],'t7i':[2,10],'t7j':[2,10],'t7k':[3,10],'t7b':[1,12],'t7l':[1,12],'t7m':[2,10],'t7n':[3,10],'t7o':[2,10],'t7c':[3,11],'t7d':[3,10],'t7p':[4,10],'t7e':[3,11]}
+BQ={'t7a':[1,20],'t7f':[2,10],'t7g':[5,8],'t7h':[2,10],'t7i':[2,10],'t7j':[2,10],'t7k':[3,10],'t7b':[1,12],'t7l':[1,12],'t7m':[2,10],'t7n':[3,10],'t7o':[2,10],'t7c':[3,11],'t7d':[3,10],'t7p':[4,10],'t7e':[1,11],'t7q':[1,11],'t7r':[1,11]}
 GROUPS={'m7':[
  {'id':'tlt','name':'Tỉ lệ thức','chs':['t7a','t7f','t7g','t7h','t7i'],'review':1},
  {'id':'dltl','name':'Đại lượng tỉ lệ','chs':['t7j','t7k'],'review':1},
  {'id':'dt','name':'Đa thức','chs':['t7b','t7l','t7m','t7n','t7o'],'review':1},
  {'id':'xs','name':'Xác suất','chs':['t7c'],'review':0},
  {'id':'tg','name':'Tam giác','chs':['t7d','t7p'],'xchs':['h7a','h7b','h7c'],'review':1,'seq':['t7d','cm:A:0','t7p','cm:B:0','cm:C:0','cm:C:1']},
- {'id':'hk','name':'Hình khối','chs':['t7e'],'review':0}]}
+ {'id':'hk','name':'Hình khối','chs':['t7e','t7q','t7r'],'review':0}]}
 MACH=[
  {'id':'k1','no':'①','name':'Đại số, biến đổi','chs':['t7b','t7l','t7m','t7n','t7o','t8a','t8b','t9b','t9c','s2','x1','p1','p2','p3'],
   'core':'Biến đổi tương đương: viết một biểu thức thành dạng khác bằng nó để dễ tính, dễ giải.',
@@ -67,7 +73,7 @@ MACH=[
   'core':'Chứng minh qua tam giác: tam giác bằng nhau, đồng dạng, vuông; góc và cạnh liên hệ với nhau.',
   'g':['Lớp 7: tam giác bằng nhau, quan hệ cạnh – góc, các đường đồng quy trong tam giác.','Lớp 8: tứ giác, định lí Pythagore (luyện ở mạch ② và trong chặng Lớp 8).','Lớp 9: đường tròn, góc nội tiếp, tứ giác nội tiếp, tiếp tuyến (Bài 7 đề Sở).'],
   'ex':'Tiếp tuyến vuông góc bán kính (lớp 9) tạo tam giác vuông, nên tính độ dài tiếp tuyến bằng Pythagore (lớp 8).'},
- {'id':'k6','no':'⑥','name':'Hình khối','chs':['t7e','t9f','s5','x6'],
+ {'id':'k6','no':'⑥','name':'Hình khối','chs':['t7e','t7q','t7r','t9f','s5','x6'],
   'core':'Hình thẳng đứng: V = S đáy × h; hình nhọn (chóp, nón): V = 1/3 S đáy × h.',
   'g':['Lớp 7: hình hộp chữ nhật, lập phương, lăng trụ đứng.','Lớp 8: hình chóp tam giác đều, tứ giác đều.','Lớp 9: hình trụ, hình nón, hình cầu (Bài 5 đề Sở).'],
   'ex':'Lăng trụ ↔ hình chóp, hình trụ ↔ hình nón: cùng đáy, cùng chiều cao thì thể tích hình nhọn bằng 1/3.'},
