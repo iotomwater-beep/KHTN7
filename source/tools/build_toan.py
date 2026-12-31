@@ -3,12 +3,16 @@ from data import Q
 import data_x  # thêm câu nối x1–x7 vào Q
 from gen_tlt import OUT
 from gen_t7 import OUT as OUT7
+from proofs import PR
+OUTH=[]
+for p in PR:
+    for q,ok,wr,ex in p['mcq']: OUTH.append(['h7'+p['grp'].lower(),p['lv'],q,[ok]+wr,ex,None,p['id']])
 # xếp 9 câu tỉ lệ thức cũ vào đúng dạng
 remap={'Tìm x biết x/4':'t7f','Từ đẳng thức 3':'t7a','Tìm hai số x, y':'t7g','Ba lớp 7A':'t7h','tỉ lệ thuận với x':'t7h','tỉ lệ nghịch với x':'t7h','5 công nhân':'t7h','Mua 3 kg táo':'t7f','Tìm x, y, z biết x/2':'t7g'}
 for q in Q:
     if q[0]=='t7a':
         k=[v for t,v in remap.items() if q[2].startswith(t) or t in q[2]]; assert k,q[2]; q[0]=k[0]
-ALL=Q+OUT+OUT7
+ALL=Q+OUT+OUT7+OUTH
 tracks=[
  {'id':'m7','name':'Toán 7 · HK2','ic':'7️⃣','chs':[
    ('t7a','Tỉ lệ thức · Dạng 1: Lập tỉ lệ thức','①','Từ ad = bc (a, b, c, d ≠ 0) lập được 4 tỉ lệ thức: a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau.'),
@@ -26,6 +30,9 @@ tracks=[
    ('t7c','Biến cố & xác suất','🎲','Biến cố chắc chắn có xác suất 1, không thể có xác suất 0, ngẫu nhiên nằm giữa 0 và 1. Khi các kết quả khả năng như nhau: xác suất = số kết quả thuận lợi : tổng số kết quả.'),
    ('t7d','Tam giác: góc – cạnh, đường vuông góc – đường xiên, bất đẳng thức tam giác','📐','Góc đối diện cạnh lớn hơn thì lớn hơn (và ngược lại). Đường vuông góc ngắn hơn đường xiên; đường xiên có hình chiếu lớn hơn thì lớn hơn. Mỗi cạnh nhỏ hơn tổng và lớn hơn hiệu hai cạnh kia.'),
    ('t7p','Tam giác: các đường đồng quy','🔺','Trung tuyến → trọng tâm G, AG = 2/3 AM. Phân giác → điểm cách đều ba cạnh. Trung trực → điểm cách đều ba đỉnh. Đường cao → trực tâm H; tam giác nhọn có ∠BHC = 180° − ∠A. Tam giác cân: trung tuyến ứng với đáy cũng là đường cao, phân giác, trung trực.'),
+   ('h7a','Chứng minh hình · Tam giác bằng nhau, tam giác cân','✍️','Trình bày 3 bước: “Xét ΔABC và ΔDEF có: … (lí do từng cặp)” → “Do đó ΔABC = ΔDEF (trường hợp …)” → “Suy ra … (cạnh, góc tương ứng)”. Muốn chứng minh hai đoạn hoặc hai góc bằng nhau, hãy tìm hai tam giác chứa chúng.'),
+   ('h7b','Chứng minh hình · Đường đồng quy, trung trực, phân giác','✍️','Nhận ra điểm đặc biệt: giao hai trung tuyến là trọng tâm (chia 2 : 1), giao hai đường cao là trực tâm (đường thứ ba cũng vuông góc), giao hai phân giác cách đều ba cạnh, giao hai trung trực cách đều ba đỉnh. Kéo dài trung tuyến gấp đôi để tạo tam giác bằng nhau.'),
+   ('h7c','Chứng minh hình · Bài tổng hợp kiểu đề thi','🏆','Ý a thường là tam giác bằng nhau hoặc tam giác cân; ý b dùng kết quả ý a; ý c cần nhìn ra trực tâm, trung trực hoặc vẽ thêm hình. Ghi rõ lí do từng bước vì đề thi chấm theo bước.'),
    ('t7e','Hình khối trong thực tiễn','🧊','Hộp chữ nhật: V = a · b · c, Sxq = 2(a + b) · c. Lập phương: V = a³, Stp = 6a². Lăng trụ đứng: V = S đáy · h, Sxq = chu vi đáy · h. Đổi 1 m³ = 1000 lít.')]},
  {'id':'m8','name':'Lớp 8','ic':'8️⃣','chs':[('t8a','Đa thức, hằng đẳng thức, nhân tử','🧮',''),('t8b','Phân thức đại số','➗',''),('t8c','Phương trình & hàm số bậc nhất','📈',''),('t8d','Pythagore, tứ giác, Thales, đồng dạng','📐',''),('t8e','Dữ liệu & xác suất','📊','')]},
  {'id':'m9','name':'Lớp 9','ic':'9️⃣','chs':[('t9a','Hệ phương trình & bất phương trình','⚖️',''),('t9b','Căn thức','√',''),('t9c','Hàm số y = ax², PT bậc hai, Viète','📉',''),('t9d','Tỉ số lượng giác & hệ thức lượng','📏',''),('t9e','Đường tròn','⭕',''),('t9f','Hình trụ, nón, cầu & thống kê','🥫','')]},
@@ -37,7 +44,7 @@ GROUPS={'m7':[
  {'id':'dltl','name':'Đại lượng tỉ lệ','chs':['t7j','t7k'],'review':1},
  {'id':'dt','name':'Đa thức','chs':['t7b','t7l','t7m','t7n','t7o'],'review':1},
  {'id':'xs','name':'Xác suất','chs':['t7c'],'review':0},
- {'id':'tg','name':'Tam giác','chs':['t7d','t7p'],'review':1,'hand':'Chứng minh hình: 3 bài viết tay theo phiếu thầy giao (thầy chấm) và 10 câu ôn'},
+ {'id':'tg','name':'Tam giác','chs':['t7d','t7p'],'xchs':['h7a','h7b','h7c'],'review':1,'seq':['t7d','cm:A:0','t7p','cm:B:0','cm:C:0','cm:C:1']},
  {'id':'hk','name':'Hình khối','chs':['t7e'],'review':0}]}
 MACH=[
  {'id':'k1','no':'①','name':'Đại số, biến đổi','chs':['t7b','t7l','t7m','t7n','t7o','t8a','t8b','t9b','t9c','s2','x1','p1','p2','p3'],
@@ -56,7 +63,7 @@ MACH=[
   'core':'Gọi ẩn và đặt điều kiện → lập phương trình (hệ phương trình) → giải → đối chiếu điều kiện, trả lời.',
   'g':['Lớp 7: tìm x trong tỉ lệ thức, bài toán chia theo tỉ lệ.','Lớp 8: phương trình bậc nhất, giải bài toán bằng cách lập phương trình.','Lớp 9: hệ phương trình, bất phương trình, phương trình bậc hai thực tế (Bài 4, 6 đề Sở).'],
   'ex':'"Chia 180 kg theo tỉ lệ 4 : 5" (lớp 7) và "tổng 40, hiệu 8" (hệ phương trình lớp 9) đều theo đúng 4 bước gọi ẩn – lập – giải – kết luận.'},
- {'id':'k5','no':'⑤','name':'Hình học phẳng','chs':['t7d','t7p','t9e','s7','x5','p5'],
+ {'id':'k5','no':'⑤','name':'Hình học phẳng','chs':['t7d','t7p','h7a','h7b','h7c','t9e','s7','x5','p5'],
   'core':'Chứng minh qua tam giác: tam giác bằng nhau, đồng dạng, vuông; góc và cạnh liên hệ với nhau.',
   'g':['Lớp 7: tam giác bằng nhau, quan hệ cạnh – góc, các đường đồng quy trong tam giác.','Lớp 8: tứ giác, định lí Pythagore (luyện ở mạch ② và trong chặng Lớp 8).','Lớp 9: đường tròn, góc nội tiếp, tứ giác nội tiếp, tiếp tuyến (Bài 7 đề Sở).'],
   'ex':'Tiếp tuyến vuông góc bán kính (lớp 9) tạo tam giác vuông, nên tính độ dài tiếp tuyến bằng Pythagore (lớp 8).'},
@@ -75,7 +82,7 @@ head=src[:src.index('const MATH_TR=')]; tail=src[src.index("const MATH=MATH_RAW"
 mid=('const MATH_TR='+json.dumps([{**{k:v for k,v in t.items() if k!='chs'},'chs':[c[0] for c in t['chs']]} for t in tracks],ensure_ascii=False)+';\n'
      'const MATH_CH='+json.dumps({**{c[0]:{'name':c[1],'ic':c[2],'tip':c[3],'tr':t['id']} for t in tracks for c in t['chs']},**{k:{'name':v,'ic':'🔗','tip':'Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.','tr':'mx'} for k,v in XCH.items()}},ensure_ascii=False)+';\n'
      'const MATH_MACH='+json.dumps(MACH,ensure_ascii=False)+';\n'
-     'const MATH_BQ='+json.dumps(BQ)+';\nconst MATH_GROUPS='+json.dumps(GROUPS,ensure_ascii=False)+';\n'
+     'const MATH_PROOF='+json.dumps([{k:v for k,v in p.items() if k!='mcq'} for p in PR],ensure_ascii=False)+';\nconst MATH_BQ='+json.dumps(BQ)+';\nconst MATH_GROUPS='+json.dumps(GROUPS,ensure_ascii=False)+';\n'
      'const MATH_RAW='+json.dumps(ALL,ensure_ascii=False,indent=0)+';\n')
 tail=tail.replace("""<div class="small muted">${cnt(c)} câu · ${pct(c)}</div></div>""","""<div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${esc(m.tip)}</div></details>`:''}</div>""")
 assert 'Phương pháp giải' in tail or 'Phương pháp giải' in src

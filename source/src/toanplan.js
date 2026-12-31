@@ -16,11 +16,14 @@ function mathPlan(tr){
 // Lộ trình theo đề cương in sẵn: mỗi buổi 60 phút, cuối mỗi chuyên đề có buổi ôn và bài kiểm tra cần đạt 80%
 function mathPlanDC(tr){ const days=[]; const all=[];
   MATH_GROUPS[tr.id].forEach(g=>{ const gn=g.name;
-    g.chs.forEach(c=>{ const bq=MATH_BQ[c]||[1,10]; const b=bq[0];
+    const seq=g.seq||g.chs, allc=g.chs.concat(g.xchs||[]);
+    seq.forEach(c=>{
+      if(c.startsWith('cm:')){ const [,pg,pt]=c.split(':'); const parts=seq.filter(x=>x.startsWith('cm:'+pg+':')).length;
+        days.push({id:'g:'+g.id+':cm'+pg+pt,title:'Chứng minh hình viết tay · '+MATH_CH['h7'+pg.toLowerCase()].name.replace('Chứng minh hình · ','')+(parts>1?' (buổi '+(+pt+1)+'/'+parts+')':''),chs:['h7'+pg.toLowerCase()],n:9,kind:'cm',pg,part:+pt,parts,grp:gn}); return; }
+      const bq=MATH_BQ[c]||[1,10]; const b=bq[0];
       for(let i=0;i<b;i++) days.push({id:'c:'+c+':'+i,title:MATH_CH[c].name+(b>1?' (buổi '+(i+1)+'/'+b+')':''),chs:[c],n:bq[1],kind:'ws',part:i,parts:b,grp:gn}); });
-    if(g.hand) days.push({id:'g:'+g.id+':cm',title:gn+' · '+g.hand,chs:g.chs.slice(),n:10,kind:'ws',grp:gn,hand:1});
-    if(g.review) days.push({id:'g:'+g.id+':on',title:'Ôn chuyên đề '+gn+' (trộn các dạng)',chs:g.chs.slice(),n:10,kind:'ws',grp:gn});
-    days.push({id:'g:'+g.id+':kt',title:'Kiểm tra chuyên đề '+gn+' · 15 câu, cần đạt 80%',chs:g.chs.slice(),n:15,kind:'test',pass:0.8,grp:gn});
+    if(g.review) days.push({id:'g:'+g.id+':on',title:'Ôn chuyên đề '+gn+' (trộn các dạng)',chs:allc,n:10,kind:'ws',grp:gn});
+    days.push({id:'g:'+g.id+':kt',title:'Kiểm tra chuyên đề '+gn+' · 15 câu, cần đạt 80%',chs:allc,n:15,kind:'test',pass:0.8,grp:gn});
     all.push(...g.chs); });
   days.push({id:'g:'+tr.id+':tong',title:'Đề tổng hợp cả chặng',chs:all.slice(),n:15,kind:'test',grp:'Tổng kết'});
   days.push({id:'g:'+tr.id+':kt',title:'Kiểm tra cuối chặng · 15 câu, cần đạt 80%',chs:all.slice(),n:15,kind:'test',pass:0.8,grp:'Tổng kết'});
@@ -28,7 +31,10 @@ function mathPlanDC(tr){ const days=[]; const all=[];
 }
 function mathMigrate(p){ if(!p||p.mmig) return; ['mplan','mde'].forEach(k=>{ const o=p[k]; if(!o) return; Object.keys(o).forEach(id=>{ const m=id.match(/^m[0-9a-z]+-([a-z]\w*)-(\d)$/); if(m){ const nid='c:'+m[1]+':'+m[2]; if(!(nid in o)) o[nid]=o[id]; delete o[id]; } }); }); p.mmig=1; save(); }
 function mathDayDe(p,d){ return (p&&p.mde&&p.mde[d.id])||1; }
+function mathCmProofs(d,de){ let L=MATH_PROOF.filter(p=>p.grp===d.pg); if(d.parts>1){ const sz=Math.ceil(L.length/d.parts); L=L.slice(d.part*sz,(d.part+1)*sz); }
+  return withSeed(buoiSeed(d.id,de),()=>shuffle(L.slice()).slice(0,3)).sort((a,b)=>a.lv-b.lv||(+a.id.slice(1))-(+b.id.slice(1))); }
 function mathDayDeck(d,de){ const seed=buoiSeed(d.id,de);
+  if(d.kind==='cm'){ const ids=mathCmProofs(d,de).map(p=>p.id); return MATH.filter(q=>ids.includes(q.pr)).sort((a,b)=>ids.indexOf(a.pr)-ids.indexOf(b.pr)).map((q,i)=>withSeed(seed+i*131,()=>prep(q))); }
   let pool=MATH.filter(q=>d.chs.includes(q.ch));
   if(d.parts>1){ const sz=Math.ceil(pool.length/d.parts); pool=pool.slice(d.part*sz,(d.part+1)*sz); } // chia cố định theo thứ tự dạng con, 2 ngày không trùng bài
   return withSeed(seed,()=>shuffle(pool.slice()).slice(0,d.n).map(prep)).sort((a,b)=>a.lv-b.lv); } // phiếu xếp từ dễ đến khó
@@ -39,10 +45,12 @@ function mathDayStart(d){ const p=curP(); const de=mathDayDe(p,d); const deck=ma
   if(d.kind==='test'){ mathExam(deck,45); ES.onDone=(ok,n)=>mathDayDone(d,ok,n); }
   else { mathPrac(deck,()=>mathDayDeck(d,de)); PS.onDone=(ok,n)=>mathDayDone(d,ok,n); } }
 function mathWsHTML(d,de,withSol,word){
-  const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
+  const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const prs=d.kind==='cm'?mathCmProofs(d,de):[]; const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
   const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${F(q.q)}</p>${q.num
     ?`<div class="lines"><div>Bài làm: ..........................................................................................................</div><div>..................................................................................................................</div><div>..................................................................................................................</div><div>${q.num.l.map(l=>L(l)+' = ...............').join('&nbsp;&nbsp;&nbsp; ')}</div></div>`
     :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${F(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
+  const prBody=prs.map(p=>`<div class="bt">${proofDeHTML(p,word)}<div class="lines">${Array(9).fill('<div>'+'.'.repeat(118)+'</div>').join('')}</div></div>`).join('');
+  const prKey=prs.map(p=>`<div class="sol"><b>Bài ${p.id}. ${L(p.title)}</b>${proofSolHTML(p,word)}</div>`).join('');
   const key=deck.map((q,i)=>`<div class="sol"><b>Bài ${i+1}.</b> ${q.num?'<b>'+q.num.n.map((n,k)=>L(q.num.l[k])+' = '+numFmt(n)).join('; ')+'</b>':'<b>'+'ABCD'[q.ans]+'. '+F(q.opts[q.ans])+'</b>'} ${F(q.ex||'')}</div>`).join('');
   const title=`Phiếu bài tập Toán · ${d.grp?'Buổi':'Ngày'} ${d.no}: ${d.title}`;
   return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml"><head><meta charset="utf-8"><title>${L(title)}</title>
@@ -56,7 +64,7 @@ table.op{width:100%;border-collapse:collapse}table.op td{width:50%;padding:2px 6
 <h1>${L(title)}</h1><p style="text-align:center;font-size:11pt;margin:0">${d.n} bài · đề số ${de} · giống đề làm trên web (tab Toán → Lộ trình mỗi ngày)</p>
 ${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(t=>`<li>${F(t)}</li>`).join('')}</ul></div>`:''}
 <p style="font-size:12pt"><i>Bài trắc nghiệm: khoanh đáp án đúng. Bài tự luận: ghi đầy đủ phép tính rồi điền đáp số.</i></p>
-${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${key}`:''}</body></html>`;
+${prs.length?`<h2>Phần 1 · Chứng minh (viết tay, 40 phút)</h2><p style="font-size:12pt"><i>Vẽ lại hình vào giấy, ghi đủ “Xét…, có…, do đó…, suy ra…” và lí do từng bước.</i></p>${prBody}<h2>Phần 2 · Chọn lí do đúng (10 phút)</h2>`:''}${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${prKey}${prs.length?'<h2>Phần 2 · Trắc nghiệm</h2>':''}${key}`:''}</body></html>`;
 }
 function mathPlanHTML(tr,p){
   mathMigrate(p);
@@ -64,12 +72,12 @@ function mathPlanHTML(tr,p){
   const today=days.find(d=>!mPassed(p,d))||days[days.length-1];
   const U=days[0]&&days[0].grp?'Buổi':'Ngày', u=U.toLowerCase();
   const chip=d=>{ const s=st(d.id); return s?`<span class="chip">${mPassed(p,d)?'✅':'❌'} ${s.ok}/${s.n}</span>`:(d===today?'<span class="chip" style="background:var(--acc,#f59f00);color:#fff">Hôm nay</span>':'<span class="small muted">chưa làm</span>'); };
-  const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt '+u+' trước"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
+  const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt '+u+' trước"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':d.kind==='cm'?'▶ Làm '+d.n+' câu chọn lí do':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
   const done=days.filter(d=>mPassed(p,d)).length;
   return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${esc(tr.name)}</h3><span class="small muted">${done}/${days.length} ${u} đã đạt</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${done/days.length*100}%"></i></div>
    <div class="box" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:8px 0">${today.grp?`<div class="small muted">Chuyên đề: ${esc(today.grp)}</div>`:''}<b>${U} ${today.no}: ${esc(today.title)}</b> <span class="small muted">· ${today.n} bài${today.kind==='test'?', 45 phút':''} · cần đạt ${Math.round((today.pass||MATH_PASS)*100)}% · đề số ${mathDayDe(p,today)}</span>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap">${btns(today,true)}</div></div>
+    ${today.kind==='cm'?'<div class="small" style="margin-top:6px">✍️ Buổi chứng minh: bấm <b>📄 In phiếu</b>, viết tay 3 bài (40 phút), rồi làm 9 câu chọn lí do trên web (10 phút). Chú Cường chấm bài viết tay bằng phiếu 🔑 có lời giải mẫu.</div>':''}<div class="row" style="margin-top:8px;flex-wrap:wrap">${btns(today,true)}</div></div>
    <details><summary class="small" style="cursor:pointer">Xem cả lộ trình (${days.length} ${u})</summary>
    ${days.map((d,i)=>`${d.grp&&(i===0||days[i-1].grp!==d.grp)?`<div style="margin-top:10px;font-weight:bold;color:var(--pri,#1b6b4a)">📚 ${esc(d.grp)}</div>`:''}<div class="row between" style="padding:6px 0;border-top:1px solid var(--line,#eee);flex-wrap:wrap"><span><b>${U} ${d.no}</b> · ${esc(d.title)} <span class="small muted">(${d.n} bài)</span> ${chip(d)}</span><span class="row" style="flex-wrap:wrap">${btns(d,false)}</span></div>`).join('')}</details>
    <p class="small muted" style="margin:8px 0 0">${days[0]&&days[0].grp?'Khớp đề cương in sẵn: mỗi buổi 60 phút (10 phút ôn, 40 phút làm phiếu, 10 phút chữa lỗi). Buổi luyện cần đạt 70%, bài kiểm tra chuyên đề cần đạt 80%.':'Mỗi ngày một dạng, 20 bài.'} Làm trên web hoặc in phiếu (đề giống nhau). Làm trên web thì app ghi nhận ngày đã xong; cần có hồ sơ để lưu tiến độ.</p></div>`;

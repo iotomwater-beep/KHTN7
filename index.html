@@ -2252,7 +2252,7 @@ function viewPractice(v){
     $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk,back:PS.back}; viewPractice(v); }; $('#back').onclick=()=>{ const b=PS.back; PS=null; b?go(b):viewPractice(v);}; return; }
   v.innerHTML=`<div class="card"><div class="row between"><span class="small muted">Câu ${PS.i+1}/${PS.deck.length} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</span><span class="chip">✅ ${PS.ok}</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${PS.i/PS.deck.length*100}%"></i></div>
-   <div class="qbox">${qx(q,q.q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
+   <div class="qbox">${qq(q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
    <div id="pit">${q.num?'':pracItemsHTML(curP())}</div><div id="pex"></div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost sm" id="pstop">Kết thúc</button><button class="btn pri hide" id="pnext">Câu tiếp →</button></div></div>
    <p class="small muted">Mẹo: bấm phím 1 2 3 4 để chọn, Enter để sang câu.</p>`;
   PS.it=PS.it||{};
@@ -2303,14 +2303,14 @@ function viewExam(v){
   if(ES.done){ const sc=d.reduce((s,q,i)=>s+(qOk(q,ES.ans[i])?1:0),0); const ten=Math.round(sc/d.length*100)/10;
     const p=curP(); if(ES.onDone&&!ES.cbDone){ ES.cbDone=1; try{ ES.onDone(sc,d.length); }catch(e){} } if(!ES.saved){ d.forEach((q,i)=>addProgress(p,q.ch,qOk(q,ES.ans[i]),'prac',q.lv)); logAct(p,'Thi thử',{ch:EXF.chs.map(chName).join(', ')||'Trộn chương',r:String(ten).replace('.',',')+' điểm ('+sc+'/'+d.length+')'}); save(); ES.saved=true; }
     v.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Điểm</div><div class="big">${String(ten).replace('.',',')}<span class="muted" style="font-size:20px">/10</span></div><p>Đúng ${sc}/${d.length} câu</p><button class="btn pri" id="enew">${ES.back?'Về trang Toán':'Làm đề khác'}</button></div>
-    ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${qx(q,q.q)}</div>
+    ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${qq(q)}</div>
      ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${qx(q,o)}</span></div>`).join('')}
      ${ES.ans[i]===null?'<div class="small" style="color:var(--bad)">Bỏ trống</div>':''}<div class="ex">${qx(q,q.ex||'')}</div></div>`).join('')}`;
     $('#enew').onclick=()=>{ const b=ES.back; ES=null; b?go(b):viewExam(v);}; return; }
   const q=d[ES.i];
   v.innerHTML=`<div class="card"><div class="row between"><b id="eclk">⏱</b><button class="btn acc sm" id="esub">Nộp bài</button></div>
    <div class="mgrid" style="margin:10px 0">${d.map((_,i)=>`<button class="${ES.ans[i]!==null&&!(ES.ans[i]&&ES.ans[i].draft)?'done':''} ${i===ES.i?'cur':''}" data-j="${i}">${i+1}</button>`).join('')}</div>
-   <div class="small muted">Câu ${ES.i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qx(q,q.q)}</div>
+   <div class="small muted">Câu ${ES.i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qq(q)}</div>
    ${q.num?`${numInHTML(q,ES.ans[ES.i],false)}<div class="small muted" id="nmsg" style="margin-top:6px"></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${ES.ans[ES.i]===i?'ok':''}" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="eprev" ${ES.i?'':'disabled'}>← Câu trước</button><button class="btn" id="enext" ${ES.i<d.length-1?'':'disabled'}>Câu sau →</button></div></div>`;
   $$('.opt',v).forEach(b=>b.onclick=()=>{ ES.ans[ES.i]=+b.dataset.i; if(ES.i<d.length-1) ES.i++; viewExam(v); });
@@ -2351,7 +2351,7 @@ D. N
 Giải thích: Tần số đo bằng hertz."></textarea>
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="mbadd">Nhập các câu đã dán</button></div></div>
   <div class="card"><div class="row between"><h3 style="margin:0">Danh sách (${DB.myQ.length} câu)</h3><div class="row"><button class="btn sm" id="mexp">📋 Sao chép dữ liệu</button><button class="btn sm" id="mimp">📥 Nhập dữ liệu</button><label class="btn sm ghost">📂 Mở file<input type="file" id="mfile" accept=".json,.txt" class="hide"></label></div></div>
-   <div id="mlist" style="margin-top:10px">${DB.myQ.length?'':'<p class="muted small">Chưa có câu nào.</p>'}${DB.myQ.slice().reverse().map(q=>`<div class="mrow"><div><div class="small muted">${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(Object.assign({mine:true},q))}${q.shared?' <span class="tag">📚 kho lớp'+(q.from?' · '+esc(q.from):'')+'</span>':(q.sentTo&&q.sentTo.length?' <span class="tag l2">⬆️ đã gửi</span>':'')}</div><div>${qx(q,q.q)}</div><div class="small" style="color:var(--ok)">✔ ${esc(q.opts[0])}</div></div><button class="btn sm ghost" data-del="${q.id}">🗑</button></div>`).join('')}</div></div>`;
+   <div id="mlist" style="margin-top:10px">${DB.myQ.length?'':'<p class="muted small">Chưa có câu nào.</p>'}${DB.myQ.slice().reverse().map(q=>`<div class="mrow"><div><div class="small muted">${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(Object.assign({mine:true},q))}${q.shared?' <span class="tag">📚 kho lớp'+(q.from?' · '+esc(q.from):'')+'</span>':(q.sentTo&&q.sentTo.length?' <span class="tag l2">⬆️ đã gửi</span>':'')}</div><div>${qq(q)}</div><div class="small" style="color:var(--ok)">✔ ${esc(q.opts[0])}</div></div><button class="btn sm ghost" data-del="${q.id}">🗑</button></div>`).join('')}</div></div>`;
   bindBankBox('mbank',()=>viewMyQ(v));
   $('#mimpdoc').onclick=()=>{ IMP={text:'',images:[],items:[],src:'khac',defLv:1}; viewImport(v); };
   const base=()=>({ch:$('#mch').value,lv:+$('#mlv').value,src:$('#msrc').value,note:$('#mnote').value.trim()});
@@ -2830,12 +2830,12 @@ function renderMatch(el,m,opts={}){
       <div class="row" style="justify-content:center">${Object.entries(m.delta||{}).map(([s,d])=>`<span class="chip">${seatLabel(m.seats[s])} ELO ${d>=0?'+':''}${d}</span>`).join('')}</div>
       ${(()=>{ const sp=spinEligible(m); return sp.length?`<div class="row" style="justify-content:center;margin-top:12px">${sp.map(pid=>{ const p=DB.profiles.find(x=>x.id===pid); return p?`<button class="btn" style="background:linear-gradient(90deg,#f2b705,#f97316);color:#fff" data-spin="${pid}" ${(m.spun||{})[pid]?'disabled':''}>🎡 ${(m.spun||{})[pid]?'Đã quay':'Quay thưởng'} – ${esc(p.name)}</button>`:''; }).join('')}</div>`:spinNote(m); })()}
       <div class="row" style="justify-content:center;margin-top:12px">${opts.endButtons||''}</div></div>
-      <details style="margin-top:12px"><summary class="small muted">Xem lại ${m.history.length} câu đã đấu</summary>${m.history.map((h,i)=>`<div class="mrow"><div><div class="small muted">Câu ${i+1} · ${chName(h.q.ch)}</div>${qx(h.q,h.q.q)}<div class="small" style="color:var(--ok)">✔ ${qx(h.q,h.q.opts[h.q.ans])}</div><div class="small muted">${qx(h.q,h.q.ex||'')}</div></div><span class="small">${h.winner?'+1 '+esc(m.seats[h.winner].name):'—'}</span></div>`).join('')}</details>`;
+      <details style="margin-top:12px"><summary class="small muted">Xem lại ${m.history.length} câu đã đấu</summary>${m.history.map((h,i)=>`<div class="mrow"><div><div class="small muted">Câu ${i+1} · ${chName(h.q.ch)}</div>${qq(h.q)}<div class="small" style="color:var(--ok)">✔ ${qx(h.q,h.q.opts[h.q.ans])}</div><div class="small muted">${qx(h.q,h.q.ex||'')}</div></div><span class="small">${h.winner?'+1 '+esc(m.seats[h.winner].name):'—'}</span></div>`).join('')}</details>`;
   } else if(q){
     const humans=ids.filter(s=>m.seats[s].kind==='human');
     const rev=m.phase==='rev';
     body=`${m.sudden?'<div class="tag l3" style="margin-bottom:6px">⚡ Câu hỏi phụ – ai đúng trước thắng</div>':''}<div class="timer"><i id="tbar" style="width:100%"></i></div>
-     <div class="small muted">Câu ${m.qi+1} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qx(q,q.q)}</div>
+     <div class="small muted">Câu ${m.qi+1} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qq(q)}</div>
      ${IM?`<div class="small muted" style="margin:6px 0">✍ Tự tính rồi điền số vào ô của mình, bấm Enter (gõ 2,5 hoặc 2.5 đều được).</div>`:`<div class="opts">${q.opts.map((o,i)=>`<div class="opt ${rev&&i===q.ans?'ok':''}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></div>`).join('')}</div>`}
      ${rev?`<div class="ex">${m.winner?`✅ ${seatLabel(m.seats[m.winner])} trả lời đúng trước, +1 cho đội ${m.winner[0]}`:'Không ai trả lời đúng.'} Đáp án <b>${IM?esc(q.opts[q.ans]):'ABCD'[q.ans]}</b>. ${IM?ids.filter(s=>m.ans[s]&&m.ans[s].v).map(s=>`<span class="chip">${esc(m.seats[s].name)}: ${esc(m.ans[s].v)} ${m.ans[s].ok?'✅':'❌'}</span>`).join(' '):''} ${qx(q,q.ex||'')}</div>`:''}
      ${humans.length?`<div class="pads">${humans.map(s=>{ const ks=m.seats[s].keys; const lk=m.ans[s]||rev;
@@ -4165,11 +4165,12 @@ function calcExam(v){
 // ===================== TOÁN: LỘ TRÌNH HK2 LỚP 7 → TUYỂN SINH 10 (ĐỀ SỞ TP.HCM, PTNK) =====================
 // Mỗi câu: [chương, mức, câu hỏi, [đúng, sai, sai, sai], lời giải, {n:[đáp số], l:[nhãn ô]}?]
 // Câu có phần tử thứ 6 làm ở dạng tự điền đáp số + bắt buộc ghi phép tính (dùng chung với đề cương HK1).
-const MATH_TR=[{"id": "m7", "name": "Toán 7 · HK2", "ic": "7️⃣", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i", "t7j", "t7k", "t7b", "t7l", "t7m", "t7n", "t7o", "t7c", "t7d", "t7p", "t7e"]}, {"id": "m8", "name": "Lớp 8", "ic": "8️⃣", "chs": ["t8a", "t8b", "t8c", "t8d", "t8e"]}, {"id": "m9", "name": "Lớp 9", "ic": "9️⃣", "chs": ["t9a", "t9b", "t9c", "t9d", "t9e", "t9f"]}, {"id": "ms", "name": "Đề Sở TP.HCM", "ic": "🏫", "chs": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"]}, {"id": "mp", "name": "PTNK", "ic": "🎓", "chs": ["p1", "p2", "p3", "p4", "p5"]}];
-const MATH_CH={"t7a": {"name": "Tỉ lệ thức · Dạng 1: Lập tỉ lệ thức", "ic": "①", "tip": "Từ ad = bc (a, b, c, d ≠ 0) lập được 4 tỉ lệ thức: a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau.", "tr": "m7"}, "t7f": {"name": "Tỉ lệ thức · Dạng 2: Tìm số hạng chưa biết", "ic": "②", "tip": "Từ a/b = c/d suy ra ad = bc, nên a = bc/d, d = bc/a… Khi ẩn xuất hiện ở cả hai mẫu, tích chéo có thể ra bình phương: (x + p)² = m² cho hai nghiệm.", "tr": "m7"}, "t7g": {"name": "Tỉ lệ thức · Dạng 3: Tìm x, y, z (dãy tỉ số bằng nhau)", "ic": "③", "tip": "Có tổng/hiệu: x/a = y/b = z/c = (mx ± ny ± pz)/(ma ± nb ± pc). Có tích hoặc bình phương: đặt tỉ số chung bằng k (x = ak, y = bk…). Có ax = by = cz: chia cho BCNN(a, b, c).", "tr": "m7"}, "t7h": {"name": "Tỉ lệ thức · Dạng 4: Chia theo tỉ lệ, toán thực tế", "ic": "④", "tip": "Gọi ẩn, đặt điều kiện; lập dãy tỉ số từ đề (tỉ lệ thuận: x/a = y/b; tỉ lệ nghịch: ax = by); dùng tổng, hiệu đã biết để tìm tỉ số chung; đối chiếu điều kiện rồi kết luận.", "tr": "m7"}, "t7i": {"name": "Tỉ lệ thức · Dạng 5: Chứng minh tỉ lệ thức", "ic": "⑤", "tip": "Đặt a/b = c/d = k thì a = bk, c = dk. Thay vào hai vế, rút gọn: nếu hai vế ra cùng một biểu thức của k thì tỉ lệ thức đúng.", "tr": "m7"}, "t7j": {"name": "Đại lượng tỉ lệ thuận", "ic": "📈", "tip": "y tỉ lệ thuận với x khi y = kx (k ≠ 0): tỉ số y/x luôn bằng k. Khi đó x tỉ lệ thuận với y theo hệ số 1/k. Bài toán: tìm k từ một cặp giá trị rồi tính giá trị còn lại.", "tr": "m7"}, "t7k": {"name": "Đại lượng tỉ lệ nghịch", "ic": "📉", "tip": "y tỉ lệ nghịch với x khi y = a/x (a ≠ 0): tích x · y luôn bằng a. Bài toán: tích không đổi (số người × số ngày, vận tốc × thời gian); chia tỉ lệ nghịch thì đưa về ax = by = cz.", "tr": "m7"}, "t7b": {"name": "Biểu thức đại số, giá trị của biểu thức", "ic": "✖️", "tip": "Viết biểu thức từ lời: đọc kĩ thứ tự phép tính (tổng của bình phương khác bình phương của tổng). Tính giá trị: thay số vào, số âm đặt trong ngoặc, tính lũy thừa trước rồi nhân, chia, cộng, trừ.", "tr": "m7"}, "t7l": {"name": "Đa thức một biến: thu gọn, bậc, hệ số", "ic": "🧮", "tip": "Thu gọn: cộng các hạng tử cùng lũy thừa của x, rồi sắp xếp theo lũy thừa giảm. Bậc = số mũ lớn nhất (sau khi thu gọn); hệ số cao nhất = hệ số của hạng tử đó; hệ số tự do = hạng tử không chứa x.", "tr": "m7"}, "t7m": {"name": "Cộng, trừ đa thức một biến", "ic": "➕", "tip": "Đặt các hạng tử cùng bậc thẳng cột rồi cộng (trừ) hệ số. Khi trừ, đổi dấu TẤT CẢ hạng tử của đa thức trừ. Tìm đa thức chưa biết: chuyển vế như với số.", "tr": "m7"}, "t7n": {"name": "Nhân, chia đa thức một biến", "ic": "✳️", "tip": "Nhân: nhân mỗi hạng tử của đa thức này với mỗi hạng tử của đa thức kia (cộng số mũ), rồi thu gọn. Chia: đặt tính như chia số; số dư khi chia P(x) cho x − a bằng P(a).", "tr": "m7"}, "t7o": {"name": "Nghiệm của đa thức một biến", "ic": "🎯", "tip": "a là nghiệm của P(x) khi P(a) = 0. Đa thức bậc nhất ax + b có nghiệm x = −b/a. Viết được thành tích thì cho từng nhân tử bằng 0. Biểu thức luôn dương (như x² + 1) thì vô nghiệm.", "tr": "m7"}, "t7c": {"name": "Biến cố & xác suất", "ic": "🎲", "tip": "Biến cố chắc chắn có xác suất 1, không thể có xác suất 0, ngẫu nhiên nằm giữa 0 và 1. Khi các kết quả khả năng như nhau: xác suất = số kết quả thuận lợi : tổng số kết quả.", "tr": "m7"}, "t7d": {"name": "Tam giác: góc – cạnh, đường vuông góc – đường xiên, bất đẳng thức tam giác", "ic": "📐", "tip": "Góc đối diện cạnh lớn hơn thì lớn hơn (và ngược lại). Đường vuông góc ngắn hơn đường xiên; đường xiên có hình chiếu lớn hơn thì lớn hơn. Mỗi cạnh nhỏ hơn tổng và lớn hơn hiệu hai cạnh kia.", "tr": "m7"}, "t7p": {"name": "Tam giác: các đường đồng quy", "ic": "🔺", "tip": "Trung tuyến → trọng tâm G, AG = 2/3 AM. Phân giác → điểm cách đều ba cạnh. Trung trực → điểm cách đều ba đỉnh. Đường cao → trực tâm H; tam giác nhọn có ∠BHC = 180° − ∠A. Tam giác cân: trung tuyến ứng với đáy cũng là đường cao, phân giác, trung trực.", "tr": "m7"}, "t7e": {"name": "Hình khối trong thực tiễn", "ic": "🧊", "tip": "Hộp chữ nhật: V = a · b · c, Sxq = 2(a + b) · c. Lập phương: V = a³, Stp = 6a². Lăng trụ đứng: V = S đáy · h, Sxq = chu vi đáy · h. Đổi 1 m³ = 1000 lít.", "tr": "m7"}, "t8a": {"name": "Đa thức, hằng đẳng thức, nhân tử", "ic": "🧮", "tip": "", "tr": "m8"}, "t8b": {"name": "Phân thức đại số", "ic": "➗", "tip": "", "tr": "m8"}, "t8c": {"name": "Phương trình & hàm số bậc nhất", "ic": "📈", "tip": "", "tr": "m8"}, "t8d": {"name": "Pythagore, tứ giác, Thales, đồng dạng", "ic": "📐", "tip": "", "tr": "m8"}, "t8e": {"name": "Dữ liệu & xác suất", "ic": "📊", "tip": "", "tr": "m8"}, "t9a": {"name": "Hệ phương trình & bất phương trình", "ic": "⚖️", "tip": "", "tr": "m9"}, "t9b": {"name": "Căn thức", "ic": "√", "tip": "", "tr": "m9"}, "t9c": {"name": "Hàm số y = ax², PT bậc hai, Viète", "ic": "📉", "tip": "", "tr": "m9"}, "t9d": {"name": "Tỉ số lượng giác & hệ thức lượng", "ic": "📏", "tip": "", "tr": "m9"}, "t9e": {"name": "Đường tròn", "ic": "⭕", "tip": "", "tr": "m9"}, "t9f": {"name": "Hình trụ, nón, cầu & thống kê", "ic": "🥫", "tip": "", "tr": "m9"}, "s1": {"name": "Bài 1 · Hàm số y = ax²", "ic": "📉", "tip": "", "tr": "ms"}, "s2": {"name": "Bài 2 · PT bậc hai & Viète", "ic": "🔢", "tip": "", "tr": "ms"}, "s3": {"name": "Bài 3 · Xác suất, thống kê thực tế", "ic": "🎲", "tip": "", "tr": "ms"}, "s4": {"name": "Bài 4 · Toán thực tế với biểu thức", "ic": "💰", "tip": "", "tr": "ms"}, "s5": {"name": "Bài 5 · Hình học thực tế", "ic": "🥫", "tip": "", "tr": "ms"}, "s6": {"name": "Bài 6 · PT, hệ PT, BPT thực tế", "ic": "⚖️", "tip": "", "tr": "ms"}, "s7": {"name": "Bài 7 · Hình học phẳng, đường tròn", "ic": "⭕", "tip": "", "tr": "ms"}, "p1": {"name": "Đại số: biến đổi, PT, hệ, Viète", "ic": "🧮", "tip": "", "tr": "mp"}, "p2": {"name": "Bất đẳng thức & cực trị", "ic": "📈", "tip": "", "tr": "mp"}, "p3": {"name": "Số học", "ic": "🔢", "tip": "", "tr": "mp"}, "p4": {"name": "Tổ hợp: Dirichlet, đếm", "ic": "🧩", "tip": "", "tr": "mp"}, "p5": {"name": "Hình học nâng cao", "ic": "⭕", "tip": "", "tr": "mp"}, "x1": {"name": "Câu nối ① Đại số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x2": {"name": "Câu nối ② Tỉ số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x3": {"name": "Câu nối ③ Hàm số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x4": {"name": "Câu nối ④ Phương trình 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x5": {"name": "Câu nối ⑤ Hình phẳng 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x6": {"name": "Câu nối ⑥ Hình khối 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x7": {"name": "Câu nối ⑦ Xác suất 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}};
-const MATH_MACH=[{"id": "k1", "no": "①", "name": "Đại số, biến đổi", "chs": ["t7b", "t7l", "t7m", "t7n", "t7o", "t8a", "t8b", "t9b", "t9c", "s2", "x1", "p1", "p2", "p3"], "core": "Biến đổi tương đương: viết một biểu thức thành dạng khác bằng nó để dễ tính, dễ giải.", "g": ["Lớp 7: biểu thức đại số, đa thức một biến, nghiệm của đa thức.", "Lớp 8: hằng đẳng thức, phân tích nhân tử, phân thức.", "Lớp 9: căn thức, phương trình bậc hai, Viète (Bài 2 đề Sở)."], "ex": "x² − 4: lớp 7 tìm nghiệm ±2; lớp 8 viết (x − 2)(x + 2); lớp 9 giải x² = 4 và dùng Viète cho phương trình bậc hai."}, {"id": "k2", "no": "②", "name": "Tỉ số, tỉ lệ", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i", "t8d", "t9d", "x2"], "core": "So sánh hai đại lượng bằng tỉ số; khi nhiều tỉ số bằng nhau thì đặt chung bằng k.", "g": ["Lớp 7: tỉ lệ thức, dãy tỉ số bằng nhau, chia theo tỉ lệ.", "Lớp 8: định lí Thales, tam giác đồng dạng (các cạnh tỉ lệ).", "Lớp 9: tỉ số lượng giác sin, cos, tan; hệ thức lượng trong tam giác vuông."], "ex": "DE ∥ BC thì AD/AB = DE/BC (lớp 8) là một tỉ lệ thức (lớp 7); tan B = AC/AB (lớp 9) cũng là một tỉ số giữa hai cạnh."}, {"id": "k3", "no": "③", "name": "Hàm số", "chs": ["t7j", "t7k", "t8c", "s1", "x3"], "core": "Một đại lượng thay đổi theo đại lượng kia; mỗi x cho đúng một y, vẽ được thành đồ thị.", "g": ["Lớp 7: đại lượng tỉ lệ thuận y = kx, tỉ lệ nghịch y = a/x (học trong Tỉ lệ thức · Dạng 4).", "Lớp 8: hàm số bậc nhất y = ax + b, hệ số góc, đồ thị là đường thẳng.", "Lớp 9: hàm số y = ax², parabol, giao điểm parabol và đường thẳng (Bài 1 đề Sở)."], "ex": "Tiền taxi y = 10x + 12 là hàm bậc nhất; tìm giao điểm của y = x² và y = 2x + 3 là giải phương trình bậc hai x² − 2x − 3 = 0."}, {"id": "k4", "no": "④", "name": "Phương trình, toán thực tế", "chs": ["t9a", "s4", "s6", "x4"], "core": "Gọi ẩn và đặt điều kiện → lập phương trình (hệ phương trình) → giải → đối chiếu điều kiện, trả lời.", "g": ["Lớp 7: tìm x trong tỉ lệ thức, bài toán chia theo tỉ lệ.", "Lớp 8: phương trình bậc nhất, giải bài toán bằng cách lập phương trình.", "Lớp 9: hệ phương trình, bất phương trình, phương trình bậc hai thực tế (Bài 4, 6 đề Sở)."], "ex": "\"Chia 180 kg theo tỉ lệ 4 : 5\" (lớp 7) và \"tổng 40, hiệu 8\" (hệ phương trình lớp 9) đều theo đúng 4 bước gọi ẩn – lập – giải – kết luận."}, {"id": "k5", "no": "⑤", "name": "Hình học phẳng", "chs": ["t7d", "t7p", "t9e", "s7", "x5", "p5"], "core": "Chứng minh qua tam giác: tam giác bằng nhau, đồng dạng, vuông; góc và cạnh liên hệ với nhau.", "g": ["Lớp 7: tam giác bằng nhau, quan hệ cạnh – góc, các đường đồng quy trong tam giác.", "Lớp 8: tứ giác, định lí Pythagore (luyện ở mạch ② và trong chặng Lớp 8).", "Lớp 9: đường tròn, góc nội tiếp, tứ giác nội tiếp, tiếp tuyến (Bài 7 đề Sở)."], "ex": "Tiếp tuyến vuông góc bán kính (lớp 9) tạo tam giác vuông, nên tính độ dài tiếp tuyến bằng Pythagore (lớp 8)."}, {"id": "k6", "no": "⑥", "name": "Hình khối", "chs": ["t7e", "t9f", "s5", "x6"], "core": "Hình thẳng đứng: V = S đáy × h; hình nhọn (chóp, nón): V = 1/3 S đáy × h.", "g": ["Lớp 7: hình hộp chữ nhật, lập phương, lăng trụ đứng.", "Lớp 8: hình chóp tam giác đều, tứ giác đều.", "Lớp 9: hình trụ, hình nón, hình cầu (Bài 5 đề Sở)."], "ex": "Lăng trụ ↔ hình chóp, hình trụ ↔ hình nón: cùng đáy, cùng chiều cao thì thể tích hình nhọn bằng 1/3."}, {"id": "k7", "no": "⑦", "name": "Thống kê, xác suất", "chs": ["t7c", "t8e", "s3", "x7", "p4"], "core": "Đếm khả năng: xác suất = số kết quả thuận lợi : số kết quả có thể (khi các kết quả như nhau).", "g": ["Lớp 7: biến cố chắc chắn, không thể, ngẫu nhiên; xác suất đơn giản.", "Lớp 8: xác suất thực nghiệm, thu thập và biểu diễn dữ liệu.", "Lớp 9: tần số, tần số tương đối, không gian mẫu (Bài 3 đề Sở)."], "ex": "Gieo hai đồng xu: liệt kê không gian mẫu {NN, NS, SN, SS} (lớp 9) rồi đếm như lớp 7: P(hai mặt ngửa) = 1/4."}];
+const MATH_TR=[{"id": "m7", "name": "Toán 7 · HK2", "ic": "7️⃣", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i", "t7j", "t7k", "t7b", "t7l", "t7m", "t7n", "t7o", "t7c", "t7d", "t7p", "h7a", "h7b", "h7c", "t7e"]}, {"id": "m8", "name": "Lớp 8", "ic": "8️⃣", "chs": ["t8a", "t8b", "t8c", "t8d", "t8e"]}, {"id": "m9", "name": "Lớp 9", "ic": "9️⃣", "chs": ["t9a", "t9b", "t9c", "t9d", "t9e", "t9f"]}, {"id": "ms", "name": "Đề Sở TP.HCM", "ic": "🏫", "chs": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"]}, {"id": "mp", "name": "PTNK", "ic": "🎓", "chs": ["p1", "p2", "p3", "p4", "p5"]}];
+const MATH_CH={"t7a": {"name": "Tỉ lệ thức · Dạng 1: Lập tỉ lệ thức", "ic": "①", "tip": "Từ ad = bc (a, b, c, d ≠ 0) lập được 4 tỉ lệ thức: a/b = c/d, a/c = b/d, d/b = c/a, d/c = b/a. Hai tỉ số lập thành tỉ lệ thức khi chúng bằng nhau.", "tr": "m7"}, "t7f": {"name": "Tỉ lệ thức · Dạng 2: Tìm số hạng chưa biết", "ic": "②", "tip": "Từ a/b = c/d suy ra ad = bc, nên a = bc/d, d = bc/a… Khi ẩn xuất hiện ở cả hai mẫu, tích chéo có thể ra bình phương: (x + p)² = m² cho hai nghiệm.", "tr": "m7"}, "t7g": {"name": "Tỉ lệ thức · Dạng 3: Tìm x, y, z (dãy tỉ số bằng nhau)", "ic": "③", "tip": "Có tổng/hiệu: x/a = y/b = z/c = (mx ± ny ± pz)/(ma ± nb ± pc). Có tích hoặc bình phương: đặt tỉ số chung bằng k (x = ak, y = bk…). Có ax = by = cz: chia cho BCNN(a, b, c).", "tr": "m7"}, "t7h": {"name": "Tỉ lệ thức · Dạng 4: Chia theo tỉ lệ, toán thực tế", "ic": "④", "tip": "Gọi ẩn, đặt điều kiện; lập dãy tỉ số từ đề (tỉ lệ thuận: x/a = y/b; tỉ lệ nghịch: ax = by); dùng tổng, hiệu đã biết để tìm tỉ số chung; đối chiếu điều kiện rồi kết luận.", "tr": "m7"}, "t7i": {"name": "Tỉ lệ thức · Dạng 5: Chứng minh tỉ lệ thức", "ic": "⑤", "tip": "Đặt a/b = c/d = k thì a = bk, c = dk. Thay vào hai vế, rút gọn: nếu hai vế ra cùng một biểu thức của k thì tỉ lệ thức đúng.", "tr": "m7"}, "t7j": {"name": "Đại lượng tỉ lệ thuận", "ic": "📈", "tip": "y tỉ lệ thuận với x khi y = kx (k ≠ 0): tỉ số y/x luôn bằng k. Khi đó x tỉ lệ thuận với y theo hệ số 1/k. Bài toán: tìm k từ một cặp giá trị rồi tính giá trị còn lại.", "tr": "m7"}, "t7k": {"name": "Đại lượng tỉ lệ nghịch", "ic": "📉", "tip": "y tỉ lệ nghịch với x khi y = a/x (a ≠ 0): tích x · y luôn bằng a. Bài toán: tích không đổi (số người × số ngày, vận tốc × thời gian); chia tỉ lệ nghịch thì đưa về ax = by = cz.", "tr": "m7"}, "t7b": {"name": "Biểu thức đại số, giá trị của biểu thức", "ic": "✖️", "tip": "Viết biểu thức từ lời: đọc kĩ thứ tự phép tính (tổng của bình phương khác bình phương của tổng). Tính giá trị: thay số vào, số âm đặt trong ngoặc, tính lũy thừa trước rồi nhân, chia, cộng, trừ.", "tr": "m7"}, "t7l": {"name": "Đa thức một biến: thu gọn, bậc, hệ số", "ic": "🧮", "tip": "Thu gọn: cộng các hạng tử cùng lũy thừa của x, rồi sắp xếp theo lũy thừa giảm. Bậc = số mũ lớn nhất (sau khi thu gọn); hệ số cao nhất = hệ số của hạng tử đó; hệ số tự do = hạng tử không chứa x.", "tr": "m7"}, "t7m": {"name": "Cộng, trừ đa thức một biến", "ic": "➕", "tip": "Đặt các hạng tử cùng bậc thẳng cột rồi cộng (trừ) hệ số. Khi trừ, đổi dấu TẤT CẢ hạng tử của đa thức trừ. Tìm đa thức chưa biết: chuyển vế như với số.", "tr": "m7"}, "t7n": {"name": "Nhân, chia đa thức một biến", "ic": "✳️", "tip": "Nhân: nhân mỗi hạng tử của đa thức này với mỗi hạng tử của đa thức kia (cộng số mũ), rồi thu gọn. Chia: đặt tính như chia số; số dư khi chia P(x) cho x − a bằng P(a).", "tr": "m7"}, "t7o": {"name": "Nghiệm của đa thức một biến", "ic": "🎯", "tip": "a là nghiệm của P(x) khi P(a) = 0. Đa thức bậc nhất ax + b có nghiệm x = −b/a. Viết được thành tích thì cho từng nhân tử bằng 0. Biểu thức luôn dương (như x² + 1) thì vô nghiệm.", "tr": "m7"}, "t7c": {"name": "Biến cố & xác suất", "ic": "🎲", "tip": "Biến cố chắc chắn có xác suất 1, không thể có xác suất 0, ngẫu nhiên nằm giữa 0 và 1. Khi các kết quả khả năng như nhau: xác suất = số kết quả thuận lợi : tổng số kết quả.", "tr": "m7"}, "t7d": {"name": "Tam giác: góc – cạnh, đường vuông góc – đường xiên, bất đẳng thức tam giác", "ic": "📐", "tip": "Góc đối diện cạnh lớn hơn thì lớn hơn (và ngược lại). Đường vuông góc ngắn hơn đường xiên; đường xiên có hình chiếu lớn hơn thì lớn hơn. Mỗi cạnh nhỏ hơn tổng và lớn hơn hiệu hai cạnh kia.", "tr": "m7"}, "t7p": {"name": "Tam giác: các đường đồng quy", "ic": "🔺", "tip": "Trung tuyến → trọng tâm G, AG = 2/3 AM. Phân giác → điểm cách đều ba cạnh. Trung trực → điểm cách đều ba đỉnh. Đường cao → trực tâm H; tam giác nhọn có ∠BHC = 180° − ∠A. Tam giác cân: trung tuyến ứng với đáy cũng là đường cao, phân giác, trung trực.", "tr": "m7"}, "h7a": {"name": "Chứng minh hình · Tam giác bằng nhau, tam giác cân", "ic": "✍️", "tip": "Trình bày 3 bước: “Xét ΔABC và ΔDEF có: … (lí do từng cặp)” → “Do đó ΔABC = ΔDEF (trường hợp …)” → “Suy ra … (cạnh, góc tương ứng)”. Muốn chứng minh hai đoạn hoặc hai góc bằng nhau, hãy tìm hai tam giác chứa chúng.", "tr": "m7"}, "h7b": {"name": "Chứng minh hình · Đường đồng quy, trung trực, phân giác", "ic": "✍️", "tip": "Nhận ra điểm đặc biệt: giao hai trung tuyến là trọng tâm (chia 2 : 1), giao hai đường cao là trực tâm (đường thứ ba cũng vuông góc), giao hai phân giác cách đều ba cạnh, giao hai trung trực cách đều ba đỉnh. Kéo dài trung tuyến gấp đôi để tạo tam giác bằng nhau.", "tr": "m7"}, "h7c": {"name": "Chứng minh hình · Bài tổng hợp kiểu đề thi", "ic": "🏆", "tip": "Ý a thường là tam giác bằng nhau hoặc tam giác cân; ý b dùng kết quả ý a; ý c cần nhìn ra trực tâm, trung trực hoặc vẽ thêm hình. Ghi rõ lí do từng bước vì đề thi chấm theo bước.", "tr": "m7"}, "t7e": {"name": "Hình khối trong thực tiễn", "ic": "🧊", "tip": "Hộp chữ nhật: V = a · b · c, Sxq = 2(a + b) · c. Lập phương: V = a³, Stp = 6a². Lăng trụ đứng: V = S đáy · h, Sxq = chu vi đáy · h. Đổi 1 m³ = 1000 lít.", "tr": "m7"}, "t8a": {"name": "Đa thức, hằng đẳng thức, nhân tử", "ic": "🧮", "tip": "", "tr": "m8"}, "t8b": {"name": "Phân thức đại số", "ic": "➗", "tip": "", "tr": "m8"}, "t8c": {"name": "Phương trình & hàm số bậc nhất", "ic": "📈", "tip": "", "tr": "m8"}, "t8d": {"name": "Pythagore, tứ giác, Thales, đồng dạng", "ic": "📐", "tip": "", "tr": "m8"}, "t8e": {"name": "Dữ liệu & xác suất", "ic": "📊", "tip": "", "tr": "m8"}, "t9a": {"name": "Hệ phương trình & bất phương trình", "ic": "⚖️", "tip": "", "tr": "m9"}, "t9b": {"name": "Căn thức", "ic": "√", "tip": "", "tr": "m9"}, "t9c": {"name": "Hàm số y = ax², PT bậc hai, Viète", "ic": "📉", "tip": "", "tr": "m9"}, "t9d": {"name": "Tỉ số lượng giác & hệ thức lượng", "ic": "📏", "tip": "", "tr": "m9"}, "t9e": {"name": "Đường tròn", "ic": "⭕", "tip": "", "tr": "m9"}, "t9f": {"name": "Hình trụ, nón, cầu & thống kê", "ic": "🥫", "tip": "", "tr": "m9"}, "s1": {"name": "Bài 1 · Hàm số y = ax²", "ic": "📉", "tip": "", "tr": "ms"}, "s2": {"name": "Bài 2 · PT bậc hai & Viète", "ic": "🔢", "tip": "", "tr": "ms"}, "s3": {"name": "Bài 3 · Xác suất, thống kê thực tế", "ic": "🎲", "tip": "", "tr": "ms"}, "s4": {"name": "Bài 4 · Toán thực tế với biểu thức", "ic": "💰", "tip": "", "tr": "ms"}, "s5": {"name": "Bài 5 · Hình học thực tế", "ic": "🥫", "tip": "", "tr": "ms"}, "s6": {"name": "Bài 6 · PT, hệ PT, BPT thực tế", "ic": "⚖️", "tip": "", "tr": "ms"}, "s7": {"name": "Bài 7 · Hình học phẳng, đường tròn", "ic": "⭕", "tip": "", "tr": "ms"}, "p1": {"name": "Đại số: biến đổi, PT, hệ, Viète", "ic": "🧮", "tip": "", "tr": "mp"}, "p2": {"name": "Bất đẳng thức & cực trị", "ic": "📈", "tip": "", "tr": "mp"}, "p3": {"name": "Số học", "ic": "🔢", "tip": "", "tr": "mp"}, "p4": {"name": "Tổ hợp: Dirichlet, đếm", "ic": "🧩", "tip": "", "tr": "mp"}, "p5": {"name": "Hình học nâng cao", "ic": "⭕", "tip": "", "tr": "mp"}, "x1": {"name": "Câu nối ① Đại số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x2": {"name": "Câu nối ② Tỉ số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x3": {"name": "Câu nối ③ Hàm số 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x4": {"name": "Câu nối ④ Phương trình 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x5": {"name": "Câu nối ⑤ Hình phẳng 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x6": {"name": "Câu nối ⑥ Hình khối 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}, "x7": {"name": "Câu nối ⑦ Xác suất 7 → 8 → 9", "ic": "🔗", "tip": "Bài dùng kiến thức của nhiều lớp trong cùng một mạch. Nhận ra bài thuộc phần nào của lớp 7, 8, 9 rồi nối các bước lại.", "tr": "mx"}};
+const MATH_MACH=[{"id": "k1", "no": "①", "name": "Đại số, biến đổi", "chs": ["t7b", "t7l", "t7m", "t7n", "t7o", "t8a", "t8b", "t9b", "t9c", "s2", "x1", "p1", "p2", "p3"], "core": "Biến đổi tương đương: viết một biểu thức thành dạng khác bằng nó để dễ tính, dễ giải.", "g": ["Lớp 7: biểu thức đại số, đa thức một biến, nghiệm của đa thức.", "Lớp 8: hằng đẳng thức, phân tích nhân tử, phân thức.", "Lớp 9: căn thức, phương trình bậc hai, Viète (Bài 2 đề Sở)."], "ex": "x² − 4: lớp 7 tìm nghiệm ±2; lớp 8 viết (x − 2)(x + 2); lớp 9 giải x² = 4 và dùng Viète cho phương trình bậc hai."}, {"id": "k2", "no": "②", "name": "Tỉ số, tỉ lệ", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i", "t8d", "t9d", "x2"], "core": "So sánh hai đại lượng bằng tỉ số; khi nhiều tỉ số bằng nhau thì đặt chung bằng k.", "g": ["Lớp 7: tỉ lệ thức, dãy tỉ số bằng nhau, chia theo tỉ lệ.", "Lớp 8: định lí Thales, tam giác đồng dạng (các cạnh tỉ lệ).", "Lớp 9: tỉ số lượng giác sin, cos, tan; hệ thức lượng trong tam giác vuông."], "ex": "DE ∥ BC thì AD/AB = DE/BC (lớp 8) là một tỉ lệ thức (lớp 7); tan B = AC/AB (lớp 9) cũng là một tỉ số giữa hai cạnh."}, {"id": "k3", "no": "③", "name": "Hàm số", "chs": ["t7j", "t7k", "t8c", "s1", "x3"], "core": "Một đại lượng thay đổi theo đại lượng kia; mỗi x cho đúng một y, vẽ được thành đồ thị.", "g": ["Lớp 7: đại lượng tỉ lệ thuận y = kx, tỉ lệ nghịch y = a/x (học trong Tỉ lệ thức · Dạng 4).", "Lớp 8: hàm số bậc nhất y = ax + b, hệ số góc, đồ thị là đường thẳng.", "Lớp 9: hàm số y = ax², parabol, giao điểm parabol và đường thẳng (Bài 1 đề Sở)."], "ex": "Tiền taxi y = 10x + 12 là hàm bậc nhất; tìm giao điểm của y = x² và y = 2x + 3 là giải phương trình bậc hai x² − 2x − 3 = 0."}, {"id": "k4", "no": "④", "name": "Phương trình, toán thực tế", "chs": ["t9a", "s4", "s6", "x4"], "core": "Gọi ẩn và đặt điều kiện → lập phương trình (hệ phương trình) → giải → đối chiếu điều kiện, trả lời.", "g": ["Lớp 7: tìm x trong tỉ lệ thức, bài toán chia theo tỉ lệ.", "Lớp 8: phương trình bậc nhất, giải bài toán bằng cách lập phương trình.", "Lớp 9: hệ phương trình, bất phương trình, phương trình bậc hai thực tế (Bài 4, 6 đề Sở)."], "ex": "\"Chia 180 kg theo tỉ lệ 4 : 5\" (lớp 7) và \"tổng 40, hiệu 8\" (hệ phương trình lớp 9) đều theo đúng 4 bước gọi ẩn – lập – giải – kết luận."}, {"id": "k5", "no": "⑤", "name": "Hình học phẳng", "chs": ["t7d", "t7p", "h7a", "h7b", "h7c", "t9e", "s7", "x5", "p5"], "core": "Chứng minh qua tam giác: tam giác bằng nhau, đồng dạng, vuông; góc và cạnh liên hệ với nhau.", "g": ["Lớp 7: tam giác bằng nhau, quan hệ cạnh – góc, các đường đồng quy trong tam giác.", "Lớp 8: tứ giác, định lí Pythagore (luyện ở mạch ② và trong chặng Lớp 8).", "Lớp 9: đường tròn, góc nội tiếp, tứ giác nội tiếp, tiếp tuyến (Bài 7 đề Sở)."], "ex": "Tiếp tuyến vuông góc bán kính (lớp 9) tạo tam giác vuông, nên tính độ dài tiếp tuyến bằng Pythagore (lớp 8)."}, {"id": "k6", "no": "⑥", "name": "Hình khối", "chs": ["t7e", "t9f", "s5", "x6"], "core": "Hình thẳng đứng: V = S đáy × h; hình nhọn (chóp, nón): V = 1/3 S đáy × h.", "g": ["Lớp 7: hình hộp chữ nhật, lập phương, lăng trụ đứng.", "Lớp 8: hình chóp tam giác đều, tứ giác đều.", "Lớp 9: hình trụ, hình nón, hình cầu (Bài 5 đề Sở)."], "ex": "Lăng trụ ↔ hình chóp, hình trụ ↔ hình nón: cùng đáy, cùng chiều cao thì thể tích hình nhọn bằng 1/3."}, {"id": "k7", "no": "⑦", "name": "Thống kê, xác suất", "chs": ["t7c", "t8e", "s3", "x7", "p4"], "core": "Đếm khả năng: xác suất = số kết quả thuận lợi : số kết quả có thể (khi các kết quả như nhau).", "g": ["Lớp 7: biến cố chắc chắn, không thể, ngẫu nhiên; xác suất đơn giản.", "Lớp 8: xác suất thực nghiệm, thu thập và biểu diễn dữ liệu.", "Lớp 9: tần số, tần số tương đối, không gian mẫu (Bài 3 đề Sở)."], "ex": "Gieo hai đồng xu: liệt kê không gian mẫu {NN, NS, SN, SS} (lớp 9) rồi đếm như lớp 7: P(hai mặt ngửa) = 1/4."}];
+const MATH_PROOF=[{"id": "A1", "grp": "A", "lv": 2, "title": "Tam giác cân và trung điểm cạnh đáy", "de": ["Cho tam giác ABC cân tại A, M là trung điểm của BC.", "a) Chứng minh ΔABM = ΔACM.", "b) Chứng minh AM ⊥ BC.", "c) Kẻ MH ⊥ AB (H ∈ AB), MK ⊥ AC (K ∈ AC). Chứng minh MH = MK."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 188\" width=\"260\" height=\"188\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"130.0\" y1=\"22.0\" x2=\"22.0\" y2=\"166.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"166.0\" x2=\"238.0\" y2=\"166.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"166.0\" x2=\"130.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"22.0\" x2=\"130.0\" y2=\"166.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"166.0\" x2=\"60.9\" y2=\"114.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"166.0\" x2=\"199.1\" y2=\"114.2\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"130.0,159.0 137.0,159.0 137.0,166.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"66.5,118.4 70.7,112.8 65.1,108.6\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"193.5,118.4 189.3,112.8 194.9,108.6\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"79.2\" y1=\"96.4\" x2=\"72.8\" y2=\"91.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"187.2\" y1=\"91.6\" x2=\"180.8\" y2=\"96.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"74.2\" y1=\"162.0\" x2=\"74.2\" y2=\"170.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"77.8\" y1=\"162.0\" x2=\"77.8\" y2=\"170.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"182.2\" y1=\"162.0\" x2=\"182.2\" y2=\"170.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"185.8\" y1=\"162.0\" x2=\"185.8\" y2=\"170.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"130.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"130.0\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"166.0\" r=\"1.8\" fill=\"#222\"/><text x=\"11.7\" y=\"173.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"166.0\" r=\"1.8\" fill=\"#222\"/><text x=\"248.3\" y=\"173.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"130.0\" cy=\"166.0\" r=\"1.8\" fill=\"#222\"/><text x=\"130.0\" y=\"181.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"60.9\" cy=\"114.2\" r=\"1.8\" fill=\"#222\"/><text x=\"50.0\" y=\"116.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"199.1\" cy=\"114.2\" r=\"1.8\" fill=\"#222\"/><text x=\"210.0\" y=\"116.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text></svg>", "sol": [["a", ["Xét ΔABM và ΔACM có:", "AB = AC (ΔABC cân tại A)", "MB = MC (M là trung điểm BC)", "AM là cạnh chung", "Do đó ΔABM = ΔACM (c.c.c)."]], ["b", ["Từ câu a: ∠AMB = ∠AMC (hai góc tương ứng).", "Mà ∠AMB + ∠AMC = 180° (hai góc kề bù)", "nên ∠AMB = ∠AMC = 90°, tức AM ⊥ BC."]], ["c", ["Xét ΔMHB vuông tại H và ΔMKC vuông tại K có:", "MB = MC (giả thiết)", "∠B = ∠C (ΔABC cân tại A)", "Do đó ΔMHB = ΔMKC (cạnh huyền – góc nhọn), suy ra MH = MK."]]], "ext": "Lớp 8 (định lí Pythagore): nếu AB = 10 cm, BC = 12 cm thì BM = 6 cm, AM² = AB² − BM² = 100 − 36 = 64, nên AM = 8 cm."}, {"id": "A2", "grp": "A", "lv": 2, "title": "Tia phân giác và điểm lấy trên cạnh", "de": ["Cho tam giác ABC có AB < AC. Tia phân giác của góc A cắt BC tại D. Trên cạnh AC lấy điểm E sao cho AE = AB.", "a) Chứng minh ΔABD = ΔAED.", "b) Chứng minh DB = DE.", "c) Gọi I là giao điểm của AD và BE. Chứng minh AD ⊥ BE và I là trung điểm của BE."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 152\" width=\"260\" height=\"152\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"94.0\" y1=\"22.0\" x2=\"22.0\" y2=\"130.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"130.0\" x2=\"238.0\" y2=\"130.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"130.0\" x2=\"94.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"94.0\" y1=\"22.0\" x2=\"112.5\" y2=\"130.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"112.5\" y1=\"130.0\" x2=\"197.8\" y2=\"99.9\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"130.0\" x2=\"197.8\" y2=\"99.9\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"108.7,108.0 115.6,106.9 116.8,113.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"61.3\" y1=\"78.2\" x2=\"54.7\" y2=\"73.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"148.3\" y1=\"57.7\" x2=\"143.5\" y2=\"64.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"94.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"89.7\" y=\"15.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"130.0\" r=\"1.8\" fill=\"#222\"/><text x=\"11.3\" y=\"136.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"130.0\" r=\"1.8\" fill=\"#222\"/><text x=\"248.7\" y=\"136.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"112.5\" cy=\"130.0\" r=\"1.8\" fill=\"#222\"/><text x=\"106.5\" y=\"143.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"197.8\" cy=\"99.9\" r=\"1.8\" fill=\"#222\"/><text x=\"208.8\" y=\"103.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"109.9\" cy=\"114.9\" r=\"1.8\" fill=\"#222\"/><text x=\"100.3\" y=\"124.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">I</text></svg>", "sol": [["a", ["Xét ΔABD và ΔAED có:", "AB = AE (giả thiết)", "∠BAD = ∠EAD (AD là tia phân giác góc A)", "AD là cạnh chung", "Do đó ΔABD = ΔAED (c.g.c)."]], ["b", ["Từ câu a suy ra DB = DE (hai cạnh tương ứng)."]], ["c", ["Xét ΔABI và ΔAEI có: AB = AE, ∠BAI = ∠EAI, AI chung, nên ΔABI = ΔAEI (c.g.c).", "Suy ra IB = IE (I là trung điểm BE) và ∠AIB = ∠AIE.", "Mà ∠AIB + ∠AIE = 180° nên ∠AIB = 90°, tức AD ⊥ BE.", "(Cách khác: AB = AE và DB = DE nên AD là đường trung trực của BE.)"]]], "ext": "Lớp 8 (tính chất đường phân giác): DB/DC = AB/AC. Nếu AB = 6 cm, AC = 9 cm, BC = 10 cm thì DB = 10 · 6/15 = 4 cm."}, {"id": "A3", "grp": "A", "lv": 2, "title": "Tam giác vuông, lấy điểm sao cho BD = BA", "de": ["Cho tam giác ABC vuông tại A (AB < AC). Trên cạnh BC lấy điểm D sao cho BD = BA. Đường thẳng vuông góc với BC tại D cắt AC tại E.", "a) Chứng minh ΔABE = ΔDBE.", "b) Chứng minh BE là tia phân giác của góc ABC và BE là đường trung trực của AD.", "c) So sánh AE và EC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 206\" width=\"260\" height=\"206\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"184.0\" x2=\"22.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"238.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"184.0\" x2=\"22.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"103.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"151.6\" y1=\"119.2\" x2=\"103.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"184.0\" x2=\"151.6\" y2=\"119.2\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"22.0,177.0 29.0,177.0 29.0,184.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"147.4,124.8 153.0,129.0 157.2,123.4\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"26.0\" y1=\"103.0\" x2=\"18.0\" y2=\"103.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"89.2\" y1=\"67.4\" x2=\"84.4\" y2=\"73.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.3\" y=\"193.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"15.5\" y=\"17.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"248.4\" y=\"191.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"151.6\" cy=\"119.2\" r=\"1.8\" fill=\"#222\"/><text x=\"161.7\" y=\"118.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"103.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"102.0\" y=\"199.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text></svg>", "sol": [["a", ["Xét ΔABE vuông tại A và ΔDBE vuông tại D có:", "BE là cạnh huyền chung", "BA = BD (giả thiết)", "Do đó ΔABE = ΔDBE (cạnh huyền – cạnh góc vuông)."]], ["b", ["Từ câu a: ∠ABE = ∠DBE nên BE là tia phân giác của góc ABC.", "Cũng từ câu a: EA = ED; lại có BA = BD.", "Vậy B và E cùng cách đều A và D, nên BE là đường trung trực của AD."]], ["c", ["Từ câu a: AE = DE.", "Tam giác EDC vuông tại D nên cạnh huyền EC là cạnh lớn nhất: DE < EC.", "Vậy AE < EC."]]], "ext": "Lớp 8: nếu AB = 6 cm, AC = 8 cm thì BC = 10 cm, DC = 4 cm. Đặt AE = DE = x thì EC = 8 − x; trong ΔEDC vuông: x² + 4² = (8 − x)², giải ra x = 3 cm."}, {"id": "A4", "grp": "A", "lv": 3, "title": "Kéo dài cạnh đáy của tam giác cân", "de": ["Cho tam giác ABC cân tại A. Trên tia đối của tia BC lấy điểm M, trên tia đối của tia CB lấy điểm N sao cho BM = CN.", "a) Chứng minh tam giác AMN cân.", "b) Kẻ BH ⊥ AM (H ∈ AM), CK ⊥ AN (K ∈ AN). Chứng minh BH = CK.", "c) Chứng minh AH = AK và HK // BC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 137\" width=\"260\" height=\"137\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"130.0\" y1=\"22.0\" x2=\"83.7\" y2=\"114.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"22.0\" x2=\"176.3\" y2=\"114.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"114.6\" x2=\"238.0\" y2=\"114.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"22.0\" x2=\"22.0\" y2=\"114.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"22.0\" x2=\"238.0\" y2=\"114.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"83.7\" y1=\"114.6\" x2=\"57.6\" y2=\"84.1\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"176.3\" y1=\"114.6\" x2=\"202.4\" y2=\"84.1\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"57.6\" y1=\"84.1\" x2=\"202.4\" y2=\"84.1\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"62.1,89.4 67.4,84.8 62.9,79.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"197.9,89.4 192.6,84.8 197.1,79.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"110.4\" y1=\"70.1\" x2=\"103.3\" y2=\"66.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"156.7\" y1=\"66.5\" x2=\"149.6\" y2=\"70.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"51.1\" y1=\"110.6\" x2=\"51.1\" y2=\"118.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"54.6\" y1=\"110.6\" x2=\"54.6\" y2=\"118.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"205.4\" y1=\"110.6\" x2=\"205.4\" y2=\"118.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"208.9\" y1=\"110.6\" x2=\"208.9\" y2=\"118.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"130.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"130.0\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"83.7\" cy=\"114.6\" r=\"1.8\" fill=\"#222\"/><text x=\"73.8\" y=\"123.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"176.3\" cy=\"114.6\" r=\"1.8\" fill=\"#222\"/><text x=\"186.2\" y=\"123.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"22.0\" cy=\"114.6\" r=\"1.8\" fill=\"#222\"/><text x=\"11.2\" y=\"120.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"238.0\" cy=\"114.6\" r=\"1.8\" fill=\"#222\"/><text x=\"248.8\" y=\"120.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">N</text><circle cx=\"57.6\" cy=\"84.1\" r=\"1.8\" fill=\"#222\"/><text x=\"46.7\" y=\"86.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"202.4\" cy=\"84.1\" r=\"1.8\" fill=\"#222\"/><text x=\"213.3\" y=\"86.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text></svg>", "sol": [["a", ["∠ABC = ∠ACB (ΔABC cân) nên hai góc kề bù với chúng bằng nhau: ∠ABM = ∠ACN.", "Xét ΔABM và ΔACN có: AB = AC, ∠ABM = ∠ACN, BM = CN.", "Do đó ΔABM = ΔACN (c.g.c), suy ra AM = AN, tức ΔAMN cân tại A."]], ["b", ["Xét ΔBHM vuông tại H và ΔCKN vuông tại K có:", "BM = CN (giả thiết), ∠M = ∠N (ΔAMN cân tại A)", "Do đó ΔBHM = ΔCKN (cạnh huyền – góc nhọn), suy ra BH = CK."]], ["c", ["Từ câu b: HM = KN. Mà AM = AN nên AH = AM − HM = AN − KN = AK.", "ΔAHK cân tại A nên ∠AHK = (180° − ∠A)/2; ΔAMN cân tại A nên ∠AMN = (180° − ∠A)/2.", "Vậy ∠AHK = ∠AMN, hai góc này ở vị trí đồng vị nên HK // MN, tức HK // BC."]]], "ext": "Lớp 9: gọi O là giao điểm của HB và KC. Vì ∠AHO = ∠AKO = 90° nên bốn điểm A, H, O, K cùng nằm trên đường tròn đường kính AO."}, {"id": "A5", "grp": "A", "lv": 2, "title": "Kéo dài trung tuyến gấp đôi", "de": ["Cho tam giác ABC vuông tại A, M là trung điểm của BC. Trên tia đối của tia MA lấy điểm D sao cho MD = MA.", "a) Chứng minh ΔAMB = ΔDMC.", "b) Chứng minh AB // CD và CD ⊥ AC.", "c) Chứng minh ΔABC = ΔCDA, từ đó suy ra AM = BC/2."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 198\" width=\"260\" height=\"198\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"176.3\" x2=\"22.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"238.0\" y2=\"176.3\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"176.3\" x2=\"22.0\" y2=\"176.3\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"176.3\" x2=\"238.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"176.3\" x2=\"238.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"238.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"22.0,169.3 29.0,169.3 29.0,176.3\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"231.0,176.3 231.0,169.3 238.0,169.3\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"78.3\" y1=\"57.3\" x2=\"73.7\" y2=\"63.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"186.3\" y1=\"134.5\" x2=\"181.7\" y2=\"141.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"72.3\" y1=\"135.5\" x2=\"76.9\" y2=\"142.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"75.1\" y1=\"133.4\" x2=\"79.7\" y2=\"140.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"180.3\" y1=\"58.3\" x2=\"184.9\" y2=\"64.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"183.1\" y1=\"56.3\" x2=\"187.7\" y2=\"62.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"176.3\" r=\"1.8\" fill=\"#222\"/><text x=\"13.0\" y=\"186.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"13.0\" y=\"19.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"176.3\" r=\"1.8\" fill=\"#222\"/><text x=\"247.0\" y=\"186.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"130.0\" cy=\"99.1\" r=\"1.8\" fill=\"#222\"/><text x=\"130.0\" y=\"103.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"238.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"247.0\" y=\"19.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text></svg>", "sol": [["a", ["Xét ΔAMB và ΔDMC có:", "MA = MD (giả thiết), ∠AMB = ∠DMC (đối đỉnh), MB = MC (M là trung điểm BC)", "Do đó ΔAMB = ΔDMC (c.g.c)."]], ["b", ["Từ câu a: ∠BAM = ∠CDM, hai góc này ở vị trí so le trong nên AB // CD.", "Mà AB ⊥ AC nên CD ⊥ AC."]], ["c", ["Xét ΔABC và ΔCDA có: AB = CD (từ câu a), ∠BAC = ∠DCA = 90°, AC chung.", "Do đó ΔABC = ΔCDA (c.g.c), suy ra BC = DA.", "Mà AM = AD/2 nên AM = BC/2."]]], "ext": "Lớp 8: tứ giác ABDC là hình chữ nhật. Kết quả “trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền” dùng rất nhiều ở lớp 9. Nếu AB = 6 cm, AC = 8 cm thì BC = 10 cm và AM = 5 cm."}, {"id": "A6", "grp": "A", "lv": 3, "title": "Đường cao và điểm đối xứng", "de": ["Cho tam giác ABC nhọn có AB < AC, đường cao AH. Trên tia đối của tia HA lấy điểm D sao cho HD = HA.", "a) Chứng minh BC là đường trung trực của AD và ΔABC = ΔDBC.", "b) Chứng minh HB < HC.", "c) So sánh ∠BAH và ∠CAH."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 141 210\" width=\"141\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"56.6\" y1=\"22.0\" x2=\"22.0\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"105.0\" x2=\"118.8\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"118.8\" y1=\"105.0\" x2=\"56.6\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"56.6\" y1=\"22.0\" x2=\"56.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"105.0\" x2=\"56.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"118.8\" y1=\"105.0\" x2=\"56.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"56.6,98.0 63.6,98.0 63.6,105.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"60.6\" y1=\"63.5\" x2=\"52.6\" y2=\"63.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"60.6\" y1=\"146.5\" x2=\"52.6\" y2=\"146.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"56.6\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"55.9\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"11.0\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"118.8\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"129.8\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"56.6\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"45.6\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"56.6\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"55.9\" y=\"203.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text></svg>", "sol": [["a", ["BC ⊥ AD tại H và HA = HD nên BC là đường trung trực của AD.", "Suy ra BA = BD, CA = CD (điểm trên trung trực cách đều hai đầu đoạn thẳng).", "Xét ΔABC và ΔDBC có: BA = BD, CA = CD, BC chung, nên ΔABC = ΔDBC (c.c.c)."]], ["b", ["AB, AC là hai đường xiên kẻ từ A đến BC, HB, HC là hình chiếu tương ứng.", "AB < AC nên HB < HC (đường xiên nhỏ hơn thì hình chiếu nhỏ hơn)."]], ["c", ["AB < AC nên ∠C < ∠B (góc đối diện cạnh nhỏ hơn thì nhỏ hơn).", "Trong ΔABH vuông: ∠BAH = 90° − ∠B; trong ΔACH vuông: ∠CAH = 90° − ∠C.", "Vì ∠C < ∠B nên ∠BAH < ∠CAH."]]], "ext": "Lớp 8: nếu AB = 13 cm, AC = 15 cm, BC = 14 cm thì từ AB² − HB² = AC² − HC² tính được HB = 5 cm, AH = 12 cm; diện tích tứ giác ABDC = 2 · (14 · 12 : 2) = 168 cm²."}, {"id": "A7", "grp": "A", "lv": 3, "title": "Điểm trên tia phân giác của một góc", "de": ["Cho góc nhọn xOy, M là một điểm trên tia phân giác Ot của góc đó. Kẻ MA ⊥ Ox (A ∈ Ox), MB ⊥ Oy (B ∈ Oy).", "a) Chứng minh MA = MB và OA = OB.", "b) Chứng minh OM là đường trung trực của AB.", "c) Tia AM cắt Oy tại C, tia BM cắt Ox tại D. Chứng minh MC = MD và tam giác OCD cân."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 229 210\" width=\"229\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"188.0\" x2=\"206.7\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"103.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"93.7\" y2=\"143.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"93.7\" y1=\"188.0\" x2=\"93.7\" y2=\"41.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"53.4\" y1=\"123.6\" x2=\"185.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"93.7\" y1=\"188.0\" x2=\"53.4\" y2=\"123.6\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"86.7,188.0 86.7,181.0 93.7,181.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"50.4,129.8 56.7,132.9 59.7,126.6\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.7\" y=\"197.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">O</text><text x=\"216.4\" y=\"197.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"102.6\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">y</text><circle cx=\"93.7\" cy=\"143.2\" r=\"1.8\" fill=\"#222\"/><text x=\"84.4\" y=\"153.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"93.7\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"91.1\" y=\"202.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"53.4\" cy=\"123.6\" r=\"1.8\" fill=\"#222\"/><text x=\"42.7\" y=\"125.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"93.7\" cy=\"41.0\" r=\"1.8\" fill=\"#222\"/><text x=\"92.2\" y=\"34.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"185.6\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"194.7\" y=\"198.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text></svg>", "sol": [["a", ["Xét ΔOAM vuông tại A và ΔOBM vuông tại B có:", "OM là cạnh huyền chung, ∠AOM = ∠BOM (Ot là tia phân giác)", "Do đó ΔOAM = ΔOBM (cạnh huyền – góc nhọn), suy ra MA = MB và OA = OB."]], ["b", ["OA = OB và MA = MB nên O và M cùng cách đều A và B.", "Vậy OM là đường trung trực của AB."]], ["c", ["Xét ΔAMD vuông tại A và ΔBMC vuông tại B có:", "MA = MB (câu a), ∠AMD = ∠BMC (đối đỉnh)", "Do đó ΔAMD = ΔBMC (g.c.g), suy ra MD = MC và AD = BC.", "Mà OA = OB nên OD = OA + AD = OB + BC = OC, tức ΔOCD cân tại O."]]], "ext": "Lớp 9: ∠OAM = ∠OBM = 90° nên bốn điểm O, A, M, B cùng nằm trên đường tròn đường kính OM."}, {"id": "A8", "grp": "A", "lv": 2, "title": "Tam giác vuông có một góc 60°", "de": ["Cho tam giác ABC vuông tại A có ∠B = 60°. Trên cạnh BC lấy điểm D sao cho BD = BA.", "a) Chứng minh tam giác ABD đều.", "b) Chứng minh DA = DC, từ đó suy ra BC = 2AB.", "c) Kẻ DE ⊥ AC (E ∈ AC). Chứng minh E là trung điểm của AC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 169\" width=\"260\" height=\"169\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"146.7\" x2=\"22.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"238.0\" y2=\"146.7\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"146.7\" x2=\"22.0\" y2=\"146.7\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"146.7\" x2=\"130.0\" y2=\"84.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"84.4\" x2=\"130.0\" y2=\"146.7\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"22.0,139.7 29.0,139.7 29.0,146.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"130.0,139.7 137.0,139.7 137.0,146.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"26.0\" y1=\"84.4\" x2=\"18.0\" y2=\"84.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"78.0\" y1=\"49.7\" x2=\"74.0\" y2=\"56.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"146.7\" r=\"1.8\" fill=\"#222\"/><text x=\"11.9\" y=\"155.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"14.3\" y=\"18.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"146.7\" r=\"1.8\" fill=\"#222\"/><text x=\"248.6\" y=\"153.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"130.0\" cy=\"84.4\" r=\"1.8\" fill=\"#222\"/><text x=\"137.2\" y=\"80.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"130.0\" cy=\"146.7\" r=\"1.8\" fill=\"#222\"/><text x=\"135.5\" y=\"160.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text></svg>", "sol": [["a", ["ΔABD có BA = BD nên cân tại B, lại có ∠B = 60° nên ΔABD đều."]], ["b", ["ΔABD đều nên ∠BAD = 60°, suy ra ∠DAC = 90° − 60° = 30°.", "Trong ΔABC: ∠C = 90° − 60° = 30°.", "Vậy ∠DAC = ∠C nên ΔDAC cân tại D: DA = DC.", "Do đó BC = BD + DC = AB + AD = AB + AB = 2AB."]], ["c", ["ΔDAC cân tại D có DE là đường cao nên DE cũng là đường trung tuyến.", "Vậy E là trung điểm của AC.", "(Hoặc: ΔDEA = ΔDEC theo cạnh huyền – cạnh góc vuông.)"]]], "ext": "Lớp 8–9: nếu AB = 5 cm thì BC = 10 cm, AC² = 100 − 25 = 75 nên AC = 5√3 cm (lớp 9 viết AC = AB · tan 60°)."}, {"id": "A9", "grp": "A", "lv": 2, "title": "Hai đường cao của tam giác cân", "de": ["Cho tam giác ABC cân tại A, các đường cao BH (H ∈ AC) và CK (K ∈ AB) cắt nhau tại I.", "a) Chứng minh BH = CK.", "b) Chứng minh tam giác IBC cân và AI ⊥ BC.", "c) Chứng minh KH // BC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 210 210\" width=\"210\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"105.0\" y1=\"22.0\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"188.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"188.0\" y1=\"188.0\" x2=\"105.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"154.8\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"188.0\" y1=\"188.0\" x2=\"55.2\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"105.0\" y1=\"22.0\" x2=\"105.0\" y2=\"146.5\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"55.2\" y1=\"121.6\" x2=\"154.8\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"148.5,124.7 151.7,131.0 157.9,127.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"61.5,124.7 58.3,131.0 52.1,127.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"67.1\" y1=\"106.8\" x2=\"59.9\" y2=\"103.2\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"150.1\" y1=\"103.2\" x2=\"142.9\" y2=\"106.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"105.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"105.0\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.9\" y=\"198.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"188.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"197.1\" y=\"198.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"154.8\" cy=\"121.6\" r=\"1.8\" fill=\"#222\"/><text x=\"165.6\" y=\"123.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"55.2\" cy=\"121.6\" r=\"1.8\" fill=\"#222\"/><text x=\"44.4\" y=\"123.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text><circle cx=\"105.0\" cy=\"146.5\" r=\"1.8\" fill=\"#222\"/><text x=\"105.0\" y=\"161.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">I</text></svg>", "sol": [["a", ["Xét ΔBHC vuông tại H và ΔCKB vuông tại K có:", "BC là cạnh huyền chung, ∠HCB = ∠KBC (ΔABC cân)", "Do đó ΔBHC = ΔCKB (cạnh huyền – góc nhọn), suy ra BH = CK."]], ["b", ["Từ câu a: ∠HBC = ∠KCB, tức ∠IBC = ∠ICB, nên ΔIBC cân tại I: IB = IC.", "AB = AC và IB = IC nên AI là đường trung trực của BC, do đó AI ⊥ BC.", "(Hoặc: I là trực tâm nên AI là đường cao thứ ba.)"]], ["c", ["Từ câu a: CH = BK, mà AC = AB nên AH = AK, ΔAKH cân tại A.", "∠AKH = (180° − ∠A)/2 = ∠ABC, hai góc đồng vị nên KH // BC."]]], "ext": "Lớp 9: ∠BKC = ∠BHC = 90° nên bốn điểm B, K, H, C cùng nằm trên đường tròn đường kính BC."}, {"id": "A10", "grp": "A", "lv": 2, "title": "Hai đoạn thẳng cắt nhau tại trung điểm", "de": ["Cho hai đoạn thẳng AB và CD cắt nhau tại O, O là trung điểm của mỗi đoạn.", "a) Chứng minh ΔAOC = ΔBOD và AC // BD.", "b) Trên AC lấy M, trên BD lấy N sao cho AM = BN. Chứng minh ΔAOM = ΔBON.", "c) Chứng minh ba điểm M, O, N thẳng hàng và O là trung điểm của MN."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 252 210\" width=\"252\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"63.5\" x2=\"229.5\" y2=\"146.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"84.2\" y1=\"188.0\" x2=\"167.2\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"63.5\" x2=\"84.2\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"229.5\" y1=\"146.5\" x2=\"167.2\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"50.0\" y1=\"119.5\" x2=\"201.5\" y2=\"90.5\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"75.4\" y1=\"80.5\" x2=\"72.4\" y2=\"88.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"179.1\" y1=\"122.0\" x2=\"176.1\" y2=\"129.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"100.6\" y1=\"146.3\" x2=\"107.8\" y2=\"149.9\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"102.2\" y1=\"143.1\" x2=\"109.4\" y2=\"146.7\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"142.1\" y1=\"63.3\" x2=\"149.3\" y2=\"66.9\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"143.7\" y1=\"60.1\" x2=\"150.9\" y2=\"63.7\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"38.0\" y1=\"86.6\" x2=\"30.9\" y2=\"90.2\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"39.6\" y1=\"89.7\" x2=\"32.4\" y2=\"93.3\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"41.1\" y1=\"92.9\" x2=\"34.0\" y2=\"96.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"213.5\" y1=\"123.4\" x2=\"220.6\" y2=\"119.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"211.9\" y1=\"120.3\" x2=\"219.1\" y2=\"116.7\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"210.4\" y1=\"117.1\" x2=\"217.5\" y2=\"113.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"63.5\" r=\"1.8\" fill=\"#222\"/><text x=\"11.8\" y=\"63.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"229.5\" cy=\"146.5\" r=\"1.8\" fill=\"#222\"/><text x=\"239.7\" y=\"154.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"84.2\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"79.3\" y=\"201.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"167.2\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"172.2\" y=\"16.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"125.8\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"125.8\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">O</text><circle cx=\"50.0\" cy=\"119.5\" r=\"1.8\" fill=\"#222\"/><text x=\"39.2\" y=\"125.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"201.5\" cy=\"90.5\" r=\"1.8\" fill=\"#222\"/><text x=\"212.3\" y=\"92.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">N</text></svg>", "sol": [["a", ["Xét ΔAOC và ΔBOD có: OA = OB, ∠AOC = ∠BOD (đối đỉnh), OC = OD.", "Do đó ΔAOC = ΔBOD (c.g.c), suy ra ∠OAC = ∠OBD.", "Hai góc này so le trong nên AC // BD."]], ["b", ["Xét ΔAOM và ΔBON có: OA = OB, ∠OAM = ∠OBN (câu a), AM = BN.", "Do đó ΔAOM = ΔBON (c.g.c)."]], ["c", ["Từ câu b: OM = ON và ∠AOM = ∠BON.", "Mà ∠AOM + ∠MOB = 180° (kề bù, vì A, O, B thẳng hàng) nên ∠BON + ∠MOB = 180°.", "Vậy ba điểm M, O, N thẳng hàng; kết hợp OM = ON suy ra O là trung điểm MN."]]], "ext": "Lớp 8: tứ giác ACBD có hai đường chéo cắt nhau tại trung điểm mỗi đường nên là hình bình hành."}, {"id": "B1", "grp": "B", "lv": 2, "title": "Trọng tâm và điểm đối xứng qua trung điểm", "de": ["Cho tam giác ABC, hai đường trung tuyến BM và CN cắt nhau tại G. Tia AG cắt BC tại P.", "a) Chứng minh P là trung điểm của BC và AG = 2GP.", "b) Trên tia đối của tia MG lấy điểm E sao cho ME = MG. Chứng minh AE = CG và AE // CG.", "c) Chứng minh G là trung điểm của BE."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 195\" width=\"260\" height=\"195\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"130.0\" y1=\"22.0\" x2=\"22.0\" y2=\"173.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"173.2\" x2=\"238.0\" y2=\"173.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"173.2\" x2=\"130.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"173.2\" x2=\"238.0\" y2=\"72.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"173.2\" x2=\"76.0\" y2=\"97.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"22.0\" x2=\"130.0\" y2=\"173.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"22.0\" x2=\"238.0\" y2=\"72.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"173.2\" x2=\"238.0\" y2=\"72.4\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"160.3\" y1=\"57.5\" x2=\"153.7\" y2=\"62.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"214.3\" y1=\"133.1\" x2=\"207.7\" y2=\"137.7\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"153.7\" y1=\"107.3\" x2=\"157.1\" y2=\"114.6\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"156.9\" y1=\"105.8\" x2=\"160.3\" y2=\"113.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"207.7\" y1=\"82.1\" x2=\"211.1\" y2=\"89.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"210.9\" y1=\"80.6\" x2=\"214.3\" y2=\"87.9\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"130.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"128.4\" y=\"15.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"173.2\" r=\"1.8\" fill=\"#222\"/><text x=\"12.0\" y=\"181.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"173.2\" r=\"1.8\" fill=\"#222\"/><text x=\"247.4\" y=\"182.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"184.0\" cy=\"97.6\" r=\"1.8\" fill=\"#222\"/><text x=\"194.0\" y=\"96.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"76.0\" cy=\"97.6\" r=\"1.8\" fill=\"#222\"/><text x=\"65.4\" y=\"98.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">N</text><circle cx=\"130.0\" cy=\"122.8\" r=\"1.8\" fill=\"#222\"/><text x=\"120.0\" y=\"131.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">G</text><circle cx=\"130.0\" cy=\"173.2\" r=\"1.8\" fill=\"#222\"/><text x=\"127.5\" y=\"187.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">P</text><circle cx=\"238.0\" cy=\"72.4\" r=\"1.8\" fill=\"#222\"/><text x=\"248.0\" y=\"71.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text></svg>", "sol": [["a", ["G là giao điểm của hai trung tuyến nên G là trọng tâm ΔABC.", "Ba trung tuyến đồng quy tại G nên AP là trung tuyến, P là trung điểm BC.", "Theo tính chất trọng tâm: AG = 2/3 AP, GP = 1/3 AP, nên AG = 2GP."]], ["b", ["Xét ΔAME và ΔCMG có: MA = MC, ∠AME = ∠CMG (đối đỉnh), ME = MG.", "Do đó ΔAME = ΔCMG (c.g.c), suy ra AE = CG và ∠MAE = ∠MCG.", "Hai góc này so le trong nên AE // CG."]], ["c", ["G là trọng tâm nên BG = 2/3 BM và GM = 1/3 BM, suy ra BG = 2GM.", "Mà GE = GM + ME = 2GM nên BG = GE, G là trung điểm BE."]]], "ext": "Lớp 8: tứ giác AGCE có hai đường chéo cắt nhau tại trung điểm M nên là hình bình hành."}, {"id": "B2", "grp": "B", "lv": 2, "title": "Trung tuyến của tam giác cân", "de": ["Cho tam giác ABC cân tại A, hai đường trung tuyến BM và CN cắt nhau tại G.", "a) Chứng minh BM = CN.", "b) Chứng minh tam giác GBC cân.", "c) Chứng minh AG ⊥ BC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 192 210\" width=\"192\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"95.8\" y1=\"22.0\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"169.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"169.6\" y1=\"188.0\" x2=\"95.8\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"132.7\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"169.6\" y1=\"188.0\" x2=\"58.9\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"95.8\" y1=\"22.0\" x2=\"95.8\" y2=\"132.7\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"132.7\" y1=\"105.0\" x2=\"58.9\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"81.0\" y1=\"65.1\" x2=\"73.7\" y2=\"61.9\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"44.1\" y1=\"148.1\" x2=\"36.8\" y2=\"144.9\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"117.9\" y1=\"61.9\" x2=\"110.6\" y2=\"65.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"154.8\" y1=\"144.9\" x2=\"147.5\" y2=\"148.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"95.8\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"95.8\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"13.7\" y=\"199.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"169.6\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"177.8\" y=\"199.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"132.7\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"142.5\" y=\"104.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"58.9\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"49.1\" y=\"104.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">N</text><circle cx=\"95.8\" cy=\"132.7\" r=\"1.8\" fill=\"#222\"/><text x=\"95.8\" y=\"147.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">G</text></svg>", "sol": [["a", ["AB = AC nên BN = AB/2 = AC/2 = CM.", "Xét ΔBNC và ΔCMB có: BN = CM, ∠NBC = ∠MCB (ΔABC cân), BC chung.", "Do đó ΔBNC = ΔCMB (c.g.c), suy ra CN = BM."]], ["b", ["G là trọng tâm nên GB = 2/3 BM, GC = 2/3 CN. Mà BM = CN nên GB = GC, ΔGBC cân tại G."]], ["c", ["AB = AC và GB = GC nên A và G cùng nằm trên đường trung trực của BC.", "Vậy AG là đường trung trực của BC, do đó AG ⊥ BC."]]], "ext": "Lớp 8 (đường trung bình): MN // BC và MN = BC/2. Nếu BC = 8 cm thì MN = 4 cm."}, {"id": "B3", "grp": "B", "lv": 3, "title": "Giao điểm hai đường phân giác", "de": ["Cho tam giác ABC, các tia phân giác BD và CE cắt nhau tại I.", "a) Chứng minh I cách đều ba cạnh của tam giác và AI là tia phân giác của góc A.", "b) Biết ∠A = 70°, tính ∠BIC.", "c) Kẻ IH ⊥ BC (H ∈ BC), IK ⊥ AB (K ∈ AB). Chứng minh BH = BK."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 181\" width=\"260\" height=\"181\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"108.1\" y1=\"22.0\" x2=\"22.0\" y2=\"159.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"159.2\" x2=\"238.0\" y2=\"159.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"159.2\" x2=\"108.1\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"159.2\" x2=\"163.8\" y2=\"80.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"159.2\" x2=\"67.9\" y2=\"86.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.5\" y1=\"107.0\" x2=\"116.5\" y2=\"159.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.5\" y1=\"107.0\" x2=\"72.2\" y2=\"79.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"108.1\" y1=\"22.0\" x2=\"116.5\" y2=\"107.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"116.5,152.2 123.5,152.2 123.5,159.2\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"78.1,82.9 81.9,77.0 75.9,73.3\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><circle cx=\"108.1\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"107.4\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"159.2\" r=\"1.8\" fill=\"#222\"/><text x=\"12.5\" y=\"168.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"159.2\" r=\"1.8\" fill=\"#222\"/><text x=\"248.1\" y=\"167.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"116.5\" cy=\"107.0\" r=\"1.8\" fill=\"#222\"/><text x=\"127.4\" y=\"112.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">I</text><circle cx=\"116.5\" cy=\"159.2\" r=\"1.8\" fill=\"#222\"/><text x=\"117.2\" y=\"174.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"72.2\" cy=\"79.2\" r=\"1.8\" fill=\"#222\"/><text x=\"74.2\" y=\"71.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text><circle cx=\"163.8\" cy=\"80.8\" r=\"1.8\" fill=\"#222\"/><text x=\"173.6\" y=\"79.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"67.9\" cy=\"86.0\" r=\"1.8\" fill=\"#222\"/><text x=\"55.9\" y=\"96.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text></svg>", "sol": [["a", ["I nằm trên tia phân giác của góc B nên I cách đều AB và BC.", "I nằm trên tia phân giác của góc C nên I cách đều CA và CB.", "Vậy I cách đều ba cạnh; I cách đều AB và AC nên I nằm trên tia phân giác góc A."]], ["b", ["∠B + ∠C = 180° − 70° = 110°, nên ∠IBC + ∠ICB = 110° : 2 = 55°.", "Trong ΔIBC: ∠BIC = 180° − 55° = 125°."]], ["c", ["Xét ΔBHI vuông tại H và ΔBKI vuông tại K có: BI là cạnh huyền chung, ∠HBI = ∠KBI.", "Do đó ΔBHI = ΔBKI (cạnh huyền – góc nhọn), suy ra BH = BK."]]], "ext": "Lớp 9 (đường tròn nội tiếp, tiếp tuyến): BH = (AB + BC − AC)/2. Với AB = 6, BC = 8, AC = 7 thì BH = 3,5. Công thức này chứng minh được ngay bằng lớp 7: kẻ thêm IL ⊥ AC rồi dùng các cặp đoạn bằng nhau như ý c."}, {"id": "B4", "grp": "B", "lv": 3, "title": "Giao điểm các đường trung trực", "de": ["Cho tam giác ABC nhọn. Các đường trung trực của AB và AC cắt nhau tại O. Gọi M là trung điểm của BC.", "a) Chứng minh OA = OB = OC và OM ⊥ BC.", "b) Chứng minh các tam giác OAB, OBC, OCA cân.", "c) Chứng minh ∠OBC = 90° − ∠BAC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 234 210\" width=\"234\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"116.9\" y1=\"22.0\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"211.7\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"211.7\" y1=\"188.0\" x2=\"116.9\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.9\" y1=\"132.1\" x2=\"116.9\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.9\" y1=\"132.1\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.9\" y1=\"132.1\" x2=\"211.7\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.9\" y1=\"132.1\" x2=\"116.9\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"116.9,181.0 123.9,181.0 123.9,188.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"69.4\" y1=\"184.0\" x2=\"69.4\" y2=\"192.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"164.3\" y1=\"184.0\" x2=\"164.3\" y2=\"192.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"116.9\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"116.9\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.0\" y=\"196.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"211.7\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"221.7\" y=\"196.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"116.9\" cy=\"132.1\" r=\"1.8\" fill=\"#222\"/><text x=\"116.9\" y=\"125.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">O</text><circle cx=\"116.9\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"116.9\" y=\"203.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text></svg>", "sol": [["a", ["O nằm trên trung trực của AB nên OA = OB; O nằm trên trung trực của AC nên OA = OC.", "Vậy OA = OB = OC. Vì OB = OC nên O nằm trên trung trực của BC.", "Mà M là trung điểm BC nên OM là đường trung trực của BC, OM ⊥ BC."]], ["b", ["Từ OA = OB = OC suy ra các tam giác OAB, OBC, OCA cân tại O."]], ["c", ["Đặt ∠OAB = ∠OBA = x, ∠OBC = ∠OCB = y, ∠OCA = ∠OAC = z (các tam giác cân).", "Tổng ba góc ΔABC: 2x + 2y + 2z = 180°, nên x + y + z = 90°.", "Vậy ∠OBC = y = 90° − (x + z) = 90° − ∠BAC."]]], "ext": "Lớp 9 (góc ở tâm): ∠BOC = 180° − 2∠OBC = 2∠BAC. O là tâm đường tròn ngoại tiếp ΔABC; đây là kiến thức nền của bài hình trong đề tuyển sinh 10."}, {"id": "B5", "grp": "B", "lv": 2, "title": "Trực tâm của tam giác nhọn", "de": ["Cho tam giác ABC nhọn, các đường cao BD (D ∈ AC) và CE (E ∈ AB) cắt nhau tại H.", "a) Chứng minh AH ⊥ BC.", "b) Chứng minh ∠ABD = ∠ACE.", "c) Biết ∠BAC = 60°, tính ∠BHC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 257 210\" width=\"257\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"116.9\" y1=\"22.0\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"235.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"235.4\" y1=\"188.0\" x2=\"116.9\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"163.3\" y2=\"87.1\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"235.4\" y1=\"188.0\" x2=\"74.5\" y2=\"96.1\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"116.9\" y1=\"22.0\" x2=\"116.9\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"157.6,91.1 161.7,96.8 167.4,92.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"80.6,99.5 77.1,105.6 71.1,102.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"116.9,181.0 123.9,181.0 123.9,188.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><circle cx=\"116.9\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"116.4\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.6\" y=\"197.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"235.4\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"245.1\" y=\"197.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"163.3\" cy=\"87.1\" r=\"1.8\" fill=\"#222\"/><text x=\"171.3\" y=\"83.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"74.5\" cy=\"96.1\" r=\"1.8\" fill=\"#222\"/><text x=\"65.4\" y=\"93.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"116.9\" cy=\"120.2\" r=\"1.8\" fill=\"#222\"/><text x=\"111.3\" y=\"114.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"116.9\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"116.1\" y=\"203.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">F</text></svg>", "sol": [["a", ["BD và CE là hai đường cao cắt nhau tại H nên H là trực tâm ΔABC.", "Ba đường cao đồng quy nên AH là đường cao thứ ba: AH ⊥ BC."]], ["b", ["Trong ΔABD vuông tại D: ∠ABD = 90° − ∠A.", "Trong ΔACE vuông tại E: ∠ACE = 90° − ∠A.", "Vậy ∠ABD = ∠ACE (cùng phụ với góc A)."]], ["c", ["∠HBC + ∠HCB = (∠B − ∠ABD) + (∠C − ∠ACE) = ∠B + ∠C − 2(90° − ∠A) = 120° − 60° = 60°.", "Vậy ∠BHC = 180° − 60° = 120° (tổng quát: ∠BHC = 180° − ∠A)."]]], "ext": "Lớp 8: ΔADB ∽ ΔAEC nên AD · AC = AE · AB. Lớp 9: ∠BDC = ∠BEC = 90° nên B, E, D, C cùng nằm trên đường tròn đường kính BC (dạng “tứ giác nội tiếp” có trong ý a của đề TP.HCM)."}, {"id": "B6", "grp": "B", "lv": 2, "title": "Trung trực cắt cạnh huyền", "de": ["Cho tam giác ABC vuông tại A. Đường trung trực của AC cắt AC tại F và cắt BC tại M.", "a) Chứng minh MA = MC.", "b) Chứng minh ∠MAB = ∠MBA, từ đó suy ra M là trung điểm của BC.", "c) Chứng minh AM = BC/2."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 206\" width=\"260\" height=\"206\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"184.0\" x2=\"22.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"238.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"184.0\" x2=\"22.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"130.0\" y1=\"184.0\" x2=\"130.0\" y2=\"103.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"184.0\" x2=\"130.0\" y2=\"103.0\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"22.0,177.0 29.0,177.0 29.0,184.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"130.0,177.0 137.0,177.0 137.0,184.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"76.0\" y1=\"180.0\" x2=\"76.0\" y2=\"188.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"184.0\" y1=\"180.0\" x2=\"184.0\" y2=\"188.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.4\" y=\"193.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"15.3\" y=\"17.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"248.3\" y=\"191.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"130.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"134.5\" y=\"198.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">F</text><circle cx=\"130.0\" cy=\"103.0\" r=\"1.8\" fill=\"#222\"/><text x=\"136.1\" y=\"97.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text></svg>", "sol": [["a", ["M nằm trên đường trung trực của AC nên MA = MC."]], ["b", ["ΔMAC cân tại M nên ∠MAC = ∠C.", "∠MAB = 90° − ∠MAC = 90° − ∠C, và ∠MBA = ∠B = 90° − ∠C.", "Vậy ∠MAB = ∠MBA, ΔMAB cân tại M: MA = MB.", "Từ MB = MA = MC suy ra M là trung điểm BC."]], ["c", ["MA = MB = MC = BC/2."]]], "ext": "Lớp 9: M cách đều A, B, C nên M là tâm đường tròn ngoại tiếp tam giác vuông ABC (tâm là trung điểm cạnh huyền). Nếu AB = 6, AC = 8 thì bán kính R = 5."}, {"id": "B7", "grp": "B", "lv": 3, "title": "Trung tuyến và bất đẳng thức", "de": ["Cho tam giác ABC có AB < AC, AM là đường trung tuyến. Trên tia đối của tia MA lấy điểm D sao cho MD = MA.", "a) Chứng minh CD = AB và ∠MAB > ∠MAC.", "b) Chứng minh AM < (AB + AC)/2.", "c) Chứng minh AM > (AB + AC − BC)/2."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 182 210\" width=\"182\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"63.5\" y1=\"22.0\" x2=\"22.0\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"105.0\" x2=\"160.3\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"160.3\" y1=\"105.0\" x2=\"63.5\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"63.5\" y1=\"22.0\" x2=\"118.8\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"160.3\" y1=\"105.0\" x2=\"118.8\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"56.6\" y1=\"101.0\" x2=\"56.6\" y2=\"109.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"125.8\" y1=\"101.0\" x2=\"125.8\" y2=\"109.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"80.6\" y1=\"60.6\" x2=\"73.0\" y2=\"63.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"81.7\" y1=\"63.9\" x2=\"74.1\" y2=\"66.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"108.2\" y1=\"143.6\" x2=\"100.7\" y2=\"146.1\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"109.3\" y1=\"146.9\" x2=\"101.8\" y2=\"149.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"63.5\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"60.0\" y=\"15.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"11.0\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"160.3\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"171.3\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"91.2\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"91.2\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"118.8\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"122.3\" y=\"202.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text></svg>", "sol": [["a", ["ΔAMB = ΔDMC (c.g.c: MA = MD, góc đối đỉnh, MB = MC) nên CD = AB và ∠MAB = ∠MDC.", "Trong ΔACD: CD = AB < AC nên ∠CAD < ∠CDA (góc đối diện cạnh nhỏ hơn thì nhỏ hơn).", "Vậy ∠MAC < ∠MDC = ∠MAB."]], ["b", ["Trong ΔACD: AD < AC + CD = AC + AB (bất đẳng thức tam giác).", "Mà AD = 2AM nên AM < (AB + AC)/2."]], ["c", ["Trong ΔABM: AM > AB − BM. Trong ΔACM: AM > AC − CM.", "Cộng lại: 2AM > AB + AC − (BM + CM) = AB + AC − BC.", "Vậy AM > (AB + AC − BC)/2."]]], "ext": "Lớp 8: tứ giác ABDC là hình bình hành. Kĩ thuật “kéo dài trung tuyến gấp đôi” dùng rất nhiều trong đề học sinh giỏi và đề chuyên."}, {"id": "B8", "grp": "B", "lv": 3, "title": "Tam giác có góc tù và trực tâm", "de": ["Cho tam giác ABC có góc A tù. Kẻ BD vuông góc với đường thẳng AC (D thuộc tia đối của tia AC), CE vuông góc với đường thẳng AB (E thuộc tia đối của tia AB). Hai đường thẳng BD và CE cắt nhau tại H.", "a) Chứng minh A là trực tâm của tam giác HBC.", "b) Chứng minh HA ⊥ BC.", "c) Chứng minh ∠ABD = ∠ACE."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 177 210\" width=\"177\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"88.4\" y1=\"161.4\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"154.8\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"154.8\" y1=\"188.0\" x2=\"88.4\" y2=\"161.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"88.4\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"154.8\" y1=\"188.0\" x2=\"88.4\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"88.4\" y1=\"161.4\" x2=\"40.3\" y2=\"142.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"88.4\" y1=\"161.4\" x2=\"136.5\" y2=\"142.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"88.4\" y1=\"22.0\" x2=\"88.4\" y2=\"161.4\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"37.7,148.7 44.2,151.3 46.8,144.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"139.1,148.7 132.6,151.3 130.0,144.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><circle cx=\"88.4\" cy=\"161.4\" r=\"1.8\" fill=\"#222\"/><text x=\"88.4\" y=\"176.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"13.0\" y=\"198.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"154.8\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"163.8\" y=\"198.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"40.3\" cy=\"142.2\" r=\"1.8\" fill=\"#222\"/><text x=\"29.3\" y=\"146.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"136.5\" cy=\"142.2\" r=\"1.8\" fill=\"#222\"/><text x=\"147.5\" y=\"146.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"88.4\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"88.4\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text></svg>", "sol": [["a", ["Trong ΔHBC: CA ⊥ HB (vì AC ⊥ BD tại D) nên CA là một đường cao.", "BA ⊥ HC (vì AB ⊥ CE tại E) nên BA là một đường cao.", "Hai đường cao cắt nhau tại A, nên A là trực tâm ΔHBC."]], ["b", ["A là trực tâm ΔHBC nên HA là đường cao thứ ba: HA ⊥ BC."]], ["c", ["∠BAD = ∠CAE (đối đỉnh).", "ΔABD vuông tại D: ∠ABD = 90° − ∠BAD; ΔACE vuông tại E: ∠ACE = 90° − ∠CAE.", "Vậy ∠ABD = ∠ACE."]]], "ext": "Lớp 9: ∠BDC = ∠BEC = 90° nên B, C, D, E cùng nằm trên đường tròn đường kính BC."}, {"id": "B9", "grp": "B", "lv": 3, "title": "Trọng tâm và bất đẳng thức", "de": ["Cho tam giác ABC, trung tuyến AM. Trên đoạn AM lấy điểm G sao cho AG = 2GM. Tia BG cắt AC tại N.", "a) Chứng minh G là trọng tâm tam giác ABC và N là trung điểm AC.", "b) Trên tia đối của tia MG lấy điểm K sao cho MK = MG. Chứng minh BK = CG và GK = AG.", "c) Chứng minh AG < BG + CG."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 222 210\" width=\"222\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"110.9\" y1=\"22.0\" x2=\"22.0\" y2=\"146.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"146.5\" x2=\"199.9\" y2=\"146.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"199.9\" y1=\"146.5\" x2=\"110.9\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"110.9\" y1=\"22.0\" x2=\"110.9\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"146.5\" x2=\"155.4\" y2=\"84.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"146.5\" x2=\"110.9\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"199.9\" y1=\"146.5\" x2=\"110.9\" y2=\"105.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"66.5\" y1=\"142.5\" x2=\"66.5\" y2=\"150.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"155.4\" y1=\"142.5\" x2=\"155.4\" y2=\"150.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"114.9\" y1=\"124.0\" x2=\"106.9\" y2=\"124.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"114.9\" y1=\"127.5\" x2=\"106.9\" y2=\"127.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"114.9\" y1=\"165.5\" x2=\"106.9\" y2=\"165.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"114.9\" y1=\"169.0\" x2=\"106.9\" y2=\"169.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"110.9\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"110.2\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"146.5\" r=\"1.8\" fill=\"#222\"/><text x=\"11.4\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"199.9\" cy=\"146.5\" r=\"1.8\" fill=\"#222\"/><text x=\"210.3\" y=\"153.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"110.9\" cy=\"146.5\" r=\"1.8\" fill=\"#222\"/><text x=\"108.4\" y=\"161.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"110.9\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"106.6\" y=\"98.9\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">G</text><circle cx=\"155.4\" cy=\"84.2\" r=\"1.8\" fill=\"#222\"/><text x=\"163.4\" y=\"80.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">N</text><circle cx=\"110.9\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"109.9\" y=\"203.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text></svg>", "sol": [["a", ["G nằm trên trung tuyến AM và AG = 2GM, tức AG = 2/3 AM, nên G là trọng tâm ΔABC.", "Do đó BG là trung tuyến, N là trung điểm AC."]], ["b", ["ΔBMK = ΔCMG (c.g.c: MB = MC, góc đối đỉnh, MK = MG) nên BK = CG.", "GK = GM + MK = 2GM = AG."]], ["c", ["Trong ΔBGK: GK < BG + BK.", "Thay GK = AG, BK = CG được AG < BG + CG."]]], "ext": "Lớp 8: tứ giác BGCK là hình bình hành. Bất đẳng thức này cho thấy ba đoạn GA, GB, GC luôn là độ dài ba cạnh của một tam giác."}, {"id": "B10", "grp": "B", "lv": 3, "title": "Tia phân giác trong tam giác vuông", "de": ["Cho tam giác ABC vuông tại A, tia phân giác của góc B cắt AC tại D. Kẻ DE ⊥ BC (E ∈ BC). Đường thẳng ED cắt đường thẳng BA tại F.", "a) Chứng minh ΔABD = ΔEBD và DA < DC.", "b) Chứng minh ΔADF = ΔEDC, từ đó suy ra BF = BC.", "c) Chứng minh BD ⊥ FC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 177 210\" width=\"177\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"121.6\" x2=\"22.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"154.8\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"154.8\" y1=\"121.6\" x2=\"22.0\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"71.8\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"71.8\" y1=\"121.6\" x2=\"101.7\" y2=\"81.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"121.6\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"71.8\" y1=\"121.6\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"154.8\" y2=\"121.6\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"22.0,114.6 29.0,114.6 29.0,121.6\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"97.5,87.4 103.1,91.6 107.3,86.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><circle cx=\"22.0\" cy=\"121.6\" r=\"1.8\" fill=\"#222\"/><text x=\"11.4\" y=\"128.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"17.1\" y=\"16.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"154.8\" cy=\"121.6\" r=\"1.8\" fill=\"#222\"/><text x=\"165.7\" y=\"127.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"71.8\" cy=\"121.6\" r=\"1.8\" fill=\"#222\"/><text x=\"76.7\" y=\"135.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"101.7\" cy=\"81.8\" r=\"1.8\" fill=\"#222\"/><text x=\"110.4\" y=\"79.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"16.7\" y=\"201.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">F</text></svg>", "sol": [["a", ["ΔABD vuông tại A và ΔEBD vuông tại E có: BD chung, ∠ABD = ∠EBD.", "Do đó ΔABD = ΔEBD (cạnh huyền – góc nhọn), suy ra DA = DE, BA = BE.", "ΔDEC vuông tại E nên DE < DC (cạnh huyền lớn nhất). Vậy DA < DC."]], ["b", ["ΔADF vuông tại A và ΔEDC vuông tại E có: DA = DE, ∠ADF = ∠EDC (đối đỉnh).", "Do đó ΔADF = ΔEDC (g.c.g), suy ra AF = EC.", "Vậy BF = BA + AF = BE + EC = BC."]], ["c", ["Trong ΔBFC: CA ⊥ BF và FE ⊥ BC là hai đường cao, cắt nhau tại D.", "Nên D là trực tâm ΔBFC, do đó BD ⊥ FC.", "(Hoặc: ΔBFC cân tại B, BD là phân giác nên cũng là đường cao.)"]]], "ext": "Lớp 9: ∠BAD = ∠BED = 90° nên A, E cùng nằm trên đường tròn đường kính BD."}, {"id": "C1", "grp": "C", "lv": 3, "title": "Đường cao, điểm đối xứng và trực tâm", "de": ["Cho tam giác ABC nhọn (AB < AC), đường cao AH. Trên đoạn HC lấy điểm D sao cho HD = HB. Kẻ CE vuông góc với đường thẳng AD (E thuộc đường thẳng AD).", "a) Chứng minh ΔAHB = ΔAHD và tam giác ABD cân.", "b) Chứng minh ∠ECD = ∠BAH.", "c) Gọi K là giao điểm của AH và CE. Chứng minh DK ⊥ AC."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 219 210\" width=\"219\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"74.4\" y1=\"22.0\" x2=\"22.0\" y2=\"126.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"126.8\" x2=\"196.7\" y2=\"126.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"196.7\" y1=\"126.8\" x2=\"74.4\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"74.4\" y1=\"22.0\" x2=\"74.4\" y2=\"126.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"74.4\" y1=\"22.0\" x2=\"140.8\" y2=\"154.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"196.7\" y1=\"126.8\" x2=\"140.8\" y2=\"154.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"74.4\" y1=\"126.8\" x2=\"74.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"74.4\" y1=\"188.0\" x2=\"140.8\" y2=\"154.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"126.8\" y1=\"126.8\" x2=\"74.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"74.4,119.8 81.4,119.8 81.4,126.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"147.1,151.7 144.0,145.4 137.7,148.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"48.2\" y1=\"122.8\" x2=\"48.2\" y2=\"130.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"100.6\" y1=\"122.8\" x2=\"100.6\" y2=\"130.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"74.4\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"71.6\" y=\"15.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"126.8\" r=\"1.8\" fill=\"#222\"/><text x=\"11.0\" y=\"131.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"196.7\" cy=\"126.8\" r=\"1.8\" fill=\"#222\"/><text x=\"207.7\" y=\"131.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"74.4\" cy=\"126.8\" r=\"1.8\" fill=\"#222\"/><text x=\"63.5\" y=\"131.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"126.8\" cy=\"126.8\" r=\"1.8\" fill=\"#222\"/><text x=\"137.8\" y=\"131.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"140.8\" cy=\"154.8\" r=\"1.8\" fill=\"#222\"/><text x=\"149.6\" y=\"165.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"74.4\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"70.1\" y=\"202.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text></svg>", "sol": [["a", ["ΔAHB và ΔAHD vuông tại H có: AH chung, HB = HD.", "Do đó ΔAHB = ΔAHD (c.g.c), suy ra AB = AD: ΔABD cân tại A."]], ["b", ["Từ câu a: ∠BAH = ∠DAH.", "ΔAHD vuông: ∠DAH = 90° − ∠ADH. ΔCED vuông: ∠ECD = 90° − ∠EDC.", "∠ADH = ∠EDC (đối đỉnh) nên ∠ECD = ∠DAH = ∠BAH."]], ["c", ["Xét ΔADC: AH ⊥ DC và CE ⊥ AD là hai đường cao, cắt nhau tại K.", "Vậy K là trực tâm ΔADC, nên DK ⊥ AC."]]], "ext": "Lớp 9: ∠AHC = ∠AEC = 90° nên A, H, E, C cùng nằm trên đường tròn đường kính AC (tứ giác AHEC nội tiếp), giống ý a bài hình đề TP.HCM 2025."}, {"id": "C2", "grp": "C", "lv": 3, "title": "Tam giác vuông, đường cao và tia phân giác", "de": ["Cho tam giác ABC vuông tại A (AB < AC), đường cao AH. Trên cạnh BC lấy điểm D sao cho BD = BA.", "a) Chứng minh ∠BAD = ∠BDA.", "b) Chứng minh AD là tia phân giác của góc HAC.", "c) Kẻ DK ⊥ AC (K ∈ AC). Chứng minh AH = AK."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 206\" width=\"260\" height=\"206\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"184.0\" x2=\"22.0\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"22.0\" x2=\"238.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"184.0\" x2=\"22.0\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"184.0\" x2=\"99.8\" y2=\"80.3\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"184.0\" x2=\"151.6\" y2=\"119.2\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"151.6\" y1=\"119.2\" x2=\"151.6\" y2=\"184.0\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"22.0,177.0 29.0,177.0 29.0,184.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"95.6,85.9 101.2,90.1 105.4,84.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"151.6,177.0 158.6,177.0 158.6,184.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"26.0\" y1=\"103.0\" x2=\"18.0\" y2=\"103.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"89.2\" y1=\"67.4\" x2=\"84.4\" y2=\"73.8\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.6\" y=\"193.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"14.8\" y=\"17.7\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"248.1\" y=\"192.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"99.8\" cy=\"80.3\" r=\"1.8\" fill=\"#222\"/><text x=\"96.6\" y=\"73.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"151.6\" cy=\"119.2\" r=\"1.8\" fill=\"#222\"/><text x=\"162.2\" y=\"120.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"151.6\" cy=\"184.0\" r=\"1.8\" fill=\"#222\"/><text x=\"157.8\" y=\"197.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text></svg>", "sol": [["a", ["BA = BD nên ΔBAD cân tại B, suy ra ∠BAD = ∠BDA."]], ["b", ["ΔAHD vuông tại H: ∠HAD = 90° − ∠BDA.", "∠DAC = 90° − ∠BAD (vì ∠BAC = 90°).", "Mà ∠BAD = ∠BDA nên ∠HAD = ∠DAC: AD là tia phân giác góc HAC."]], ["c", ["ΔAHD vuông tại H và ΔAKD vuông tại K có: AD chung, ∠HAD = ∠KAD.", "Do đó ΔAHD = ΔAKD (cạnh huyền – góc nhọn), suy ra AH = AK."]]], "ext": "Lớp 8–9: AB = 6, AC = 8 thì BC = 10, AH = AB · AC : BC = 4,8 (tính diện tích hai cách); lớp 9 có hệ thức AB² = BH · BC nên BH = 3,6."}, {"id": "C3", "grp": "C", "lv": 3, "title": "Tam giác cân và hai đường vuông góc tại B, C", "de": ["Cho tam giác ABC cân tại A, M là trung điểm của BC. Kẻ MD ⊥ AB (D ∈ AB), ME ⊥ AC (E ∈ AC).", "a) Chứng minh MD = ME và AD = AE.", "b) Chứng minh AM là đường trung trực của DE, từ đó suy ra DE // BC.", "c) Đường thẳng vuông góc với AB tại B và đường thẳng vuông góc với AC tại C cắt nhau tại O. Chứng minh ba điểm A, M, O thẳng hàng."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 193 210\" width=\"193\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"96.6\" y1=\"22.0\" x2=\"22.0\" y2=\"141.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"141.4\" x2=\"171.2\" y2=\"141.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"171.2\" y1=\"141.4\" x2=\"96.6\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"96.6\" y1=\"22.0\" x2=\"96.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"96.6\" y1=\"141.4\" x2=\"43.0\" y2=\"107.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"96.6\" y1=\"141.4\" x2=\"150.3\" y2=\"107.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"141.4\" x2=\"96.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"171.2\" y1=\"141.4\" x2=\"96.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"43.0\" y1=\"107.8\" x2=\"150.3\" y2=\"107.8\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"48.9,111.5 52.6,105.6 46.7,101.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"144.3,111.5 140.6,105.6 146.5,101.9\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"25.7,135.4 31.6,139.1 27.9,145.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"167.5,135.4 161.6,139.1 165.3,145.1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"59.3\" y1=\"137.4\" x2=\"59.3\" y2=\"145.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"133.9\" y1=\"137.4\" x2=\"133.9\" y2=\"145.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"96.6\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"96.6\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"141.4\" r=\"1.8\" fill=\"#222\"/><text x=\"11.4\" y=\"148.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"171.2\" cy=\"141.4\" r=\"1.8\" fill=\"#222\"/><text x=\"181.8\" y=\"148.2\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"96.6\" cy=\"141.4\" r=\"1.8\" fill=\"#222\"/><text x=\"96.6\" y=\"156.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"43.0\" cy=\"107.8\" r=\"1.8\" fill=\"#222\"/><text x=\"32.3\" y=\"109.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"150.3\" cy=\"107.8\" r=\"1.8\" fill=\"#222\"/><text x=\"160.9\" y=\"109.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"96.6\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"96.6\" y=\"203.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">O</text></svg>", "sol": [["a", ["ΔMDB vuông tại D và ΔMEC vuông tại E có: MB = MC, ∠B = ∠C.", "Do đó ΔMDB = ΔMEC (cạnh huyền – góc nhọn): MD = ME, BD = CE.", "AD = AB − BD = AC − CE = AE."]], ["b", ["AD = AE và MD = ME nên AM là đường trung trực của DE, AM ⊥ DE.", "ΔABC cân có AM là trung tuyến nên AM ⊥ BC.", "DE và BC cùng vuông góc với AM nên DE // BC."]], ["c", ["ΔABO vuông tại B và ΔACO vuông tại C có: AO chung, AB = AC.", "Do đó ΔABO = ΔACO (cạnh huyền – cạnh góc vuông), suy ra OB = OC.", "O, A, M đều cách đều B và C (AB = AC, MB = MC, OB = OC) nên cùng nằm trên trung trực của BC: A, M, O thẳng hàng."]]], "ext": "Lớp 9: OB ⊥ AB, OC ⊥ AC và OB = OC nên AB, AC là hai tiếp tuyến của đường tròn (O; OB) kẻ từ A — đúng dạng “hai tiếp tuyến cắt nhau” trong đề tuyển sinh, và OA ⊥ BC như bước chứng minh “OA là trung trực của BC” trong đề TP.HCM 2025."}, {"id": "C4", "grp": "C", "lv": 2, "title": "Hai đường vuông góc trong một góc", "de": ["Cho góc nhọn xOy. Trên Ox lấy điểm A, trên Oy lấy điểm B sao cho OA = OB. Kẻ AH ⊥ Oy (H ∈ Oy), BK ⊥ Ox (K ∈ Ox); AH cắt BK tại I.", "a) Chứng minh AH = BK và OH = OK.", "b) Chứng minh OI là tia phân giác của góc xOy.", "c) Chứng minh tam giác IAB cân và OI ⊥ AB."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 247 210\" width=\"247\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"188.0\" x2=\"224.6\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"138.2\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"179.6\" y1=\"188.0\" x2=\"73.9\" y2=\"113.9\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"112.4\" y1=\"58.9\" x2=\"112.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"112.4\" y2=\"140.9\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"179.6\" y1=\"188.0\" x2=\"112.4\" y2=\"58.9\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"79.6,118.0 75.6,123.7 69.8,119.7\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"112.4,181.0 105.4,181.0 105.4,188.0\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"100.8\" y1=\"184.0\" x2=\"100.8\" y2=\"192.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"63.9\" y1=\"121.2\" x2=\"70.5\" y2=\"125.7\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"12.2\" y=\"197.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">O</text><text x=\"234.5\" y=\"197.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">x</text><text x=\"139.8\" y=\"15.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">y</text><circle cx=\"179.6\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"187.8\" y=\"199.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"112.4\" cy=\"58.9\" r=\"1.8\" fill=\"#222\"/><text x=\"111.1\" y=\"52.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"73.9\" cy=\"113.9\" r=\"1.8\" fill=\"#222\"/><text x=\"63.9\" y=\"113.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"112.4\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"110.4\" y=\"202.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">K</text><circle cx=\"112.4\" cy=\"140.9\" r=\"1.8\" fill=\"#222\"/><text x=\"102.6\" y=\"150.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">I</text></svg>", "sol": [["a", ["ΔOHA vuông tại H và ΔOKB vuông tại K có: OA = OB, ∠O chung.", "Do đó ΔOHA = ΔOKB (cạnh huyền – góc nhọn): AH = BK, OH = OK."]], ["b", ["ΔOHI vuông tại H và ΔOKI vuông tại K có: OI chung, OH = OK.", "Do đó ΔOHI = ΔOKI (cạnh huyền – cạnh góc vuông), suy ra ∠HOI = ∠KOI: OI là tia phân giác góc xOy."]], ["c", ["Từ câu b: IH = IK; mà AH = BK nên IA = AH − IH = BK − IK = IB: ΔIAB cân tại I.", "OA = OB và IA = IB nên OI là trung trực của AB: OI ⊥ AB."]]], "ext": "Lớp 9: ∠AHB = ∠AKB = 90° nên A, B, H, K cùng nằm trên đường tròn đường kính AB."}, {"id": "C5", "grp": "C", "lv": 3, "title": "Tam giác có góc B gấp đôi góc C", "de": ["Cho tam giác ABC có ∠B = 2∠C, đường cao AH. Trên đoạn HC lấy điểm E sao cho HE = HB.", "a) Chứng minh AB = AE và ∠AEB = ∠B.", "b) Chứng minh tam giác AEC cân.", "c) Chứng minh HC = AB + BH."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 165\" width=\"260\" height=\"165\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"65.9\" y1=\"22.0\" x2=\"22.0\" y2=\"142.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"142.5\" x2=\"238.0\" y2=\"142.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"238.0\" y1=\"142.5\" x2=\"65.9\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"65.9\" y1=\"22.0\" x2=\"65.9\" y2=\"142.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"65.9\" y1=\"22.0\" x2=\"109.7\" y2=\"142.5\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"65.9,135.5 72.9,135.5 72.9,142.5\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"43.9\" y1=\"138.5\" x2=\"43.9\" y2=\"146.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"87.8\" y1=\"138.5\" x2=\"87.8\" y2=\"146.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"65.9\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"62.2\" y=\"15.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"142.5\" r=\"1.8\" fill=\"#222\"/><text x=\"11.5\" y=\"149.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"142.5\" r=\"1.8\" fill=\"#222\"/><text x=\"248.8\" y=\"148.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"65.9\" cy=\"142.5\" r=\"1.8\" fill=\"#222\"/><text x=\"56.9\" y=\"152.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"109.7\" cy=\"142.5\" r=\"1.8\" fill=\"#222\"/><text x=\"113.7\" y=\"156.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text></svg>", "sol": [["a", ["ΔAHB và ΔAHE vuông tại H có: AH chung, HB = HE, nên ΔAHB = ΔAHE (c.g.c).", "Suy ra AB = AE và ∠AEB = ∠B."]], ["b", ["∠AEB là góc ngoài của ΔAEC nên ∠AEB = ∠EAC + ∠C.", "Suy ra ∠EAC = ∠AEB − ∠C = 2∠C − ∠C = ∠C.", "Vậy ΔAEC cân tại E: EA = EC."]], ["c", ["HC = HE + EC = BH + AE = BH + AB."]]], "ext": "Lớp 8: nếu AB = 5 cm, BH = 3 cm thì HC = 8 cm, AH = 4 cm, AC² = 4² + 8² = 80. Dạng “góc gấp đôi” là bài quen thuộc của đề học sinh giỏi lớp 7."}, {"id": "C6", "grp": "C", "lv": 3, "title": "Đường thẳng qua trung điểm vuông góc với phân giác", "de": ["Cho tam giác ABC có AB < AC, M là trung điểm của BC. Đường thẳng qua M vuông góc với tia phân giác của góc A cắt đường thẳng AB tại D và cắt AC tại E. Qua B kẻ đường thẳng song song với AC, cắt DE tại F.", "a) Chứng minh tam giác ADE cân.", "b) Chứng minh BD = BF và BF = CE.", "c) Chứng minh AD = (AB + AC)/2 và BD = (AC − AB)/2."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 182\" width=\"260\" height=\"182\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"90.8\" y1=\"22.0\" x2=\"22.0\" y2=\"159.5\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"35.5\" y1=\"132.4\" x2=\"238.0\" y2=\"132.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"90.8\" y1=\"22.0\" x2=\"238.0\" y2=\"132.4\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"159.5\" x2=\"213.8\" y2=\"114.3\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"35.5\" y1=\"132.4\" x2=\"59.8\" y2=\"150.6\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"86.2\" y1=\"128.4\" x2=\"86.2\" y2=\"136.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"187.4\" y1=\"128.4\" x2=\"187.4\" y2=\"136.4\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"90.8\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"88.3\" y=\"15.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"35.5\" cy=\"132.4\" r=\"1.8\" fill=\"#222\"/><text x=\"24.7\" y=\"138.1\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"238.0\" cy=\"132.4\" r=\"1.8\" fill=\"#222\"/><text x=\"248.9\" y=\"137.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"136.8\" cy=\"132.4\" r=\"1.8\" fill=\"#222\"/><text x=\"146.5\" y=\"141.5\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"22.0\" cy=\"159.5\" r=\"1.8\" fill=\"#222\"/><text x=\"11.9\" y=\"167.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"213.8\" cy=\"114.3\" r=\"1.8\" fill=\"#222\"/><text x=\"224.7\" y=\"117.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">E</text><circle cx=\"59.8\" cy=\"150.6\" r=\"1.8\" fill=\"#222\"/><text x=\"50.2\" y=\"160.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">F</text></svg>", "sol": [["a", ["Gọi I là giao điểm của DE với tia phân giác góc A. ΔAID và ΔAIE vuông tại I có AI chung, ∠DAI = ∠EAI.", "Do đó ΔAID = ΔAIE (g.c.g), suy ra AD = AE: ΔADE cân tại A."]], ["b", ["BF // AE nên ∠BFD = ∠AED (đồng vị); mà ∠AED = ∠ADE nên ∠BFD = ∠BDF: ΔBDF cân, BD = BF.", "ΔBMF và ΔCME có: MB = MC, ∠BMF = ∠CME (đối đỉnh), ∠MBF = ∠MCE (so le trong).", "Do đó ΔBMF = ΔCME (g.c.g), suy ra BF = CE."]], ["c", ["Từ b: BD = CE. AD = AB + BD, AE = AC − CE.", "Cộng lại: AD + AE = AB + AC, mà AD = AE nên AD = (AB + AC)/2.", "BD = AD − AB = (AC − AB)/2."]]], "ext": "Đây là dạng nâng cao kiểu đề học sinh giỏi và đề chuyên: “vẽ thêm đường song song để tạo tam giác bằng nhau”. Lớp 8 giải lại nhanh hơn bằng đường trung bình."}, {"id": "C7", "grp": "C", "lv": 3, "title": "Trực tâm và điểm đối xứng qua trung điểm cạnh", "de": ["Cho tam giác ABC nhọn có trực tâm H. Gọi M là trung điểm BC. Trên tia đối của tia MH lấy điểm D sao cho MD = MH.", "a) Chứng minh ΔMHB = ΔMDC và CD // BH.", "b) Chứng minh AC ⊥ CD và AB ⊥ BD.", "c) Gọi O là trung điểm của AD. Chứng minh OA = OB = OC = OD."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 210\" width=\"200\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"68.9\" y1=\"22.0\" x2=\"22.0\" y2=\"147.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"147.0\" x2=\"178.2\" y2=\"147.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"178.2\" y1=\"147.0\" x2=\"68.9\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"147.0\" x2=\"68.9\" y2=\"106.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"178.2\" y1=\"147.0\" x2=\"68.9\" y2=\"106.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"68.9\" y1=\"106.0\" x2=\"131.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"178.2\" y1=\"147.0\" x2=\"131.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"147.0\" x2=\"131.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"68.9\" y1=\"22.0\" x2=\"131.4\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"68.9\" y1=\"22.0\" x2=\"68.9\" y2=\"106.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><polyline points=\"173.6,141.7 168.4,146.3 173.0,151.6\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><polyline points=\"24.5,140.4 31.0,142.9 28.6,149.4\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><line x1=\"61.1\" y1=\"143.0\" x2=\"61.1\" y2=\"151.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"139.2\" y1=\"143.0\" x2=\"139.2\" y2=\"151.0\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"86.6\" y1=\"122.7\" x2=\"80.3\" y2=\"127.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"88.7\" y1=\"125.5\" x2=\"82.4\" y2=\"130.3\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"117.9\" y1=\"163.7\" x2=\"111.5\" y2=\"168.5\" stroke=\"#c00\" stroke-width=\"1.2\"/><line x1=\"120.0\" y1=\"166.5\" x2=\"113.6\" y2=\"171.3\" stroke=\"#c00\" stroke-width=\"1.2\"/><circle cx=\"68.9\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"66.1\" y=\"15.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"22.0\" cy=\"147.0\" r=\"1.8\" fill=\"#222\"/><text x=\"11.5\" y=\"154.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"178.2\" cy=\"147.0\" r=\"1.8\" fill=\"#222\"/><text x=\"188.8\" y=\"154.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">C</text><circle cx=\"68.9\" cy=\"106.0\" r=\"1.8\" fill=\"#222\"/><text x=\"59.6\" y=\"104.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"100.1\" cy=\"147.0\" r=\"1.8\" fill=\"#222\"/><text x=\"102.1\" y=\"161.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"131.4\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"136.7\" y=\"201.6\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">D</text><circle cx=\"100.1\" cy=\"105.0\" r=\"1.8\" fill=\"#222\"/><text x=\"102.7\" y=\"98.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">O</text></svg>", "sol": [["a", ["Xét ΔMHB và ΔMDC có: MH = MD, ∠HMB = ∠DMC (đối đỉnh), MB = MC.", "Do đó ΔMHB = ΔMDC (c.g.c), suy ra ∠MBH = ∠MCD, so le trong nên CD // BH."]], ["b", ["H là trực tâm nên BH ⊥ AC; mà CD // BH nên AC ⊥ CD.", "Tương tự ΔMHC = ΔMDB nên BD // CH; CH ⊥ AB nên AB ⊥ BD."]], ["c", ["ΔACD vuông tại C có CO là trung tuyến ứng với cạnh huyền nên OC = AD/2 (kết quả bài A5).", "ΔABD vuông tại B tương tự: OB = AD/2. Vậy OA = OB = OC = OD = AD/2."]]], "ext": "Lớp 8–9: O là tâm đường tròn ngoại tiếp ΔABC, AD là đường kính; ΔHAD có OM là đường trung bình nên AH = 2OM — kết quả rất hay gặp trong đề chuyên và PTNK."}, {"id": "C8", "grp": "C", "lv": 2, "title": "Bài toán thực tế: đường đi ngắn nhất", "de": ["Hai ngôi nhà A và B ở cùng một phía bờ sông thẳng d. Cần đặt một trạm bơm M trên bờ sông để tổng độ dài đường ống MA + MB ngắn nhất. Gọi A′ là điểm sao cho d là đường trung trực của AA′.", "a) Chứng minh với mọi điểm N trên d thì NA = NA′.", "b) Gọi M là giao điểm của A′B với d. Chứng minh MA + MB ≤ NA + NB với mọi điểm N trên d.", "c) Giải thích vì sao vị trí M ở câu b là vị trí cần tìm."], "fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 168 210\" width=\"168\" height=\"210\" style=\"max-width:100%;height:auto\" font-family=\"Times New Roman,serif\"><line x1=\"22.0\" y1=\"63.5\" x2=\"68.7\" y2=\"125.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"68.7\" y1=\"125.8\" x2=\"146.5\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"68.7\" y2=\"125.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"63.5\" x2=\"109.2\" y2=\"125.8\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"109.2\" y1=\"125.8\" x2=\"146.5\" y2=\"22.0\" stroke=\"#222\" stroke-width=\"1.4\"/><line x1=\"22.0\" y1=\"63.5\" x2=\"22.0\" y2=\"188.0\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"22.0\" y1=\"188.0\" x2=\"109.2\" y2=\"125.8\" stroke=\"#222\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><line x1=\"8.0\" y1=\"125.8\" x2=\"160.5\" y2=\"125.8\" stroke=\"#222\" stroke-width=\"1.4\"/><polyline points=\"22.0,118.8 29.0,118.8 29.0,125.8\" fill=\"none\" stroke=\"#222\" stroke-width=\"1\"/><circle cx=\"22.0\" cy=\"63.5\" r=\"1.8\" fill=\"#222\"/><text x=\"13.7\" y=\"60.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A</text><circle cx=\"146.5\" cy=\"22.0\" r=\"1.8\" fill=\"#222\"/><text x=\"153.3\" y=\"17.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">B</text><circle cx=\"22.0\" cy=\"188.0\" r=\"1.8\" fill=\"#222\"/><text x=\"15.6\" y=\"201.0\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">A′</text><circle cx=\"68.7\" cy=\"125.8\" r=\"1.8\" fill=\"#222\"/><text x=\"63.5\" y=\"139.4\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">M</text><circle cx=\"22.0\" cy=\"125.8\" r=\"1.8\" fill=\"#222\"/><text x=\"14.0\" y=\"141.8\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">H</text><circle cx=\"109.2\" cy=\"125.8\" r=\"1.8\" fill=\"#222\"/><text x=\"119.2\" y=\"134.3\" font-size=\"13\" text-anchor=\"middle\" font-style=\"italic\">N</text></svg>", "sol": [["a", ["d là đường trung trực của AA′ nên mọi điểm N trên d cách đều A và A′: NA = NA′."]], ["b", ["MA + MB = MA′ + MB = A′B (vì M nằm trên đoạn A′B).", "Với N bất kì trên d: NA + NB = NA′ + NB ≥ A′B (bất đẳng thức tam giác trong ΔNA′B, dấu bằng khi N trùng M).", "Vậy MA + MB ≤ NA + NB."]], ["c", ["Tổng độ dài đường ống tại M không lớn hơn tại bất kì vị trí nào khác trên bờ sông, nên M là vị trí đặt trạm bơm tốt nhất."]]], "ext": "Lớp 8 (Pythagore): nếu A cách bờ 3 km, B cách bờ 5 km, hình chiếu của A và B trên bờ cách nhau 6 km thì đường ống ngắn nhất dài A′B = √(6² + 8²) = 10 km."}];
 const MATH_BQ={"t7a": [1, 20], "t7f": [2, 10], "t7g": [5, 8], "t7h": [2, 10], "t7i": [2, 10], "t7j": [2, 10], "t7k": [3, 10], "t7b": [1, 12], "t7l": [1, 12], "t7m": [2, 10], "t7n": [3, 10], "t7o": [2, 10], "t7c": [3, 11], "t7d": [3, 10], "t7p": [4, 10], "t7e": [3, 11]};
-const MATH_GROUPS={"m7": [{"id": "tlt", "name": "Tỉ lệ thức", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i"], "review": 1}, {"id": "dltl", "name": "Đại lượng tỉ lệ", "chs": ["t7j", "t7k"], "review": 1}, {"id": "dt", "name": "Đa thức", "chs": ["t7b", "t7l", "t7m", "t7n", "t7o"], "review": 1}, {"id": "xs", "name": "Xác suất", "chs": ["t7c"], "review": 0}, {"id": "tg", "name": "Tam giác", "chs": ["t7d", "t7p"], "review": 1, "hand": "Chứng minh hình: 3 bài viết tay theo phiếu thầy giao (thầy chấm) và 10 câu ôn"}, {"id": "hk", "name": "Hình khối", "chs": ["t7e"], "review": 0}]};
+const MATH_GROUPS={"m7": [{"id": "tlt", "name": "Tỉ lệ thức", "chs": ["t7a", "t7f", "t7g", "t7h", "t7i"], "review": 1}, {"id": "dltl", "name": "Đại lượng tỉ lệ", "chs": ["t7j", "t7k"], "review": 1}, {"id": "dt", "name": "Đa thức", "chs": ["t7b", "t7l", "t7m", "t7n", "t7o"], "review": 1}, {"id": "xs", "name": "Xác suất", "chs": ["t7c"], "review": 0}, {"id": "tg", "name": "Tam giác", "chs": ["t7d", "t7p"], "xchs": ["h7a", "h7b", "h7c"], "review": 1, "seq": ["t7d", "cm:A:0", "t7p", "cm:B:0", "cm:C:0", "cm:C:1"]}, {"id": "hk", "name": "Hình khối", "chs": ["t7e"], "review": 0}]};
 const MATH_RAW=[
 [
 "t7f",
@@ -15626,9 +15627,1185 @@ const MATH_RAW=[
 "Diện tích (cm²)"
 ]
 }
+],
+[
+"h7a",
+2,
+"Bài A1, ý a: ΔABM = ΔACM theo trường hợp nào?",
+[
+"c.c.c",
+"c.g.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"Ba cặp cạnh bằng nhau: AB = AC, MB = MC, AM chung.",
+null,
+"A1"
+],
+[
+"h7a",
+2,
+"Bài A1, ý b: vì sao ∠AMB = 90°?",
+[
+"Hai góc AMB, AMC bằng nhau và kề bù",
+"Vì M là trung điểm BC",
+"Vì AB = AC",
+"Vì tam giác ABM cân"
+],
+"Hai góc bằng nhau có tổng 180° thì mỗi góc bằng 90°.",
+null,
+"A1"
+],
+[
+"h7a",
+2,
+"Bài A1, ý c: ΔMHB = ΔMKC theo trường hợp nào?",
+[
+"cạnh huyền – góc nhọn",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Hai tam giác vuông có cạnh huyền MB = MC và góc nhọn ∠B = ∠C.",
+null,
+"A1"
+],
+[
+"h7a",
+2,
+"Bài A2, ý a: ΔABD = ΔAED theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"Hai cạnh AB = AE, AD chung và góc xen giữa ∠BAD = ∠EAD.",
+null,
+"A2"
+],
+[
+"h7a",
+2,
+"Bài A2: vì sao AD là đường trung trực của BE?",
+[
+"A và D đều cách đều B và E",
+"AD là tia phân giác góc A",
+"AB < AC",
+"D nằm giữa B và C"
+],
+"AB = AE và DB = DE, nên A và D cùng nằm trên trung trực của BE.",
+null,
+"A2"
+],
+[
+"h7a",
+2,
+"Bài A2, ý c: từ ΔABI = ΔAEI suy ra điều gì?",
+[
+"IB = IE và ∠AIB = ∠AIE",
+"AB = AC",
+"ΔABE đều",
+"DB = DC"
+],
+"Các cạnh và góc tương ứng của hai tam giác bằng nhau thì bằng nhau.",
+null,
+"A2"
+],
+[
+"h7a",
+2,
+"Bài A3, ý a: ΔABE = ΔDBE theo trường hợp nào?",
+[
+"cạnh huyền – cạnh góc vuông",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Hai tam giác vuông có cạnh huyền BE chung và cạnh góc vuông BA = BD.",
+null,
+"A3"
+],
+[
+"h7a",
+2,
+"Bài A3, ý c: vì sao DE < EC?",
+[
+"EC là cạnh huyền của tam giác vuông EDC",
+"Vì D nằm giữa B và C",
+"Vì BE là tia phân giác",
+"Vì AB < AC"
+],
+"Trong tam giác vuông, cạnh huyền là cạnh lớn nhất.",
+null,
+"A3"
+],
+[
+"h7a",
+2,
+"Bài A3, ý b: BE là trung trực của AD vì",
+[
+"BA = BD và EA = ED",
+"BE ⊥ AC",
+"BE là tia phân giác góc B",
+"E nằm trên AC"
+],
+"Hai điểm B, E cùng cách đều hai đầu đoạn AD.",
+null,
+"A3"
+],
+[
+"h7a",
+3,
+"Bài A4, ý a: ΔABM = ΔACN theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"AB = AC, ∠ABM = ∠ACN (kề bù với hai góc bằng nhau), BM = CN.",
+null,
+"A4"
+],
+[
+"h7a",
+3,
+"Bài A4, ý a: vì sao ∠ABM = ∠ACN?",
+[
+"Chúng kề bù với hai góc đáy bằng nhau của ΔABC",
+"Chúng đối đỉnh",
+"Chúng so le trong",
+"Vì BM = CN"
+],
+"∠ABM = 180° − ∠ABC, ∠ACN = 180° − ∠ACB và ∠ABC = ∠ACB.",
+null,
+"A4"
+],
+[
+"h7a",
+3,
+"Bài A4, ý c: HK // BC vì",
+[
+"∠AHK = ∠AMN ở vị trí đồng vị",
+"∠AHK = ∠AKH",
+"AH = AK",
+"BH = CK"
+],
+"Hai góc đồng vị bằng nhau thì hai đường thẳng song song.",
+null,
+"A4"
+],
+[
+"h7a",
+2,
+"Bài A5, ý a: ΔAMB = ΔDMC theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"MA = MD, góc đối đỉnh ∠AMB = ∠DMC, MB = MC.",
+null,
+"A5"
+],
+[
+"h7a",
+2,
+"Bài A5, ý b: AB // CD vì",
+[
+"∠BAM = ∠CDM ở vị trí so le trong",
+"AB = CD",
+"M là trung điểm BC",
+"AB ⊥ AC"
+],
+"Hai góc so le trong bằng nhau thì hai đường thẳng song song.",
+null,
+"A5"
+],
+[
+"h7a",
+2,
+"Bài A5: kết luận quan trọng rút ra ở ý c là",
+[
+"Trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền",
+"Trung tuyến bằng cạnh góc vuông",
+"Ba trung tuyến bằng nhau",
+"AM ⊥ BC"
+],
+"AM = BC/2 trong tam giác vuông tại A.",
+null,
+"A5"
+],
+[
+"h7a",
+3,
+"Bài A6, ý a: ΔABC = ΔDBC theo trường hợp nào?",
+[
+"c.c.c",
+"c.g.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"BA = BD, CA = CD (tính chất trung trực) và BC chung.",
+null,
+"A6"
+],
+[
+"h7a",
+3,
+"Bài A6, ý b: vì sao HB < HC?",
+[
+"Đường xiên AB nhỏ hơn đường xiên AC",
+"Vì H là trung điểm AD",
+"Vì ∠B < ∠C",
+"Vì AH ⊥ BC"
+],
+"Đường xiên nhỏ hơn thì có hình chiếu nhỏ hơn.",
+null,
+"A6"
+],
+[
+"h7a",
+3,
+"Bài A6, ý c: kết quả so sánh đúng là",
+[
+"∠BAH < ∠CAH",
+"∠BAH > ∠CAH",
+"∠BAH = ∠CAH",
+"Không so sánh được"
+],
+"∠BAH = 90° − ∠B, ∠CAH = 90° − ∠C và ∠C < ∠B.",
+null,
+"A6"
+],
+[
+"h7a",
+3,
+"Bài A7, ý a: ΔOAM = ΔOBM theo trường hợp nào?",
+[
+"cạnh huyền – góc nhọn",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền OM chung và góc nhọn ∠AOM = ∠BOM.",
+null,
+"A7"
+],
+[
+"h7a",
+3,
+"Bài A7, ý c: ΔAMD = ΔBMC theo trường hợp nào?",
+[
+"g.c.g",
+"c.c.c",
+"c.g.c",
+"cạnh huyền – góc nhọn"
+],
+"Góc vuông tại A và B, cạnh MA = MB, góc đối đỉnh ∠AMD = ∠BMC.",
+null,
+"A7"
+],
+[
+"h7a",
+3,
+"Bài A7: điều nào sau đây đúng với mọi điểm M trên tia phân giác của góc xOy?",
+[
+"M cách đều hai cạnh Ox và Oy",
+"M cách đều O và A",
+"OM ⊥ Ox",
+"M là trung điểm AB"
+],
+"Đây là tính chất điểm nằm trên tia phân giác của một góc.",
+null,
+"A7"
+],
+[
+"h7a",
+2,
+"Bài A8, ý a: ΔABD đều vì",
+[
+"ΔABD cân tại B và có một góc 60°",
+"ΔABD có ba góc nhọn",
+"AD là trung tuyến",
+"BD = DC"
+],
+"Tam giác cân có một góc 60° là tam giác đều.",
+null,
+"A8"
+],
+[
+"h7a",
+2,
+"Bài A8, ý b: số đo ∠DAC là",
+[
+"30°",
+"60°",
+"45°",
+"90°"
+],
+"∠DAC = ∠BAC − ∠BAD = 90° − 60° = 30°.",
+null,
+"A8"
+],
+[
+"h7a",
+2,
+"Bài A8: kết luận quan trọng của bài là",
+[
+"Trong tam giác vuông có góc 30°, cạnh đối diện góc 30° bằng nửa cạnh huyền",
+"Cạnh huyền bằng tổng hai cạnh góc vuông",
+"Hai cạnh góc vuông bằng nhau",
+"Trung tuyến bằng cạnh góc vuông"
+],
+"AB đối diện góc C = 30° và AB = BC/2.",
+null,
+"A8"
+],
+[
+"h7a",
+2,
+"Bài A9, ý a: ΔBHC = ΔCKB theo trường hợp nào?",
+[
+"cạnh huyền – góc nhọn",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền BC chung, góc nhọn ∠HCB = ∠KBC.",
+null,
+"A9"
+],
+[
+"h7a",
+2,
+"Bài A9: điểm I là",
+[
+"trực tâm của ΔABC",
+"trọng tâm của ΔABC",
+"tâm đường tròn nội tiếp",
+"trung điểm của BH"
+],
+"I là giao điểm của hai đường cao.",
+null,
+"A9"
+],
+[
+"h7a",
+2,
+"Bài A9, ý b: vì sao AI ⊥ BC?",
+[
+"A và I cùng cách đều B và C",
+"Vì BH = CK",
+"Vì KH // BC",
+"Vì ∠A nhọn"
+],
+"AB = AC và IB = IC nên AI là trung trực của BC.",
+null,
+"A9"
+],
+[
+"h7a",
+2,
+"Bài A10, ý a: ΔAOC = ΔBOD theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"OA = OB, góc đối đỉnh, OC = OD.",
+null,
+"A10"
+],
+[
+"h7a",
+2,
+"Bài A10, ý c: để chứng minh M, O, N thẳng hàng ta chứng minh",
+[
+"∠MOB + ∠BON = 180°",
+"OM = ON",
+"AM = BN",
+"AC // BD"
+],
+"Hai tia OM, ON tạo thành góc bẹt thì M, O, N thẳng hàng.",
+null,
+"A10"
+],
+[
+"h7a",
+2,
+"Bài A10: tứ giác ACBD (học ở lớp 8) là",
+[
+"hình bình hành",
+"hình thang cân",
+"hình chữ nhật",
+"hình thoi"
+],
+"Hai đường chéo cắt nhau tại trung điểm mỗi đường.",
+null,
+"A10"
+],
+[
+"h7b",
+2,
+"Bài B1: G là giao điểm của hai trung tuyến nên G là",
+[
+"trọng tâm của tam giác",
+"trực tâm của tam giác",
+"tâm đường tròn nội tiếp",
+"trung điểm của BM"
+],
+"Giao điểm của các đường trung tuyến là trọng tâm.",
+null,
+"B1"
+],
+[
+"h7b",
+2,
+"Bài B1, ý c: tỉ số BG : GM bằng",
+[
+"2 : 1",
+"1 : 2",
+"3 : 1",
+"1 : 1"
+],
+"BG = 2/3 BM, GM = 1/3 BM.",
+null,
+"B1"
+],
+[
+"h7b",
+2,
+"Bài B1, ý b: ΔAME = ΔCMG theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"MA = MC, góc đối đỉnh, ME = MG.",
+null,
+"B1"
+],
+[
+"h7b",
+2,
+"Bài B2, ý a: ΔBNC = ΔCMB theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"BN = CM, ∠NBC = ∠MCB, BC chung.",
+null,
+"B2"
+],
+[
+"h7b",
+2,
+"Bài B2, ý b: vì sao GB = GC?",
+[
+"GB = 2/3 BM, GC = 2/3 CN và BM = CN",
+"Vì G là trực tâm",
+"Vì AB = AC",
+"Vì MN // BC"
+],
+"Dùng tính chất trọng tâm.",
+null,
+"B2"
+],
+[
+"h7b",
+2,
+"Bài B2, ý c: AG ⊥ BC vì",
+[
+"AG là đường trung trực của BC",
+"AG là trung tuyến của ΔABM",
+"G nằm giữa B và M",
+"MN = BC/2"
+],
+"A và G cùng cách đều B và C.",
+null,
+"B2"
+],
+[
+"h7b",
+3,
+"Bài B3, ý b: công thức tính nhanh ∠BIC là",
+[
+"∠BIC = 90° + ∠A/2",
+"∠BIC = 180° − ∠A",
+"∠BIC = 2∠A",
+"∠BIC = 90° − ∠A/2"
+],
+"∠BIC = 180° − (180° − ∠A)/2 = 90° + ∠A/2.",
+null,
+"B3"
+],
+[
+"h7b",
+3,
+"Bài B3, ý c: ΔBHI = ΔBKI theo trường hợp nào?",
+[
+"cạnh huyền – góc nhọn",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền BI chung, ∠HBI = ∠KBI.",
+null,
+"B3"
+],
+[
+"h7b",
+3,
+"Bài B3: điểm I cách đều",
+[
+"ba cạnh của tam giác",
+"ba đỉnh của tam giác",
+"hai đỉnh B và C",
+"trung điểm ba cạnh"
+],
+"Giao điểm ba đường phân giác cách đều ba cạnh.",
+null,
+"B3"
+],
+[
+"h7b",
+3,
+"Bài B4: O cách đều",
+[
+"ba đỉnh của tam giác",
+"ba cạnh của tam giác",
+"A và M",
+"trung điểm ba cạnh"
+],
+"Giao điểm các đường trung trực cách đều ba đỉnh.",
+null,
+"B4"
+],
+[
+"h7b",
+3,
+"Bài B4, ý c: nếu ∠BAC = 50° thì ∠OBC bằng",
+[
+"40°",
+"50°",
+"25°",
+"80°"
+],
+"∠OBC = 90° − 50° = 40°.",
+null,
+"B4"
+],
+[
+"h7b",
+3,
+"Bài B4, ý a: vì sao O nằm trên trung trực của BC?",
+[
+"Vì OB = OC",
+"Vì OA = OB",
+"Vì M là trung điểm BC",
+"Vì ΔABC nhọn"
+],
+"Điểm cách đều hai đầu đoạn thẳng thì nằm trên trung trực của đoạn đó.",
+null,
+"B4"
+],
+[
+"h7b",
+2,
+"Bài B5: H là",
+[
+"trực tâm của ΔABC",
+"trọng tâm của ΔABC",
+"tâm đường tròn ngoại tiếp",
+"trung điểm BD"
+],
+"Giao của hai đường cao là trực tâm.",
+null,
+"B5"
+],
+[
+"h7b",
+2,
+"Bài B5, ý b: ∠ABD = ∠ACE vì",
+[
+"cùng phụ với góc A",
+"đối đỉnh",
+"so le trong",
+"ΔABC cân"
+],
+"Mỗi góc bằng 90° − ∠A.",
+null,
+"B5"
+],
+[
+"h7b",
+2,
+"Bài B5, ý c: với ∠A = 60°, ∠BHC bằng",
+[
+"120°",
+"60°",
+"150°",
+"90°"
+],
+"∠BHC = 180° − ∠A = 120°.",
+null,
+"B5"
+],
+[
+"h7b",
+2,
+"Bài B6, ý a: MA = MC vì",
+[
+"M nằm trên trung trực của AC",
+"M là trung điểm BC",
+"AM ⊥ BC",
+"ΔABC vuông"
+],
+"Điểm trên trung trực cách đều hai đầu đoạn thẳng.",
+null,
+"B6"
+],
+[
+"h7b",
+2,
+"Bài B6, ý b: ∠MBA bằng",
+[
+"90° − ∠C",
+"∠C",
+"90°",
+"2∠C"
+],
+"Trong tam giác vuông ABC hai góc nhọn phụ nhau.",
+null,
+"B6"
+],
+[
+"h7b",
+2,
+"Bài B6: tâm đường tròn đi qua ba đỉnh của tam giác vuông là",
+[
+"trung điểm cạnh huyền",
+"đỉnh góc vuông",
+"trọng tâm",
+"giao ba đường phân giác"
+],
+"MA = MB = MC.",
+null,
+"B6"
+],
+[
+"h7b",
+3,
+"Bài B7, ý b: bất đẳng thức tam giác dùng trong ΔACD là",
+[
+"AD < AC + CD",
+"AD > AC + CD",
+"AC < AD − CD",
+"CD > AC + AD"
+],
+"Mỗi cạnh nhỏ hơn tổng hai cạnh kia.",
+null,
+"B7"
+],
+[
+"h7b",
+3,
+"Bài B7, ý a: trong ΔACD, vì CD < AC nên",
+[
+"∠CAD < ∠CDA",
+"∠CAD > ∠CDA",
+"∠ACD < ∠CAD",
+"∠CDA = ∠CAD"
+],
+"Góc đối diện cạnh nhỏ hơn thì nhỏ hơn: CD đối diện ∠CAD, AC đối diện ∠CDA.",
+null,
+"B7"
+],
+[
+"h7b",
+3,
+"Bài B7: với AB = 5, AC = 9, BC = 8, độ dài AM nằm trong khoảng",
+[
+"từ 3 đến 7",
+"từ 1 đến 3",
+"từ 7 đến 11",
+"từ 8 đến 14"
+],
+"(5 + 9 − 8)/2 = 3 < AM < (5 + 9)/2 = 7.",
+null,
+"B7"
+],
+[
+"h7b",
+3,
+"Bài B8: trong tam giác có góc tù, trực tâm nằm",
+[
+"ngoài tam giác",
+"trong tam giác",
+"trên cạnh lớn nhất",
+"tại đỉnh góc tù"
+],
+"Hai đường cao kẻ từ hai đỉnh góc nhọn nằm ngoài tam giác.",
+null,
+"B8"
+],
+[
+"h7b",
+3,
+"Bài B8, ý a: trong ΔHBC, A là",
+[
+"trực tâm",
+"trọng tâm",
+"giao điểm ba đường phân giác",
+"giao điểm ba đường trung trực"
+],
+"CA và BA là hai đường cao của ΔHBC.",
+null,
+"B8"
+],
+[
+"h7b",
+3,
+"Bài B8, ý c: ∠BAD = ∠CAE vì",
+[
+"hai góc đối đỉnh",
+"hai góc kề bù",
+"hai góc so le trong",
+"ΔABC cân"
+],
+"Tia AD đối tia AC, tia AE đối tia AB.",
+null,
+"B8"
+],
+[
+"h7b",
+3,
+"Bài B9, ý a: G là trọng tâm vì",
+[
+"G nằm trên trung tuyến AM và AG = 2/3 AM",
+"G nằm giữa A và M",
+"GB = GC",
+"BG ⊥ AC"
+],
+"Đây là cách nhận biết trọng tâm.",
+null,
+"B9"
+],
+[
+"h7b",
+3,
+"Bài B9, ý b: ΔBMK = ΔCMG theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"MB = MC, góc đối đỉnh, MK = MG.",
+null,
+"B9"
+],
+[
+"h7b",
+3,
+"Bài B9, ý c: bất đẳng thức tam giác áp dụng cho tam giác nào?",
+[
+"ΔBGK",
+"ΔABC",
+"ΔAGN",
+"ΔBMG"
+],
+"GK < BG + BK, rồi thay GK = AG, BK = CG.",
+null,
+"B9"
+],
+[
+"h7b",
+3,
+"Bài B10, ý b: ΔADF = ΔEDC theo trường hợp nào?",
+[
+"g.c.g",
+"c.c.c",
+"c.g.c",
+"cạnh huyền – góc nhọn"
+],
+"Góc vuông, cạnh DA = DE, góc đối đỉnh ∠ADF = ∠EDC.",
+null,
+"B10"
+],
+[
+"h7b",
+3,
+"Bài B10, ý c: D là",
+[
+"trực tâm của ΔBFC",
+"trọng tâm của ΔBFC",
+"trung điểm FC",
+"tâm đường tròn nội tiếp ΔBFC"
+],
+"D là giao của hai đường cao CA và FE.",
+null,
+"B10"
+],
+[
+"h7b",
+3,
+"Bài B10, ý a: vì sao DE < DC?",
+[
+"DC là cạnh huyền của ΔDEC vuông tại E",
+"Vì BD là phân giác",
+"Vì AB < BC",
+"Vì DA = DE"
+],
+"Cạnh huyền là cạnh lớn nhất trong tam giác vuông.",
+null,
+"B10"
+],
+[
+"h7c",
+3,
+"Bài C1, ý a: tam giác ABD cân tại",
+[
+"A",
+"B",
+"D",
+"H"
+],
+"AB = AD (hai cạnh tương ứng).",
+null,
+"C1"
+],
+[
+"h7c",
+3,
+"Bài C1, ý b: ∠ADH = ∠EDC vì",
+[
+"hai góc đối đỉnh",
+"hai góc kề bù",
+"ΔABD cân",
+"AH ⊥ BC"
+],
+"Tia DA đối tia DE, tia DH đối tia DC.",
+null,
+"C1"
+],
+[
+"h7c",
+3,
+"Bài C1, ý c: K là trực tâm của tam giác nào?",
+[
+"ΔADC",
+"ΔABC",
+"ΔABD",
+"ΔAHC"
+],
+"AH và CE là hai đường cao của ΔADC.",
+null,
+"C1"
+],
+[
+"h7c",
+3,
+"Bài C2, ý a: ΔBAD cân tại",
+[
+"B",
+"A",
+"D",
+"H"
+],
+"BA = BD.",
+null,
+"C2"
+],
+[
+"h7c",
+3,
+"Bài C2, ý b: ∠HAD và ∠DAC cùng bằng",
+[
+"90° trừ đi hai góc bằng nhau ∠BDA và ∠BAD",
+"góc B",
+"góc C",
+"nửa góc BAC"
+],
+"∠HAD = 90° − ∠BDA, ∠DAC = 90° − ∠BAD.",
+null,
+"C2"
+],
+[
+"h7c",
+3,
+"Bài C2, ý c: ΔAHD = ΔAKD theo trường hợp nào?",
+[
+"cạnh huyền – góc nhọn",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền AD chung, ∠HAD = ∠KAD.",
+null,
+"C2"
+],
+[
+"h7c",
+3,
+"Bài C3, ý c: ΔABO = ΔACO theo trường hợp nào?",
+[
+"cạnh huyền – cạnh góc vuông",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền AO chung, cạnh góc vuông AB = AC.",
+null,
+"C3"
+],
+[
+"h7c",
+3,
+"Bài C3, ý b: DE // BC vì",
+[
+"DE và BC cùng vuông góc với AM",
+"DE = BC",
+"AD = AE",
+"MD = ME"
+],
+"Hai đường thẳng cùng vuông góc với một đường thẳng thì song song.",
+null,
+"C3"
+],
+[
+"h7c",
+3,
+"Bài C3, ý c: A, M, O thẳng hàng vì",
+[
+"cả ba điểm cùng nằm trên trung trực của BC",
+"AO là phân giác",
+"MD = ME",
+"BO ⊥ AB"
+],
+"Mỗi điểm đều cách đều B và C.",
+null,
+"C3"
+],
+[
+"h7c",
+2,
+"Bài C4, ý a: ΔOHA = ΔOKB theo trường hợp nào?",
+[
+"cạnh huyền – góc nhọn",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền OA = OB, góc nhọn O chung.",
+null,
+"C4"
+],
+[
+"h7c",
+2,
+"Bài C4, ý b: ΔOHI = ΔOKI theo trường hợp nào?",
+[
+"cạnh huyền – cạnh góc vuông",
+"c.c.c",
+"c.g.c",
+"g.c.g"
+],
+"Cạnh huyền OI chung, cạnh góc vuông OH = OK.",
+null,
+"C4"
+],
+[
+"h7c",
+2,
+"Bài C4, ý c: OI ⊥ AB vì",
+[
+"O và I cùng cách đều A và B",
+"OI là phân giác góc O",
+"AH = BK",
+"I là trực tâm ΔOAB"
+],
+"OI là đường trung trực của AB.",
+null,
+"C4"
+],
+[
+"h7c",
+3,
+"Bài C5, ý b: ∠AEB là góc ngoài của tam giác nào?",
+[
+"ΔAEC",
+"ΔAHB",
+"ΔABC",
+"ΔAHE"
+],
+"E nằm giữa H và C, ∠AEB kề bù với ∠AEC.",
+null,
+"C5"
+],
+[
+"h7c",
+3,
+"Bài C5, ý b: số đo ∠EAC bằng",
+[
+"∠C",
+"∠B",
+"2∠C",
+"90° − ∠C"
+],
+"∠EAC = ∠AEB − ∠C = 2∠C − ∠C.",
+null,
+"C5"
+],
+[
+"h7c",
+3,
+"Bài C5: nếu AB = 5 cm, BH = 2 cm thì HC bằng",
+[
+"7 cm",
+"3 cm",
+"10 cm",
+"5 cm"
+],
+"HC = AB + BH = 7 cm.",
+null,
+"C5"
+],
+[
+"h7c",
+3,
+"Bài C6, ý a: ΔADE cân vì",
+[
+"tia phân giác góc A đồng thời là đường cao",
+"DE đi qua trung điểm BC",
+"AB < AC",
+"BF // AC"
+],
+"Tam giác có đường phân giác đồng thời là đường cao thì cân.",
+null,
+"C6"
+],
+[
+"h7c",
+3,
+"Bài C6, ý b: ΔBMF = ΔCME theo trường hợp nào?",
+[
+"g.c.g",
+"c.c.c",
+"c.g.c",
+"cạnh huyền – góc nhọn"
+],
+"Hai góc (đối đỉnh, so le trong) và cạnh xen giữa MB = MC.",
+null,
+"C6"
+],
+[
+"h7c",
+3,
+"Bài C6: nếu AB = 6 cm, AC = 10 cm thì AD bằng",
+[
+"8 cm",
+"4 cm",
+"2 cm",
+"16 cm"
+],
+"AD = (6 + 10)/2 = 8 cm.",
+null,
+"C6"
+],
+[
+"h7c",
+3,
+"Bài C7, ý a: ΔMHB = ΔMDC theo trường hợp nào?",
+[
+"c.g.c",
+"c.c.c",
+"g.c.g",
+"cạnh huyền – góc nhọn"
+],
+"MH = MD, góc đối đỉnh, MB = MC.",
+null,
+"C7"
+],
+[
+"h7c",
+3,
+"Bài C7, ý b: AC ⊥ CD vì",
+[
+"CD // BH và BH ⊥ AC",
+"AC = CD",
+"M là trung điểm BC",
+"H là trọng tâm"
+],
+"Đường thẳng vuông góc với một trong hai đường song song thì vuông góc với đường còn lại.",
+null,
+"C7"
+],
+[
+"h7c",
+3,
+"Bài C7, ý c: dùng kết quả nào?",
+[
+"Trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền",
+"Ba đường cao đồng quy",
+"Tính chất tia phân giác",
+"Bất đẳng thức tam giác"
+],
+"OC là trung tuyến của tam giác vuông ACD.",
+null,
+"C7"
+],
+[
+"h7c",
+2,
+"Bài C8, ý a: NA = NA′ vì",
+[
+"N nằm trên đường trung trực của AA′",
+"N nằm giữa A và B",
+"AA′ // d",
+"NA ⊥ d"
+],
+"Tính chất đường trung trực.",
+null,
+"C8"
+],
+[
+"h7c",
+2,
+"Bài C8, ý b: bất đẳng thức NA′ + NB ≥ A′B là",
+[
+"bất đẳng thức tam giác",
+"tính chất trọng tâm",
+"quan hệ đường vuông góc – đường xiên",
+"tính chất tia phân giác"
+],
+"Áp dụng trong ΔNA′B, dấu bằng khi N nằm trên đoạn A′B.",
+null,
+"C8"
+],
+[
+"h7c",
+2,
+"Bài C8: vị trí đặt trạm bơm là",
+[
+"giao điểm của A′B với bờ sông",
+"trung điểm của hình chiếu A, B trên bờ",
+"hình chiếu của A trên bờ",
+"hình chiếu của B trên bờ"
+],
+"Đường gấp khúc A′MB thẳng thì ngắn nhất.",
+null,
+"C8"
 ]
 ];
-const MATH=MATH_RAW.map((r,i)=>({id:'m'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'toan',num:r[5]}));
+const MATH=MATH_RAW.map((r,i)=>({id:'m'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'toan',num:r[5],pr:r[6]}));
 // Đề mô phỏng: số câu lấy theo từng bài, giữ thứ tự bài như đề thật
 const MATH_EXAMS={
   so:{name:'Đề mô phỏng Sở TP.HCM',min:120,plan:[['s1',2],['s2',2],['s3',2],['s4',2],['s5',1],['s6',2],['s7',3]]},
@@ -15678,6 +16855,12 @@ function qx(q,s){ return q&&q.src==='toan'?fracHTML(s):esc(s); }
 const FR_CSS='.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}.fr>span{padding:0 3px;white-space:nowrap}.fr>span:first-child{border-bottom:1.2px solid currentColor}';
 (function(){ try{ const st=document.createElement('style'); st.textContent=FR_CSS; document.head.appendChild(st); }catch(e){} })();
 
+// ===== Bài chứng minh hình (đề + hình vẽ + lời giải) =====
+function proofById(id){ return (typeof MATH_PROOF!=='undefined'?MATH_PROOF:[]).find(p=>p.id===id); }
+function proofDeHTML(p,word){ return `<div class="proof" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1 1 260px"><b>Bài ${p.id}. ${esc(p.title)}</b>${p.de.map((l,i)=>`<div style="margin:3px 0${i?';padding-left:6px':''}">${fracHTML(l,word)}</div>`).join('')}</div><div style="flex:0 0 auto">${p.fig}</div></div>`; }
+function proofSolHTML(p,word){ return p.sol.map(([k,ls])=>`<div style="margin:4px 0"><b>${k})</b> ${ls.map(l=>fracHTML(l,word)).join('<br>')}</div>`).join('')+(p.ext?`<div style="margin:6px 0;padding:6px 8px;border-left:3px solid #1b6b4a;background:#f1f8f4">🔭 <b>Nối lớp trên.</b> ${fracHTML(p.ext,word)}</div>`:''); }
+function qq(q){ const p=q&&q.pr&&proofById(q.pr); return (p?`<div style="font-weight:normal;font-size:.92em;border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--soft,#fafafa)">${proofDeHTML(p)}</div>`:'')+qx(q,q.q); }
+
 // ===================== TOÁN: LỘ TRÌNH MỖI NGÀY + PHIẾU BÀI TẬP 20 BÀI / DẠNG =====================
 // Mỗi chủ đề (dạng) là 1 ngày; chủ đề nhiều câu (≥ 36) tách 2 ngày. Sau mỗi 5 chủ đề và cuối chặng có 1 ngày ôn tập (kiểm tra trộn).
 // Đề mỗi ngày cố định theo hạt giống (cả lớp cùng một đề, bản in giống bản trên web); bấm "Đề khác" để đổi.
@@ -15696,11 +16879,14 @@ function mathPlan(tr){
 // Lộ trình theo đề cương in sẵn: mỗi buổi 60 phút, cuối mỗi chuyên đề có buổi ôn và bài kiểm tra cần đạt 80%
 function mathPlanDC(tr){ const days=[]; const all=[];
   MATH_GROUPS[tr.id].forEach(g=>{ const gn=g.name;
-    g.chs.forEach(c=>{ const bq=MATH_BQ[c]||[1,10]; const b=bq[0];
+    const seq=g.seq||g.chs, allc=g.chs.concat(g.xchs||[]);
+    seq.forEach(c=>{
+      if(c.startsWith('cm:')){ const [,pg,pt]=c.split(':'); const parts=seq.filter(x=>x.startsWith('cm:'+pg+':')).length;
+        days.push({id:'g:'+g.id+':cm'+pg+pt,title:'Chứng minh hình viết tay · '+MATH_CH['h7'+pg.toLowerCase()].name.replace('Chứng minh hình · ','')+(parts>1?' (buổi '+(+pt+1)+'/'+parts+')':''),chs:['h7'+pg.toLowerCase()],n:9,kind:'cm',pg,part:+pt,parts,grp:gn}); return; }
+      const bq=MATH_BQ[c]||[1,10]; const b=bq[0];
       for(let i=0;i<b;i++) days.push({id:'c:'+c+':'+i,title:MATH_CH[c].name+(b>1?' (buổi '+(i+1)+'/'+b+')':''),chs:[c],n:bq[1],kind:'ws',part:i,parts:b,grp:gn}); });
-    if(g.hand) days.push({id:'g:'+g.id+':cm',title:gn+' · '+g.hand,chs:g.chs.slice(),n:10,kind:'ws',grp:gn,hand:1});
-    if(g.review) days.push({id:'g:'+g.id+':on',title:'Ôn chuyên đề '+gn+' (trộn các dạng)',chs:g.chs.slice(),n:10,kind:'ws',grp:gn});
-    days.push({id:'g:'+g.id+':kt',title:'Kiểm tra chuyên đề '+gn+' · 15 câu, cần đạt 80%',chs:g.chs.slice(),n:15,kind:'test',pass:0.8,grp:gn});
+    if(g.review) days.push({id:'g:'+g.id+':on',title:'Ôn chuyên đề '+gn+' (trộn các dạng)',chs:allc,n:10,kind:'ws',grp:gn});
+    days.push({id:'g:'+g.id+':kt',title:'Kiểm tra chuyên đề '+gn+' · 15 câu, cần đạt 80%',chs:allc,n:15,kind:'test',pass:0.8,grp:gn});
     all.push(...g.chs); });
   days.push({id:'g:'+tr.id+':tong',title:'Đề tổng hợp cả chặng',chs:all.slice(),n:15,kind:'test',grp:'Tổng kết'});
   days.push({id:'g:'+tr.id+':kt',title:'Kiểm tra cuối chặng · 15 câu, cần đạt 80%',chs:all.slice(),n:15,kind:'test',pass:0.8,grp:'Tổng kết'});
@@ -15708,7 +16894,10 @@ function mathPlanDC(tr){ const days=[]; const all=[];
 }
 function mathMigrate(p){ if(!p||p.mmig) return; ['mplan','mde'].forEach(k=>{ const o=p[k]; if(!o) return; Object.keys(o).forEach(id=>{ const m=id.match(/^m[0-9a-z]+-([a-z]\w*)-(\d)$/); if(m){ const nid='c:'+m[1]+':'+m[2]; if(!(nid in o)) o[nid]=o[id]; delete o[id]; } }); }); p.mmig=1; save(); }
 function mathDayDe(p,d){ return (p&&p.mde&&p.mde[d.id])||1; }
+function mathCmProofs(d,de){ let L=MATH_PROOF.filter(p=>p.grp===d.pg); if(d.parts>1){ const sz=Math.ceil(L.length/d.parts); L=L.slice(d.part*sz,(d.part+1)*sz); }
+  return withSeed(buoiSeed(d.id,de),()=>shuffle(L.slice()).slice(0,3)).sort((a,b)=>a.lv-b.lv||(+a.id.slice(1))-(+b.id.slice(1))); }
 function mathDayDeck(d,de){ const seed=buoiSeed(d.id,de);
+  if(d.kind==='cm'){ const ids=mathCmProofs(d,de).map(p=>p.id); return MATH.filter(q=>ids.includes(q.pr)).sort((a,b)=>ids.indexOf(a.pr)-ids.indexOf(b.pr)).map((q,i)=>withSeed(seed+i*131,()=>prep(q))); }
   let pool=MATH.filter(q=>d.chs.includes(q.ch));
   if(d.parts>1){ const sz=Math.ceil(pool.length/d.parts); pool=pool.slice(d.part*sz,(d.part+1)*sz); } // chia cố định theo thứ tự dạng con, 2 ngày không trùng bài
   return withSeed(seed,()=>shuffle(pool.slice()).slice(0,d.n).map(prep)).sort((a,b)=>a.lv-b.lv); } // phiếu xếp từ dễ đến khó
@@ -15719,10 +16908,12 @@ function mathDayStart(d){ const p=curP(); const de=mathDayDe(p,d); const deck=ma
   if(d.kind==='test'){ mathExam(deck,45); ES.onDone=(ok,n)=>mathDayDone(d,ok,n); }
   else { mathPrac(deck,()=>mathDayDeck(d,de)); PS.onDone=(ok,n)=>mathDayDone(d,ok,n); } }
 function mathWsHTML(d,de,withSol,word){
-  const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
+  const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const prs=d.kind==='cm'?mathCmProofs(d,de):[]; const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
   const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${F(q.q)}</p>${q.num
     ?`<div class="lines"><div>Bài làm: ..........................................................................................................</div><div>..................................................................................................................</div><div>..................................................................................................................</div><div>${q.num.l.map(l=>L(l)+' = ...............').join('&nbsp;&nbsp;&nbsp; ')}</div></div>`
     :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${F(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
+  const prBody=prs.map(p=>`<div class="bt">${proofDeHTML(p,word)}<div class="lines">${Array(9).fill('<div>'+'.'.repeat(118)+'</div>').join('')}</div></div>`).join('');
+  const prKey=prs.map(p=>`<div class="sol"><b>Bài ${p.id}. ${L(p.title)}</b>${proofSolHTML(p,word)}</div>`).join('');
   const key=deck.map((q,i)=>`<div class="sol"><b>Bài ${i+1}.</b> ${q.num?'<b>'+q.num.n.map((n,k)=>L(q.num.l[k])+' = '+numFmt(n)).join('; ')+'</b>':'<b>'+'ABCD'[q.ans]+'. '+F(q.opts[q.ans])+'</b>'} ${F(q.ex||'')}</div>`).join('');
   const title=`Phiếu bài tập Toán · ${d.grp?'Buổi':'Ngày'} ${d.no}: ${d.title}`;
   return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml"><head><meta charset="utf-8"><title>${L(title)}</title>
@@ -15736,7 +16927,7 @@ table.op{width:100%;border-collapse:collapse}table.op td{width:50%;padding:2px 6
 <h1>${L(title)}</h1><p style="text-align:center;font-size:11pt;margin:0">${d.n} bài · đề số ${de} · giống đề làm trên web (tab Toán → Lộ trình mỗi ngày)</p>
 ${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(t=>`<li>${F(t)}</li>`).join('')}</ul></div>`:''}
 <p style="font-size:12pt"><i>Bài trắc nghiệm: khoanh đáp án đúng. Bài tự luận: ghi đầy đủ phép tính rồi điền đáp số.</i></p>
-${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${key}`:''}</body></html>`;
+${prs.length?`<h2>Phần 1 · Chứng minh (viết tay, 40 phút)</h2><p style="font-size:12pt"><i>Vẽ lại hình vào giấy, ghi đủ “Xét…, có…, do đó…, suy ra…” và lí do từng bước.</i></p>${prBody}<h2>Phần 2 · Chọn lí do đúng (10 phút)</h2>`:''}${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${prKey}${prs.length?'<h2>Phần 2 · Trắc nghiệm</h2>':''}${key}`:''}</body></html>`;
 }
 function mathPlanHTML(tr,p){
   mathMigrate(p);
@@ -15744,12 +16935,12 @@ function mathPlanHTML(tr,p){
   const today=days.find(d=>!mPassed(p,d))||days[days.length-1];
   const U=days[0]&&days[0].grp?'Buổi':'Ngày', u=U.toLowerCase();
   const chip=d=>{ const s=st(d.id); return s?`<span class="chip">${mPassed(p,d)?'✅':'❌'} ${s.ok}/${s.n}</span>`:(d===today?'<span class="chip" style="background:var(--acc,#f59f00);color:#fff">Hôm nay</span>':'<span class="small muted">chưa làm</span>'); };
-  const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt '+u+' trước"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
+  const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt '+u+' trước"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':d.kind==='cm'?'▶ Làm '+d.n+' câu chọn lí do':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
   const done=days.filter(d=>mPassed(p,d)).length;
   return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${esc(tr.name)}</h3><span class="small muted">${done}/${days.length} ${u} đã đạt</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${done/days.length*100}%"></i></div>
    <div class="box" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:8px 0">${today.grp?`<div class="small muted">Chuyên đề: ${esc(today.grp)}</div>`:''}<b>${U} ${today.no}: ${esc(today.title)}</b> <span class="small muted">· ${today.n} bài${today.kind==='test'?', 45 phút':''} · cần đạt ${Math.round((today.pass||MATH_PASS)*100)}% · đề số ${mathDayDe(p,today)}</span>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap">${btns(today,true)}</div></div>
+    ${today.kind==='cm'?'<div class="small" style="margin-top:6px">✍️ Buổi chứng minh: bấm <b>📄 In phiếu</b>, viết tay 3 bài (40 phút), rồi làm 9 câu chọn lí do trên web (10 phút). Chú Cường chấm bài viết tay bằng phiếu 🔑 có lời giải mẫu.</div>':''}<div class="row" style="margin-top:8px;flex-wrap:wrap">${btns(today,true)}</div></div>
    <details><summary class="small" style="cursor:pointer">Xem cả lộ trình (${days.length} ${u})</summary>
    ${days.map((d,i)=>`${d.grp&&(i===0||days[i-1].grp!==d.grp)?`<div style="margin-top:10px;font-weight:bold;color:var(--pri,#1b6b4a)">📚 ${esc(d.grp)}</div>`:''}<div class="row between" style="padding:6px 0;border-top:1px solid var(--line,#eee);flex-wrap:wrap"><span><b>${U} ${d.no}</b> · ${esc(d.title)} <span class="small muted">(${d.n} bài)</span> ${chip(d)}</span><span class="row" style="flex-wrap:wrap">${btns(d,false)}</span></div>`).join('')}</details>
    <p class="small muted" style="margin:8px 0 0">${days[0]&&days[0].grp?'Khớp đề cương in sẵn: mỗi buổi 60 phút (10 phút ôn, 40 phút làm phiếu, 10 phút chữa lỗi). Buổi luyện cần đạt 70%, bài kiểm tra chuyên đề cần đạt 80%.':'Mỗi ngày một dạng, 20 bài.'} Làm trên web hoặc in phiếu (đề giống nhau). Làm trên web thì app ghi nhận ngày đã xong; cần có hồ sơ để lưu tiến độ.</p></div>`;
