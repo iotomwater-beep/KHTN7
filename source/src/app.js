@@ -39,7 +39,9 @@ const SRC={sgk:'SGK KNTT',dp:'Đột phá tư duy',hsg:'Đề HSG',khac:'Khác'}
 const BUILTIN=BANK_RAW.map((r,i)=>({id:'b'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'app'})).concat(HK1_RAW.map((r,i)=>({id:'h'+i,ch:r[0],lv:r[1],q:r[2],opts:r[3],ex:r[4],src:'hk1',num:r[5]})));
 // Câu tính của đề cương: tự điền đáp số + bắt buộc ghi phép tính vào ô nháp
 function numParse(t){ let s=String(t||'').replace(/\s/g,'').replace(/[−–]/g,'-'); if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); const m=s.replace(',','.').match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):NaN; }
-function numOk(q,vals){ return !!q.num&&q.num.n.every((n,i)=>{ const x=numParse(vals&&vals[i]); return isFinite(x)&&Math.abs(x-n)<=Math.max(Math.abs(n)*0.01,0.05); }); }
+// Câu chính xác: phải khớp đúng. Câu ghi làm tròn/khoảng/≈: được lệch tới nửa đơn vị của chữ số cuối trong đáp số.
+function numOk(q,vals){ if(!q.num) return false; const apx=/làm tròn|khoảng|phần nguyên|≈/.test(q.q);
+  return q.num.n.every((n,i)=>{ const x=numParse(vals&&vals[i]); if(!isFinite(x)) return false; const d=(String(n).split('.')[1]||'').length; const tol=apx?0.5*Math.pow(10,-d)+1e-9:1e-9; return Math.abs(x-n)<=tol; }); }
 function hasWork(w){ return /\d/.test(w||'')&&String(w).trim().length>=3; }
 function qOk(q,a){ return q.num?(!!a&&typeof a==='object'&&numOk(q,a.v)):a===q.ans; }
 function numFmt(n){ return String(n).replace('.',','); }
