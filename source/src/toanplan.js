@@ -38,23 +38,23 @@ function mathDayDone(d,ok,n){ const p=curP(); if(!p) return; p.mplan=p.mplan||{}
 function mathDayStart(d){ const p=curP(); const de=mathDayDe(p,d); const deck=mathDayDeck(d,de);
   if(d.kind==='test'){ mathExam(deck,45); ES.onDone=(ok,n)=>mathDayDone(d,ok,n); }
   else { mathPrac(deck,()=>mathDayDeck(d,de)); PS.onDone=(ok,n)=>mathDayDone(d,ok,n); } }
-function mathWsHTML(d,de,withSol){
-  const L=x=>esc(x); const deck=mathDayDeck(d,de); const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
-  const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${L(q.q)}</p>${q.num
+function mathWsHTML(d,de,withSol,word){
+  const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
+  const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${F(q.q)}</p>${q.num
     ?`<div class="lines"><div>Bài làm: ..........................................................................................................</div><div>..................................................................................................................</div><div>..................................................................................................................</div><div>${q.num.l.map(l=>L(l)+' = ...............').join('&nbsp;&nbsp;&nbsp; ')}</div></div>`
-    :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${L(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
-  const key=deck.map((q,i)=>`<div class="sol"><b>Bài ${i+1}.</b> ${q.num?'<b>'+q.num.n.map((n,k)=>L(q.num.l[k])+' = '+numFmt(n)).join('; ')+'</b>':'<b>'+'ABCD'[q.ans]+'. '+L(q.opts[q.ans])+'</b>'} ${L(q.ex||'')}</div>`).join('');
+    :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${F(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
+  const key=deck.map((q,i)=>`<div class="sol"><b>Bài ${i+1}.</b> ${q.num?'<b>'+q.num.n.map((n,k)=>L(q.num.l[k])+' = '+numFmt(n)).join('; ')+'</b>':'<b>'+'ABCD'[q.ans]+'. '+F(q.opts[q.ans])+'</b>'} ${F(q.ex||'')}</div>`).join('');
   const title=`Phiếu bài tập Toán · ${d.grp?'Buổi':'Ngày'} ${d.no}: ${d.title}`;
-  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${L(title)}</title>
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml"><head><meta charset="utf-8"><title>${L(title)}</title>
 <style>@page{size:A4;margin:16mm 15mm}body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.45;color:#111;max-width:800px;margin:0 auto;padding:10px}
 h1{font-size:17pt;text-align:center;margin:4px 0}h2{font-size:15pt;margin:16px 0 6px;border-bottom:2px solid #1b6b4a;color:#1b6b4a}
 .hd{display:flex;justify-content:space-between;font-size:12pt}.box{border:1px solid #9bbfae;border-radius:6px;padding:6px 12px;margin:8px 0;background:#f1f8f4}
 .lv{font-size:10.5pt;color:#555;border:1px solid #bbb;border-radius:10px;padding:0 6px}.bt{page-break-inside:avoid;margin:10px 0}.lines div{color:#777;margin:6px 0}
 table.op{width:100%;border-collapse:collapse}table.op td{width:50%;padding:2px 6px;vertical-align:top}.sol{margin:6px 0;font-size:12pt}
-.pb{page-break-after:always;height:0}@media screen{.pb{border-top:1px dashed #ccc;margin:18px 0}}</style></head><body>
+.pb{page-break-after:always;height:0}${FR_CSS}@media screen{.pb{border-top:1px dashed #ccc;margin:18px 0}}</style></head><body>
 <div class="hd"><span>Họ và tên: ..........................................</span><span>Lớp: ..........</span><span>Ngày: ....../....../......</span></div>
 <h1>${L(title)}</h1><p style="text-align:center;font-size:11pt;margin:0">${d.n} bài · đề số ${de} · giống đề làm trên web (tab Toán → Lộ trình mỗi ngày)</p>
-${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(t=>`<li>${L(t)}</li>`).join('')}</ul></div>`:''}
+${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(t=>`<li>${F(t)}</li>`).join('')}</ul></div>`:''}
 <p style="font-size:12pt"><i>Bài trắc nghiệm: khoanh đáp án đúng. Bài tự luận: ghi đầy đủ phép tính rồi điền đáp số.</i></p>
 ${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${key}`:''}</body></html>`;
 }
@@ -80,7 +80,7 @@ function mathPlanBind(v,tr){
   const name=d=>'Phieu-Toan-'+(d.grp?'Buoi':'Ngay')+'-'+d.no+'-de-'+mathDayDe(p,d);
   $$('[data-dws]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dws); wsPrint(mathWsHTML(d,mathDayDe(p,d),false),name(d)); });
   $$('[data-dkey]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dkey); wsPrint(mathWsHTML(d,mathDayDe(p,d),true),name(d)); });
-  $$('[data-dwd]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dwd); wsSave(mathWsHTML(d,mathDayDe(p,d),true),name(d),true); });
+  $$('[data-dwd]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dwd); wsSave(mathWsHTML(d,mathDayDe(p,d),true,true),name(d),true); });
   $$('[data-dnew]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dnew); if(!p){ toast('Hãy tạo hồ sơ để đổi đề'); return; } p.mde=p.mde||{}; p.mde[d.id]=mathDayDe(p,d)+1; save(); toast((d.grp?'Buổi ':'Ngày ')+d.no+': đã đổi sang đề số '+p.mde[d.id]); viewMath(v); });
 }
 
@@ -131,5 +131,5 @@ function machMapHTML(sel){
 }
 function machSumHTML(k){ const m=MATH_MACH.find(x=>x.id===k)||MATH_MACH[0];
   return `<div class="card"><h3 style="margin:0">${m.no} Mạch ${esc(m.name)} · trang tóm lược</h3>
-   <p style="margin:8px 0"><b>Ý cốt lõi:</b> ${esc(m.core)}</p><ul style="margin:0 0 6px 18px">${m.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
-   <p class="small" style="margin:6px 0 0"><b>🔗 Ví dụ nối 3 lớp:</b> ${esc(m.ex)}</p></div>`; }
+   <p style="margin:8px 0"><b>Ý cốt lõi:</b> ${fracHTML(m.core)}</p><ul style="margin:0 0 6px 18px">${m.g.map(g=>`<li>${fracHTML(g)}</li>`).join('')}</ul>
+   <p class="small" style="margin:6px 0 0"><b>🔗 Ví dụ nối 3 lớp:</b> ${fracHTML(m.ex)}</p></div>`; }

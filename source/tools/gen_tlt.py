@@ -312,7 +312,7 @@ while n < 18:
         cand = f'{left} = {gs("c", "d")}'
         if cand != ok and not holds(lambda a, b, c, d: (fv(a, b), gv(c, d))): cands.append(cand)
     MCQ('t7i', 3, 'Cho tỉ lệ thức a/b = c/d (các tỉ số đều có nghĩa). Tỉ lệ thức nào sau đây luôn đúng?', ok, cands,
-        (lambda c1, c3: f'Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = ({c1}bk {"+" if s1 > 0 else "−"} {nn}b)/({c3}bk {"+" if s2 > 0 else "−"} {q}b) = ({c1}k {"+" if s1 > 0 else "−"} {nn})/({c3}k {"+" if s2 > 0 else "−"} {q}). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau.')('' if m == 1 else m, '' if p == 1 else p))
+        (lambda c1, c3: f'Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = ({c1}bk {"+" if s1 > 0 else "−"} {"" if nn == 1 else nn}b)/({c3}bk {"+" if s2 > 0 else "−"} {"" if q == 1 else q}b) = ({c1}k {"+" if s1 > 0 else "−"} {nn})/({c3}k {"+" if s2 > 0 else "−"} {q}). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau.')('' if m == 1 else m, '' if p == 1 else p))
     n += 1
 FIX = [
     ('(a + c)/(b + d) = (a − c)/(b − d)', lambda a, b, c, d: ((a + c) / (b + d), (a - c) / (b - d)),

@@ -6157,7 +6157,7 @@ const MATH_RAW=[
 "(8a + 9b)/(4a − b) = (8c + 9d)/(c − 4d)",
 "(8a + 9b)/(4a − b) = (8c − 9d)/(4c − d)"
 ],
-"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk + 9b)/(4bk − 1b) = (8k + 9)/(4k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk + 9b)/(4bk − b) = (8k + 9)/(4k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
 ],
 [
 "t7i",
@@ -6193,7 +6193,7 @@ const MATH_RAW=[
 "(3a − 6b)/(9a − b) = (3c − 6d)/(c − 9d)",
 "(3a − 6b)/(9a − b) = (3c + 6d)/(9c − d)"
 ],
-"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk − 6b)/(9bk − 1b) = (3k − 6)/(9k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk − 6b)/(9bk − b) = (3k − 6)/(9k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
 ],
 [
 "t7i",
@@ -6325,7 +6325,7 @@ const MATH_RAW=[
 "(3a + b)/(4a + 7b) = (3c + d)/(7c + 4d)",
 "(3a + b)/(4a + 7b) = (3c − d)/(4c + 7d)"
 ],
-"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk + 1b)/(4bk + 7b) = (3k + 1)/(4k + 7). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk + b)/(4bk + 7b) = (3k + 1)/(4k + 7). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
 ],
 [
 "t7i",
@@ -11489,7 +11489,7 @@ function viewMath(v){
    <div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="btn pri" data-all="20">Luyện trộn cả chặng (20 câu)</button><button class="btn" data-ex="tr">📝 Kiểm tra chặng (20 câu, 45 phút)</button>
    ${tr.id==='ms'?'<button class="btn acc" data-mx="so">🏫 Đề mô phỏng Sở (14 câu, 120 phút)</button>':''}
    ${tr.id==='mp'?'<button class="btn acc" data-mx="ptnk">🎓 Đề mô phỏng PTNK chuyên (10 câu, 150 phút)</button><button class="btn acc" data-mx="ptnkc">🎓 Đề mô phỏng PTNK chung (15 câu, 120 phút)</button>':''}</div>
-   ${tr.chs.map(c=>{ const m=MATH_CH[c]; return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>${m.ic} ${m.name}</b><div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${esc(m.tip)}</div></details>`:''}</div><button class="btn sm" data-ch="${c}">Luyện 10 câu</button></div>`; }).join('')}
+   ${tr.chs.map(c=>{ const m=MATH_CH[c]; return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>${m.ic} ${m.name}</b><div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${fracHTML(m.tip)}</div></details>`:''}</div><button class="btn sm" data-ch="${c}">Luyện 10 câu</button></div>`; }).join('')}
    <p class="small muted" style="margin:10px 0 0">Đề mô phỏng gồm câu tự soạn theo dạng bài của cấu trúc đề, chưa phải đề thật. Thầy cô gửi thêm đề để bổ sung ngân hàng.</p></div>`;
   $$('[data-tr]',v).forEach(b=>b.onclick=()=>{ DB.mathTr=b.dataset.tr; save(); viewMath(v); });
   $$('[data-mode]',v).forEach(b=>b.onclick=()=>{ DB.mathMode=b.dataset.mode; save(); viewMath(v); });
@@ -11500,3 +11500,16 @@ function viewMath(v){
   $$('[data-ex]',v).forEach(b=>b.onclick=()=>mathExam(mathDeck(tr.chs,20),45));
   $$('[data-mx]',v).forEach(b=>b.onclick=()=>{ const k=b.dataset.mx; mathExam(mathExamDeck(k),MATH_EXAMS[k].min); });
 }
+
+// ===== Hiển thị phân số dạng chồng (tử trên, mẫu dưới) thay cho dấu "/" =====
+const FR_UNIT=/^(km|cm|mm|dm|m|kg|g|ml|l|h|s|giờ|phút|ngày|cm³|m³|dm³|m²|cm²)$/;
+const FR_RE=/(?<![0-9A-Za-zÀ-ỹđĐ,²³⁴√)])([−-]?(?:\((?:[^()]|\((?:[^()]|\([^()]*\))*\))+\)[²³⁴]?|[0-9A-Za-z²³⁴√]+(?:,[0-9]+)*)+)\s?\/\s?([−-]?(?:\((?:[^()]|\((?:[^()]|\([^()]*\))*\))+\)[²³⁴]?|[0-9A-Za-z²³⁴√]+(?:,[0-9]+)*)+)(?![0-9A-Za-zÀ-ỹđĐ²³⁴(√])/g;
+function frStrip(t){ if(!/^\(.*\)$/.test(t)) return t; let d=0; for(let i=0;i<t.length;i++){ if(t[i]==='(') d++; else if(t[i]===')'){ d--; if(d===0&&i<t.length-1) return t; } } return t.slice(1,-1); }
+function fracHTML(s,word){ let t=esc(s); let prev;
+  do{ prev=t; t=t.replace(FR_RE,(all,a,b)=>{ const num=x=>/^[−-]?[0-9,]+$/.test(x); if((FR_UNIT.test(a)&&!num(b))||(FR_UNIT.test(b)&&!num(a))) return all; a=frStrip(a); b=frStrip(b);
+      if(word){ const r=x=>`<m:r><m:t>${x}</m:t></m:r>`; return `<!--[if gte msEquation 12]><m:oMath><m:f><m:num>${r(a)}</m:num><m:den>${r(b)}</m:den></m:f></m:oMath><![endif]--><![if !msEquation]>${a}/${b}<![endif]>`; }
+      return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }); } while(t!==prev&&!word);
+  return t; }
+function qx(q,s){ return q&&q.src==='toan'?fracHTML(s):esc(s); }
+const FR_CSS='.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}.fr>span{padding:0 3px;white-space:nowrap}.fr>span:first-child{border-bottom:1.2px solid currentColor}';
+(function(){ try{ const st=document.createElement('style'); st.textContent=FR_CSS; document.head.appendChild(st); }catch(e){} })();

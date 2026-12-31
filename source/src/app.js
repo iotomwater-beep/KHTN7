@@ -44,7 +44,7 @@ function numOk(q,vals){ if(!q.num) return false; const apx=/làm tròn|khoảng|
   return q.num.n.every((n,i)=>{ const x=numParse(vals&&vals[i]); if(!isFinite(x)) return false; const d=(String(n).split('.')[1]||'').length; const tol=apx?0.5*Math.pow(10,-d)+1e-9:1e-9; return Math.abs(x-n)<=tol; }); }
 function hasWork(w){ return /\d/.test(w||'')&&String(w).trim().length>=3; }
 function qOk(q,a){ return q.num?(!!a&&typeof a==='object'&&numOk(q,a.v)):a===q.ans; }
-function numFmt(n){ return String(n).replace('.',','); }
+function numFmt(n){ return String(n).replace('.',',').replace('-','−'); }
 function numInHTML(q,a,dis){ a=a||{v:[],w:''}; return `<div class="small muted" style="margin:6px 0">✍ Câu tính: ghi phép tính vào ô nháp rồi điền đáp số (không có đáp án để chọn).</div>
   <label class="f">Nháp: phép tính của em (bắt buộc)</label><textarea id="nwork" rows="3" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line,#ccc)" placeholder="Ví dụ: v = s : t = 180 : 4 = 45" ${dis?'disabled':''}>${esc(a.w||'')}</textarea>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${q.num.l.map((l,i)=>`<label class="small"><b>${esc(l)}</b> <input type="text" class="nval" inputmode="decimal" autocomplete="off" style="width:120px" value="${esc((a.v||[])[i]||'')}" ${dis?'disabled':''}></label>`).join('')}</div>`; }
@@ -186,7 +186,7 @@ function viewPractice(v){
     $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk,back:PS.back}; viewPractice(v); }; $('#back').onclick=()=>{ const b=PS.back; PS=null; b?go(b):viewPractice(v);}; return; }
   v.innerHTML=`<div class="card"><div class="row between"><span class="small muted">Câu ${PS.i+1}/${PS.deck.length} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</span><span class="chip">✅ ${PS.ok}</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${PS.i/PS.deck.length*100}%"></i></div>
-   <div class="qbox">${esc(q.q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`}
+   <div class="qbox">${qx(q,q.q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
    <div id="pit">${q.num?'':pracItemsHTML(curP())}</div><div id="pex"></div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost sm" id="pstop">Kết thúc</button><button class="btn pri hide" id="pnext">Câu tiếp →</button></div></div>
    <p class="small muted">Mẹo: bấm phím 1 2 3 4 để chọn, Enter để sang câu.</p>`;
   PS.it=PS.it||{};
@@ -195,14 +195,14 @@ function viewPractice(v){
     PS.picked=i; if(ok) PS.ok++; beep(ok);
     const p=curP(); const de=addProgress(p,q.ch,ok,'prac',q.lv); save();
     $$('.opt',v).forEach((b,j)=>{ b.disabled=true; if(j===q.ans) b.classList.add('ok'); else if(j===i) b.classList.add('bad'); });
-    $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: <b>'+'ABCD'[q.ans]+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>${esc(q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); };
+    $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: <b>'+'ABCD'[q.ans]+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>${qx(q,q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); };
   $$('.opt',v).forEach(b=>b.onclick=()=>choose(+b.dataset.i));
   if(q.num){ $('#nchk').onclick=()=>{ if(PS.picked!==null) return; const a=numRead(v);
       if(!hasWork(a.w)){ $('#nmsg').textContent='✍ Hãy ghi phép tính vào ô nháp trước.'; return; }
       if(a.v.some(x=>!x)){ $('#nmsg').textContent='Hãy điền đủ đáp số.'; return; }
       const ok=numOk(q,a.v); PS.picked=1; if(ok) PS.ok++; beep(ok); const p=curP(); const de=addProgress(p,q.ch,ok,'prac',q.lv); save();
       $$('#nwork,.nval',v).forEach(x=>x.disabled=true); $('#nchk').classList.add('hide'); $('#nmsg').textContent='';
-      $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp số đúng: <b>'+q.num.n.map((n,i)=>esc(q.num.l[i])+' = '+numFmt(n)).join('; ')+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>💡 Lời giải: ${esc(q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); }; }
+      $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp số đúng: <b>'+q.num.n.map((n,i)=>esc(q.num.l[i])+' = '+numFmt(n)).join('; ')+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>💡 Lời giải: ${qx(q,q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); }; }
   const bindIt=()=>$$('[data-pit]',v).forEach(b=>b.onclick=()=>{ const k=b.dataset.pit, p=curP(); if(PS.picked!==null||PS.it[k]||!useInv(p,k)) return; PS.it[k]=1;
     if(k==='cut'){ const wr=shuffle([0,1,2,3].slice(0,q.opts.length).filter(j=>j!==q.ans&&!$$('.opt',v)[j].disabled)).slice(0,2); wr.forEach(j=>{ const o=$$('.opt',v)[j]; o.disabled=true; o.style.opacity='.35'; o.style.textDecoration='line-through'; }); toast('✂️ Đã bỏ 2 đáp án sai'); }
     if(k==='shield'){ PS.shOn=true; toast('🛡️ Khiên đã bật cho câu này'); }
@@ -237,15 +237,15 @@ function viewExam(v){
   if(ES.done){ const sc=d.reduce((s,q,i)=>s+(qOk(q,ES.ans[i])?1:0),0); const ten=Math.round(sc/d.length*100)/10;
     const p=curP(); if(ES.onDone&&!ES.cbDone){ ES.cbDone=1; try{ ES.onDone(sc,d.length); }catch(e){} } if(!ES.saved){ d.forEach((q,i)=>addProgress(p,q.ch,qOk(q,ES.ans[i]),'prac',q.lv)); logAct(p,'Thi thử',{ch:EXF.chs.map(chName).join(', ')||'Trộn chương',r:String(ten).replace('.',',')+' điểm ('+sc+'/'+d.length+')'}); save(); ES.saved=true; }
     v.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Điểm</div><div class="big">${String(ten).replace('.',',')}<span class="muted" style="font-size:20px">/10</span></div><p>Đúng ${sc}/${d.length} câu</p><button class="btn pri" id="enew">${ES.back?'Về trang Toán':'Làm đề khác'}</button></div>
-    ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${esc(q.q)}</div>
-     ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${esc(o)}</span></div>`).join('')}
-     ${ES.ans[i]===null?'<div class="small" style="color:var(--bad)">Bỏ trống</div>':''}<div class="ex">${esc(q.ex||'')}</div></div>`).join('')}`;
+    ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${qx(q,q.q)}</div>
+     ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${qx(q,o)}</span></div>`).join('')}
+     ${ES.ans[i]===null?'<div class="small" style="color:var(--bad)">Bỏ trống</div>':''}<div class="ex">${qx(q,q.ex||'')}</div></div>`).join('')}`;
     $('#enew').onclick=()=>{ const b=ES.back; ES=null; b?go(b):viewExam(v);}; return; }
   const q=d[ES.i];
   v.innerHTML=`<div class="card"><div class="row between"><b id="eclk">⏱</b><button class="btn acc sm" id="esub">Nộp bài</button></div>
    <div class="mgrid" style="margin:10px 0">${d.map((_,i)=>`<button class="${ES.ans[i]!==null&&!(ES.ans[i]&&ES.ans[i].draft)?'done':''} ${i===ES.i?'cur':''}" data-j="${i}">${i+1}</button>`).join('')}</div>
-   <div class="small muted">Câu ${ES.i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${esc(q.q)}</div>
-   ${q.num?`${numInHTML(q,ES.ans[ES.i],false)}<div class="small muted" id="nmsg" style="margin-top:6px"></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${ES.ans[ES.i]===i?'ok':''}" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`}
+   <div class="small muted">Câu ${ES.i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qx(q,q.q)}</div>
+   ${q.num?`${numInHTML(q,ES.ans[ES.i],false)}<div class="small muted" id="nmsg" style="margin-top:6px"></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${ES.ans[ES.i]===i?'ok':''}" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="eprev" ${ES.i?'':'disabled'}>← Câu trước</button><button class="btn" id="enext" ${ES.i<d.length-1?'':'disabled'}>Câu sau →</button></div></div>`;
   $$('.opt',v).forEach(b=>b.onclick=()=>{ ES.ans[ES.i]=+b.dataset.i; if(ES.i<d.length-1) ES.i++; viewExam(v); });
   // câu tính: lưu bài khi gõ; chỉ tính là đã làm khi có cả phép tính và đáp số
@@ -285,7 +285,7 @@ D. N
 Giải thích: Tần số đo bằng hertz."></textarea>
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="mbadd">Nhập các câu đã dán</button></div></div>
   <div class="card"><div class="row between"><h3 style="margin:0">Danh sách (${DB.myQ.length} câu)</h3><div class="row"><button class="btn sm" id="mexp">📋 Sao chép dữ liệu</button><button class="btn sm" id="mimp">📥 Nhập dữ liệu</button><label class="btn sm ghost">📂 Mở file<input type="file" id="mfile" accept=".json,.txt" class="hide"></label></div></div>
-   <div id="mlist" style="margin-top:10px">${DB.myQ.length?'':'<p class="muted small">Chưa có câu nào.</p>'}${DB.myQ.slice().reverse().map(q=>`<div class="mrow"><div><div class="small muted">${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(Object.assign({mine:true},q))}${q.shared?' <span class="tag">📚 kho lớp'+(q.from?' · '+esc(q.from):'')+'</span>':(q.sentTo&&q.sentTo.length?' <span class="tag l2">⬆️ đã gửi</span>':'')}</div><div>${esc(q.q)}</div><div class="small" style="color:var(--ok)">✔ ${esc(q.opts[0])}</div></div><button class="btn sm ghost" data-del="${q.id}">🗑</button></div>`).join('')}</div></div>`;
+   <div id="mlist" style="margin-top:10px">${DB.myQ.length?'':'<p class="muted small">Chưa có câu nào.</p>'}${DB.myQ.slice().reverse().map(q=>`<div class="mrow"><div><div class="small muted">${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(Object.assign({mine:true},q))}${q.shared?' <span class="tag">📚 kho lớp'+(q.from?' · '+esc(q.from):'')+'</span>':(q.sentTo&&q.sentTo.length?' <span class="tag l2">⬆️ đã gửi</span>':'')}</div><div>${qx(q,q.q)}</div><div class="small" style="color:var(--ok)">✔ ${esc(q.opts[0])}</div></div><button class="btn sm ghost" data-del="${q.id}">🗑</button></div>`).join('')}</div></div>`;
   bindBankBox('mbank',()=>viewMyQ(v));
   $('#mimpdoc').onclick=()=>{ IMP={text:'',images:[],items:[],src:'khac',defLv:1}; viewImport(v); };
   const base=()=>({ch:$('#mch').value,lv:+$('#mlv').value,src:$('#msrc').value,note:$('#mnote').value.trim()});

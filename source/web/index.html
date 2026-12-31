@@ -2110,7 +2110,7 @@ function numOk(q,vals){ if(!q.num) return false; const apx=/làm tròn|khoảng|
   return q.num.n.every((n,i)=>{ const x=numParse(vals&&vals[i]); if(!isFinite(x)) return false; const d=(String(n).split('.')[1]||'').length; const tol=apx?0.5*Math.pow(10,-d)+1e-9:1e-9; return Math.abs(x-n)<=tol; }); }
 function hasWork(w){ return /\d/.test(w||'')&&String(w).trim().length>=3; }
 function qOk(q,a){ return q.num?(!!a&&typeof a==='object'&&numOk(q,a.v)):a===q.ans; }
-function numFmt(n){ return String(n).replace('.',','); }
+function numFmt(n){ return String(n).replace('.',',').replace('-','−'); }
 function numInHTML(q,a,dis){ a=a||{v:[],w:''}; return `<div class="small muted" style="margin:6px 0">✍ Câu tính: ghi phép tính vào ô nháp rồi điền đáp số (không có đáp án để chọn).</div>
   <label class="f">Nháp: phép tính của em (bắt buộc)</label><textarea id="nwork" rows="3" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line,#ccc)" placeholder="Ví dụ: v = s : t = 180 : 4 = 45" ${dis?'disabled':''}>${esc(a.w||'')}</textarea>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${q.num.l.map((l,i)=>`<label class="small"><b>${esc(l)}</b> <input type="text" class="nval" inputmode="decimal" autocomplete="off" style="width:120px" value="${esc((a.v||[])[i]||'')}" ${dis?'disabled':''}></label>`).join('')}</div>`; }
@@ -2252,7 +2252,7 @@ function viewPractice(v){
     $('#again').onclick=()=>{ const mk=PS.mk; PS={deck:mk?mk():makeDeck(PRF,PS.deck.length),i:0,ok:0,picked:null,mk,back:PS.back}; viewPractice(v); }; $('#back').onclick=()=>{ const b=PS.back; PS=null; b?go(b):viewPractice(v);}; return; }
   v.innerHTML=`<div class="card"><div class="row between"><span class="small muted">Câu ${PS.i+1}/${PS.deck.length} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</span><span class="chip">✅ ${PS.ok}</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${PS.i/PS.deck.length*100}%"></i></div>
-   <div class="qbox">${esc(q.q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`}
+   <div class="qbox">${qx(q,q.q)}</div>${q.num?`${numInHTML(q,null,false)}<div class="row" style="margin-top:8px"><button class="btn pri" id="nchk">Kiểm tra</button><span class="small muted" id="nmsg"></span></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
    <div id="pit">${q.num?'':pracItemsHTML(curP())}</div><div id="pex"></div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost sm" id="pstop">Kết thúc</button><button class="btn pri hide" id="pnext">Câu tiếp →</button></div></div>
    <p class="small muted">Mẹo: bấm phím 1 2 3 4 để chọn, Enter để sang câu.</p>`;
   PS.it=PS.it||{};
@@ -2261,14 +2261,14 @@ function viewPractice(v){
     PS.picked=i; if(ok) PS.ok++; beep(ok);
     const p=curP(); const de=addProgress(p,q.ch,ok,'prac',q.lv); save();
     $$('.opt',v).forEach((b,j)=>{ b.disabled=true; if(j===q.ans) b.classList.add('ok'); else if(j===i) b.classList.add('bad'); });
-    $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: <b>'+'ABCD'[q.ans]+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>${esc(q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); };
+    $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: <b>'+'ABCD'[q.ans]+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>${qx(q,q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); };
   $$('.opt',v).forEach(b=>b.onclick=()=>choose(+b.dataset.i));
   if(q.num){ $('#nchk').onclick=()=>{ if(PS.picked!==null) return; const a=numRead(v);
       if(!hasWork(a.w)){ $('#nmsg').textContent='✍ Hãy ghi phép tính vào ô nháp trước.'; return; }
       if(a.v.some(x=>!x)){ $('#nmsg').textContent='Hãy điền đủ đáp số.'; return; }
       const ok=numOk(q,a.v); PS.picked=1; if(ok) PS.ok++; beep(ok); const p=curP(); const de=addProgress(p,q.ch,ok,'prac',q.lv); save();
       $$('#nwork,.nval',v).forEach(x=>x.disabled=true); $('#nchk').classList.add('hide'); $('#nmsg').textContent='';
-      $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp số đúng: <b>'+q.num.n.map((n,i)=>esc(q.num.l[i])+' = '+numFmt(n)).join('; ')+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>💡 Lời giải: ${esc(q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); }; }
+      $('#pex').innerHTML=`<div class="ex">${ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp số đúng: <b>'+q.num.n.map((n,i)=>esc(q.num.l[i])+' = '+numFmt(n)).join('; ')+'</b>'}${p&&de?` <span class="chip" style="margin-left:6px">ELO ${de>0?'+':''}${de} → ${p.elo}</span>`:''}<br>💡 Lời giải: ${qx(q,q.ex||'')}</div>`; $('#pnext').classList.remove('hide'); }; }
   const bindIt=()=>$$('[data-pit]',v).forEach(b=>b.onclick=()=>{ const k=b.dataset.pit, p=curP(); if(PS.picked!==null||PS.it[k]||!useInv(p,k)) return; PS.it[k]=1;
     if(k==='cut'){ const wr=shuffle([0,1,2,3].slice(0,q.opts.length).filter(j=>j!==q.ans&&!$$('.opt',v)[j].disabled)).slice(0,2); wr.forEach(j=>{ const o=$$('.opt',v)[j]; o.disabled=true; o.style.opacity='.35'; o.style.textDecoration='line-through'; }); toast('✂️ Đã bỏ 2 đáp án sai'); }
     if(k==='shield'){ PS.shOn=true; toast('🛡️ Khiên đã bật cho câu này'); }
@@ -2303,15 +2303,15 @@ function viewExam(v){
   if(ES.done){ const sc=d.reduce((s,q,i)=>s+(qOk(q,ES.ans[i])?1:0),0); const ten=Math.round(sc/d.length*100)/10;
     const p=curP(); if(ES.onDone&&!ES.cbDone){ ES.cbDone=1; try{ ES.onDone(sc,d.length); }catch(e){} } if(!ES.saved){ d.forEach((q,i)=>addProgress(p,q.ch,qOk(q,ES.ans[i]),'prac',q.lv)); logAct(p,'Thi thử',{ch:EXF.chs.map(chName).join(', ')||'Trộn chương',r:String(ten).replace('.',',')+' điểm ('+sc+'/'+d.length+')'}); save(); ES.saved=true; }
     v.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Điểm</div><div class="big">${String(ten).replace('.',',')}<span class="muted" style="font-size:20px">/10</span></div><p>Đúng ${sc}/${d.length} câu</p><button class="btn pri" id="enew">${ES.back?'Về trang Toán':'Làm đề khác'}</button></div>
-    ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${esc(q.q)}</div>
-     ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${esc(o)}</span></div>`).join('')}
-     ${ES.ans[i]===null?'<div class="small" style="color:var(--bad)">Bỏ trống</div>':''}<div class="ex">${esc(q.ex||'')}</div></div>`).join('')}`;
+    ${d.map((q,i)=>`<div class="card"><div class="small muted">Câu ${i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox" style="font-size:16px">${qx(q,q.q)}</div>
+     ${q.num?(()=>{ const a=ES.ans[i]; const ok=qOk(q,a); return a?`<div class="ex" style="background:${ok?'var(--ok-soft)':'var(--bad-soft)'}">${ok?'✅':'❌'} Em điền: <b>${q.num.l.map((l,k)=>esc(l)+' = '+esc((a.v||[])[k]||'…')).join('; ')}</b>${ok?'':`<br>Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b>`}<br>✍ Nháp của em: <i>${esc(a.w||'(trống)')}</i></div>`:`<div class="small">Đáp số đúng: <b>${q.num.n.map((n,k)=>esc(q.num.l[k])+' = '+numFmt(n)).join('; ')}</b></div>`; })():q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':ES.ans[i]===j?'bad':''}" style="margin-bottom:6px"><b class="k">${'ABCD'[j]}</b><span>${qx(q,o)}</span></div>`).join('')}
+     ${ES.ans[i]===null?'<div class="small" style="color:var(--bad)">Bỏ trống</div>':''}<div class="ex">${qx(q,q.ex||'')}</div></div>`).join('')}`;
     $('#enew').onclick=()=>{ const b=ES.back; ES=null; b?go(b):viewExam(v);}; return; }
   const q=d[ES.i];
   v.innerHTML=`<div class="card"><div class="row between"><b id="eclk">⏱</b><button class="btn acc sm" id="esub">Nộp bài</button></div>
    <div class="mgrid" style="margin:10px 0">${d.map((_,i)=>`<button class="${ES.ans[i]!==null&&!(ES.ans[i]&&ES.ans[i].draft)?'done':''} ${i===ES.i?'cur':''}" data-j="${i}">${i+1}</button>`).join('')}</div>
-   <div class="small muted">Câu ${ES.i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${esc(q.q)}</div>
-   ${q.num?`${numInHTML(q,ES.ans[ES.i],false)}<div class="small muted" id="nmsg" style="margin-top:6px"></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${ES.ans[ES.i]===i?'ok':''}" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`}
+   <div class="small muted">Câu ${ES.i+1} · ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qx(q,q.q)}</div>
+   ${q.num?`${numInHTML(q,ES.ans[ES.i],false)}<div class="small muted" id="nmsg" style="margin-top:6px"></div>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${ES.ans[ES.i]===i?'ok':''}" data-i="${i}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></button>`).join('')}</div>`}
    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="eprev" ${ES.i?'':'disabled'}>← Câu trước</button><button class="btn" id="enext" ${ES.i<d.length-1?'':'disabled'}>Câu sau →</button></div></div>`;
   $$('.opt',v).forEach(b=>b.onclick=()=>{ ES.ans[ES.i]=+b.dataset.i; if(ES.i<d.length-1) ES.i++; viewExam(v); });
   // câu tính: lưu bài khi gõ; chỉ tính là đã làm khi có cả phép tính và đáp số
@@ -2351,7 +2351,7 @@ D. N
 Giải thích: Tần số đo bằng hertz."></textarea>
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="mbadd">Nhập các câu đã dán</button></div></div>
   <div class="card"><div class="row between"><h3 style="margin:0">Danh sách (${DB.myQ.length} câu)</h3><div class="row"><button class="btn sm" id="mexp">📋 Sao chép dữ liệu</button><button class="btn sm" id="mimp">📥 Nhập dữ liệu</button><label class="btn sm ghost">📂 Mở file<input type="file" id="mfile" accept=".json,.txt" class="hide"></label></div></div>
-   <div id="mlist" style="margin-top:10px">${DB.myQ.length?'':'<p class="muted small">Chưa có câu nào.</p>'}${DB.myQ.slice().reverse().map(q=>`<div class="mrow"><div><div class="small muted">${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(Object.assign({mine:true},q))}${q.shared?' <span class="tag">📚 kho lớp'+(q.from?' · '+esc(q.from):'')+'</span>':(q.sentTo&&q.sentTo.length?' <span class="tag l2">⬆️ đã gửi</span>':'')}</div><div>${esc(q.q)}</div><div class="small" style="color:var(--ok)">✔ ${esc(q.opts[0])}</div></div><button class="btn sm ghost" data-del="${q.id}">🗑</button></div>`).join('')}</div></div>`;
+   <div id="mlist" style="margin-top:10px">${DB.myQ.length?'':'<p class="muted small">Chưa có câu nào.</p>'}${DB.myQ.slice().reverse().map(q=>`<div class="mrow"><div><div class="small muted">${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(Object.assign({mine:true},q))}${q.shared?' <span class="tag">📚 kho lớp'+(q.from?' · '+esc(q.from):'')+'</span>':(q.sentTo&&q.sentTo.length?' <span class="tag l2">⬆️ đã gửi</span>':'')}</div><div>${qx(q,q.q)}</div><div class="small" style="color:var(--ok)">✔ ${esc(q.opts[0])}</div></div><button class="btn sm ghost" data-del="${q.id}">🗑</button></div>`).join('')}</div></div>`;
   bindBankBox('mbank',()=>viewMyQ(v));
   $('#mimpdoc').onclick=()=>{ IMP={text:'',images:[],items:[],src:'khac',defLv:1}; viewImport(v); };
   const base=()=>({ch:$('#mch').value,lv:+$('#mlv').value,src:$('#msrc').value,note:$('#mnote').value.trim()});
@@ -2830,14 +2830,14 @@ function renderMatch(el,m,opts={}){
       <div class="row" style="justify-content:center">${Object.entries(m.delta||{}).map(([s,d])=>`<span class="chip">${seatLabel(m.seats[s])} ELO ${d>=0?'+':''}${d}</span>`).join('')}</div>
       ${(()=>{ const sp=spinEligible(m); return sp.length?`<div class="row" style="justify-content:center;margin-top:12px">${sp.map(pid=>{ const p=DB.profiles.find(x=>x.id===pid); return p?`<button class="btn" style="background:linear-gradient(90deg,#f2b705,#f97316);color:#fff" data-spin="${pid}" ${(m.spun||{})[pid]?'disabled':''}>🎡 ${(m.spun||{})[pid]?'Đã quay':'Quay thưởng'} – ${esc(p.name)}</button>`:''; }).join('')}</div>`:spinNote(m); })()}
       <div class="row" style="justify-content:center;margin-top:12px">${opts.endButtons||''}</div></div>
-      <details style="margin-top:12px"><summary class="small muted">Xem lại ${m.history.length} câu đã đấu</summary>${m.history.map((h,i)=>`<div class="mrow"><div><div class="small muted">Câu ${i+1} · ${chName(h.q.ch)}</div>${esc(h.q.q)}<div class="small" style="color:var(--ok)">✔ ${esc(h.q.opts[h.q.ans])}</div><div class="small muted">${esc(h.q.ex||'')}</div></div><span class="small">${h.winner?'+1 '+esc(m.seats[h.winner].name):'—'}</span></div>`).join('')}</details>`;
+      <details style="margin-top:12px"><summary class="small muted">Xem lại ${m.history.length} câu đã đấu</summary>${m.history.map((h,i)=>`<div class="mrow"><div><div class="small muted">Câu ${i+1} · ${chName(h.q.ch)}</div>${qx(h.q,h.q.q)}<div class="small" style="color:var(--ok)">✔ ${qx(h.q,h.q.opts[h.q.ans])}</div><div class="small muted">${qx(h.q,h.q.ex||'')}</div></div><span class="small">${h.winner?'+1 '+esc(m.seats[h.winner].name):'—'}</span></div>`).join('')}</details>`;
   } else if(q){
     const humans=ids.filter(s=>m.seats[s].kind==='human');
     const rev=m.phase==='rev';
     body=`${m.sudden?'<div class="tag l3" style="margin-bottom:6px">⚡ Câu hỏi phụ – ai đúng trước thắng</div>':''}<div class="timer"><i id="tbar" style="width:100%"></i></div>
-     <div class="small muted">Câu ${m.qi+1} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${esc(q.q)}</div>
-     ${IM?`<div class="small muted" style="margin:6px 0">✍ Tự tính rồi điền số vào ô của mình, bấm Enter (gõ 2,5 hoặc 2.5 đều được).</div>`:`<div class="opts">${q.opts.map((o,i)=>`<div class="opt ${rev&&i===q.ans?'ok':''}"><b class="k">${'ABCD'[i]}</b><span>${esc(o)}</span></div>`).join('')}</div>`}
-     ${rev?`<div class="ex">${m.winner?`✅ ${seatLabel(m.seats[m.winner])} trả lời đúng trước, +1 cho đội ${m.winner[0]}`:'Không ai trả lời đúng.'} Đáp án <b>${IM?esc(q.opts[q.ans]):'ABCD'[q.ans]}</b>. ${IM?ids.filter(s=>m.ans[s]&&m.ans[s].v).map(s=>`<span class="chip">${esc(m.seats[s].name)}: ${esc(m.ans[s].v)} ${m.ans[s].ok?'✅':'❌'}</span>`).join(' '):''} ${esc(q.ex||'')}</div>`:''}
+     <div class="small muted">Câu ${m.qi+1} · ${chIc(q.ch)} ${chName(q.ch)} · ${lvTag(q)}</div><div class="qbox">${qx(q,q.q)}</div>
+     ${IM?`<div class="small muted" style="margin:6px 0">✍ Tự tính rồi điền số vào ô của mình, bấm Enter (gõ 2,5 hoặc 2.5 đều được).</div>`:`<div class="opts">${q.opts.map((o,i)=>`<div class="opt ${rev&&i===q.ans?'ok':''}"><b class="k">${'ABCD'[i]}</b><span>${qx(q,o)}</span></div>`).join('')}</div>`}
+     ${rev?`<div class="ex">${m.winner?`✅ ${seatLabel(m.seats[m.winner])} trả lời đúng trước, +1 cho đội ${m.winner[0]}`:'Không ai trả lời đúng.'} Đáp án <b>${IM?esc(q.opts[q.ans]):'ABCD'[q.ans]}</b>. ${IM?ids.filter(s=>m.ans[s]&&m.ans[s].v).map(s=>`<span class="chip">${esc(m.seats[s].name)}: ${esc(m.ans[s].v)} ${m.ans[s].ok?'✅':'❌'}</span>`).join(' '):''} ${qx(q,q.ex||'')}</div>`:''}
      ${humans.length?`<div class="pads">${humans.map(s=>{ const ks=m.seats[s].keys; const lk=m.ans[s]||rev;
         if(IM) return `<div class="pad ${s[0]} ${lk?'locked':''}"><div class="small"><b>${seatLabel(m.seats[s])}</b></div><div class="row" style="flex-wrap:nowrap"><input type="text" inputmode="decimal" data-in="${s}" value="${esc(m.typed[s]||'')}" placeholder="Đáp số" ${lk?'disabled':''} style="flex:1;min-width:0;font-size:20px"><button class="btn pri" data-go="${s}" ${lk?'disabled':''}>Gửi</button></div>${itemBar(m,s)}${m.ans[s]&&!rev?`<div class="small">${m.ans[s].ok?'✅':'❌ Sai rồi'}</div>`:''}</div>`;
         const cx=m.cut[s]||[];
@@ -10321,7 +10321,7 @@ const MATH_RAW=[
 "(8a + 9b)/(4a − b) = (8c + 9d)/(c − 4d)",
 "(8a + 9b)/(4a − b) = (8c − 9d)/(4c − d)"
 ],
-"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk + 9b)/(4bk − 1b) = (8k + 9)/(4k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (8bk + 9b)/(4bk − b) = (8k + 9)/(4k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
 ],
 [
 "t7i",
@@ -10357,7 +10357,7 @@ const MATH_RAW=[
 "(3a − 6b)/(9a − b) = (3c − 6d)/(c − 9d)",
 "(3a − 6b)/(9a − b) = (3c + 6d)/(9c − d)"
 ],
-"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk − 6b)/(9bk − 1b) = (3k − 6)/(9k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk − 6b)/(9bk − b) = (3k − 6)/(9k − 1). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
 ],
 [
 "t7i",
@@ -10489,7 +10489,7 @@ const MATH_RAW=[
 "(3a + b)/(4a + 7b) = (3c + d)/(7c + 4d)",
 "(3a + b)/(4a + 7b) = (3c − d)/(4c + 7d)"
 ],
-"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk + 1b)/(4bk + 7b) = (3k + 1)/(4k + 7). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
+"Đặt a/b = c/d = k thì a = bk, c = dk. Vế trái = (3bk + b)/(4bk + 7b) = (3k + 1)/(4k + 7). Thay c = dk vào vế phải cũng được đúng biểu thức đó (rút gọn d). Các phương án khác đổi hệ số hoặc dấu nên không bằng nhau."
 ],
 [
 "t7i",
@@ -15653,7 +15653,7 @@ function viewMath(v){
    <div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="btn pri" data-all="20">Luyện trộn cả chặng (20 câu)</button><button class="btn" data-ex="tr">📝 Kiểm tra chặng (20 câu, 45 phút)</button>
    ${tr.id==='ms'?'<button class="btn acc" data-mx="so">🏫 Đề mô phỏng Sở (14 câu, 120 phút)</button>':''}
    ${tr.id==='mp'?'<button class="btn acc" data-mx="ptnk">🎓 Đề mô phỏng PTNK chuyên (10 câu, 150 phút)</button><button class="btn acc" data-mx="ptnkc">🎓 Đề mô phỏng PTNK chung (15 câu, 120 phút)</button>':''}</div>
-   ${tr.chs.map(c=>{ const m=MATH_CH[c]; return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>${m.ic} ${m.name}</b><div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${esc(m.tip)}</div></details>`:''}</div><button class="btn sm" data-ch="${c}">Luyện 10 câu</button></div>`; }).join('')}
+   ${tr.chs.map(c=>{ const m=MATH_CH[c]; return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>${m.ic} ${m.name}</b><div class="small muted">${cnt(c)} câu · ${pct(c)}</div>${m.tip?`<details class="small" style="margin-top:4px"><summary class="muted" style="cursor:pointer">📘 Phương pháp giải</summary><div style="margin-top:4px">${fracHTML(m.tip)}</div></details>`:''}</div><button class="btn sm" data-ch="${c}">Luyện 10 câu</button></div>`; }).join('')}
    <p class="small muted" style="margin:10px 0 0">Đề mô phỏng gồm câu tự soạn theo dạng bài của cấu trúc đề, chưa phải đề thật. Thầy cô gửi thêm đề để bổ sung ngân hàng.</p></div>`;
   $$('[data-tr]',v).forEach(b=>b.onclick=()=>{ DB.mathTr=b.dataset.tr; save(); viewMath(v); });
   $$('[data-mode]',v).forEach(b=>b.onclick=()=>{ DB.mathMode=b.dataset.mode; save(); viewMath(v); });
@@ -15664,6 +15664,19 @@ function viewMath(v){
   $$('[data-ex]',v).forEach(b=>b.onclick=()=>mathExam(mathDeck(tr.chs,20),45));
   $$('[data-mx]',v).forEach(b=>b.onclick=()=>{ const k=b.dataset.mx; mathExam(mathExamDeck(k),MATH_EXAMS[k].min); });
 }
+
+// ===== Hiển thị phân số dạng chồng (tử trên, mẫu dưới) thay cho dấu "/" =====
+const FR_UNIT=/^(km|cm|mm|dm|m|kg|g|ml|l|h|s|giờ|phút|ngày|cm³|m³|dm³|m²|cm²)$/;
+const FR_RE=/(?<![0-9A-Za-zÀ-ỹđĐ,²³⁴√)])([−-]?(?:\((?:[^()]|\((?:[^()]|\([^()]*\))*\))+\)[²³⁴]?|[0-9A-Za-z²³⁴√]+(?:,[0-9]+)*)+)\s?\/\s?([−-]?(?:\((?:[^()]|\((?:[^()]|\([^()]*\))*\))+\)[²³⁴]?|[0-9A-Za-z²³⁴√]+(?:,[0-9]+)*)+)(?![0-9A-Za-zÀ-ỹđĐ²³⁴(√])/g;
+function frStrip(t){ if(!/^\(.*\)$/.test(t)) return t; let d=0; for(let i=0;i<t.length;i++){ if(t[i]==='(') d++; else if(t[i]===')'){ d--; if(d===0&&i<t.length-1) return t; } } return t.slice(1,-1); }
+function fracHTML(s,word){ let t=esc(s); let prev;
+  do{ prev=t; t=t.replace(FR_RE,(all,a,b)=>{ const num=x=>/^[−-]?[0-9,]+$/.test(x); if((FR_UNIT.test(a)&&!num(b))||(FR_UNIT.test(b)&&!num(a))) return all; a=frStrip(a); b=frStrip(b);
+      if(word){ const r=x=>`<m:r><m:t>${x}</m:t></m:r>`; return `<!--[if gte msEquation 12]><m:oMath><m:f><m:num>${r(a)}</m:num><m:den>${r(b)}</m:den></m:f></m:oMath><![endif]--><![if !msEquation]>${a}/${b}<![endif]>`; }
+      return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }); } while(t!==prev&&!word);
+  return t; }
+function qx(q,s){ return q&&q.src==='toan'?fracHTML(s):esc(s); }
+const FR_CSS='.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}.fr>span{padding:0 3px;white-space:nowrap}.fr>span:first-child{border-bottom:1.2px solid currentColor}';
+(function(){ try{ const st=document.createElement('style'); st.textContent=FR_CSS; document.head.appendChild(st); }catch(e){} })();
 
 // ===================== TOÁN: LỘ TRÌNH MỖI NGÀY + PHIẾU BÀI TẬP 20 BÀI / DẠNG =====================
 // Mỗi chủ đề (dạng) là 1 ngày; chủ đề nhiều câu (≥ 36) tách 2 ngày. Sau mỗi 5 chủ đề và cuối chặng có 1 ngày ôn tập (kiểm tra trộn).
@@ -15705,23 +15718,23 @@ function mathDayDone(d,ok,n){ const p=curP(); if(!p) return; p.mplan=p.mplan||{}
 function mathDayStart(d){ const p=curP(); const de=mathDayDe(p,d); const deck=mathDayDeck(d,de);
   if(d.kind==='test'){ mathExam(deck,45); ES.onDone=(ok,n)=>mathDayDone(d,ok,n); }
   else { mathPrac(deck,()=>mathDayDeck(d,de)); PS.onDone=(ok,n)=>mathDayDone(d,ok,n); } }
-function mathWsHTML(d,de,withSol){
-  const L=x=>esc(x); const deck=mathDayDeck(d,de); const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
-  const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${L(q.q)}</p>${q.num
+function mathWsHTML(d,de,withSol,word){
+  const L=x=>esc(x), F=x=>fracHTML(x,word); const deck=mathDayDeck(d,de); const tips=[...new Set(d.chs.map(c=>MATH_CH[c].tip).filter(Boolean))];
+  const body=deck.map((q,i)=>`<div class="bt"><p><b>Bài ${i+1}</b> <span class="lv">${['','Cơ bản','Vận dụng','Nâng cao'][q.lv]||''}</span><br>${F(q.q)}</p>${q.num
     ?`<div class="lines"><div>Bài làm: ..........................................................................................................</div><div>..................................................................................................................</div><div>..................................................................................................................</div><div>${q.num.l.map(l=>L(l)+' = ...............').join('&nbsp;&nbsp;&nbsp; ')}</div></div>`
-    :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${L(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
-  const key=deck.map((q,i)=>`<div class="sol"><b>Bài ${i+1}.</b> ${q.num?'<b>'+q.num.n.map((n,k)=>L(q.num.l[k])+' = '+numFmt(n)).join('; ')+'</b>':'<b>'+'ABCD'[q.ans]+'. '+L(q.opts[q.ans])+'</b>'} ${L(q.ex||'')}</div>`).join('');
+    :`<table class="op"><tr>${q.opts.map((o,j)=>`<td><b>${'ABCD'[j]}.</b> ${F(o)}</td>${j===1?'</tr><tr>':''}`).join('')}</tr></table>`}</div>`).join('');
+  const key=deck.map((q,i)=>`<div class="sol"><b>Bài ${i+1}.</b> ${q.num?'<b>'+q.num.n.map((n,k)=>L(q.num.l[k])+' = '+numFmt(n)).join('; ')+'</b>':'<b>'+'ABCD'[q.ans]+'. '+F(q.opts[q.ans])+'</b>'} ${F(q.ex||'')}</div>`).join('');
   const title=`Phiếu bài tập Toán · ${d.grp?'Buổi':'Ngày'} ${d.no}: ${d.title}`;
-  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${L(title)}</title>
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml"><head><meta charset="utf-8"><title>${L(title)}</title>
 <style>@page{size:A4;margin:16mm 15mm}body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.45;color:#111;max-width:800px;margin:0 auto;padding:10px}
 h1{font-size:17pt;text-align:center;margin:4px 0}h2{font-size:15pt;margin:16px 0 6px;border-bottom:2px solid #1b6b4a;color:#1b6b4a}
 .hd{display:flex;justify-content:space-between;font-size:12pt}.box{border:1px solid #9bbfae;border-radius:6px;padding:6px 12px;margin:8px 0;background:#f1f8f4}
 .lv{font-size:10.5pt;color:#555;border:1px solid #bbb;border-radius:10px;padding:0 6px}.bt{page-break-inside:avoid;margin:10px 0}.lines div{color:#777;margin:6px 0}
 table.op{width:100%;border-collapse:collapse}table.op td{width:50%;padding:2px 6px;vertical-align:top}.sol{margin:6px 0;font-size:12pt}
-.pb{page-break-after:always;height:0}@media screen{.pb{border-top:1px dashed #ccc;margin:18px 0}}</style></head><body>
+.pb{page-break-after:always;height:0}${FR_CSS}@media screen{.pb{border-top:1px dashed #ccc;margin:18px 0}}</style></head><body>
 <div class="hd"><span>Họ và tên: ..........................................</span><span>Lớp: ..........</span><span>Ngày: ....../....../......</span></div>
 <h1>${L(title)}</h1><p style="text-align:center;font-size:11pt;margin:0">${d.n} bài · đề số ${de} · giống đề làm trên web (tab Toán → Lộ trình mỗi ngày)</p>
-${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(t=>`<li>${L(t)}</li>`).join('')}</ul></div>`:''}
+${tips.length?`<div class="box"><b>📘 Phương pháp giải</b><ul>${tips.map(t=>`<li>${F(t)}</li>`).join('')}</ul></div>`:''}
 <p style="font-size:12pt"><i>Bài trắc nghiệm: khoanh đáp án đúng. Bài tự luận: ghi đầy đủ phép tính rồi điền đáp số.</i></p>
 ${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>${key}`:''}</body></html>`;
 }
@@ -15747,7 +15760,7 @@ function mathPlanBind(v,tr){
   const name=d=>'Phieu-Toan-'+(d.grp?'Buoi':'Ngay')+'-'+d.no+'-de-'+mathDayDe(p,d);
   $$('[data-dws]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dws); wsPrint(mathWsHTML(d,mathDayDe(p,d),false),name(d)); });
   $$('[data-dkey]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dkey); wsPrint(mathWsHTML(d,mathDayDe(p,d),true),name(d)); });
-  $$('[data-dwd]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dwd); wsSave(mathWsHTML(d,mathDayDe(p,d),true),name(d),true); });
+  $$('[data-dwd]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dwd); wsSave(mathWsHTML(d,mathDayDe(p,d),true,true),name(d),true); });
   $$('[data-dnew]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dnew); if(!p){ toast('Hãy tạo hồ sơ để đổi đề'); return; } p.mde=p.mde||{}; p.mde[d.id]=mathDayDe(p,d)+1; save(); toast((d.grp?'Buổi ':'Ngày ')+d.no+': đã đổi sang đề số '+p.mde[d.id]); viewMath(v); });
 }
 
@@ -15798,8 +15811,8 @@ function machMapHTML(sel){
 }
 function machSumHTML(k){ const m=MATH_MACH.find(x=>x.id===k)||MATH_MACH[0];
   return `<div class="card"><h3 style="margin:0">${m.no} Mạch ${esc(m.name)} · trang tóm lược</h3>
-   <p style="margin:8px 0"><b>Ý cốt lõi:</b> ${esc(m.core)}</p><ul style="margin:0 0 6px 18px">${m.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
-   <p class="small" style="margin:6px 0 0"><b>🔗 Ví dụ nối 3 lớp:</b> ${esc(m.ex)}</p></div>`; }
+   <p style="margin:8px 0"><b>Ý cốt lõi:</b> ${fracHTML(m.core)}</p><ul style="margin:0 0 6px 18px">${m.g.map(g=>`<li>${fracHTML(g)}</li>`).join('')}</ul>
+   <p class="small" style="margin:6px 0 0"><b>🔗 Ví dụ nối 3 lớp:</b> ${fracHTML(m.ex)}</p></div>`; }
 
 // ===================== 🎬 HỌC TRỰC QUAN: PHÒNG THÍ NGHIỆM CHUYỂN ĐỘNG =====================
 // Hoạt hình xe chạy + đồ thị quãng đường – thời gian vẽ trực tiếp. Các bé kéo thanh trượt đổi số liệu để tự khám phá công thức.
