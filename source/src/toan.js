@@ -5655,7 +5655,7 @@ function viewMath(v){
   v.innerHTML=`<div class="card"><h2>📐 Toán · lộ trình đến tuyển sinh 10</h2>
    <p class="small muted" style="margin:0">Học từ HK2 lớp 7, qua lớp 8, lớp 9, rồi luyện theo cấu trúc đề tuyển sinh 10 của Sở GD&ĐT TP.HCM và Trường Phổ thông Năng khiếu. Câu tính phải ghi phép tính vào ô nháp rồi tự điền đáp số.</p>
    <div class="row" style="margin-top:10px;flex-wrap:wrap">${MATH_TR.map(t=>`<button class="btn sm ${t.id===tr.id?'pri':''}" data-tr="${t.id}">${t.ic} ${t.name}</button>`).join('')}</div></div>
-   ${mathPlanHTML(tr,p)}
+   ${mathRoadHTML(p)}${mathPlanHTML(tr,p)}
    <div class="card"><div class="row between"><h3 style="margin:0">${tr.ic} ${tr.name} <span class="small muted">(${all} câu)</span></h3></div>
    <div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="btn pri" data-all="20">Luyện trộn cả chặng (20 câu)</button><button class="btn" data-ex="tr">📝 Kiểm tra chặng (20 câu, 45 phút)</button>
    ${tr.id==='ms'?'<button class="btn acc" data-mx="so">🏫 Đề mô phỏng Sở (14 câu, 120 phút)</button>':''}

@@ -18,7 +18,8 @@ function mathDayDeck(d,de){ const seed=buoiSeed(d.id,de);
   if(d.parts>1){ const sz=Math.ceil(pool.length/d.parts); pool=pool.slice(d.part*sz,(d.part+1)*sz); } // chia cố định theo thứ tự dạng con, 2 ngày không trùng bài
   return withSeed(seed,()=>shuffle(pool.slice()).slice(0,d.n).map(prep)).sort((a,b)=>a.lv-b.lv); } // phiếu xếp từ dễ đến khó
 function mathDayDone(d,ok,n){ const p=curP(); if(!p) return; p.mplan=p.mplan||{}; const old=p.mplan[d.id];
-  if(!old||ok/n>=old.ok/old.n) p.mplan[d.id]={ok,n,at:Date.now()}; save(); }
+  if(!old||ok/n>=old.ok/old.n) p.mplan[d.id]={ok,n,at:Date.now()};
+  if(ok/n>=MATH_PASS){ p.mlog=p.mlog||{}; p.mlog[mKey(Date.now())]=1; toast('🔥 Đạt '+ok+'/'+n+' · đã mở ngày tiếp theo'); } else toast('Đạt '+ok+'/'+n+', cần từ '+Math.ceil(n*MATH_PASS)+' câu đúng để mở ngày sau. Làm lại nhé!'); save(); }
 function mathDayStart(d){ const p=curP(); const de=mathDayDe(p,d); const deck=mathDayDeck(d,de);
   if(d.kind==='test'){ mathExam(deck,45); ES.onDone=(ok,n)=>mathDayDone(d,ok,n); }
   else { mathPrac(deck,()=>mathDayDeck(d,de)); PS.onDone=(ok,n)=>mathDayDone(d,ok,n); } }
@@ -44,10 +45,10 @@ ${body}${withSol?`<div class="pb"></div><h2>🔑 Đáp án và lời giải</h2>
 }
 function mathPlanHTML(tr,p){
   const days=mathPlan(tr); const st=id=>p&&p.mplan&&p.mplan[id];
-  const today=days.find(d=>!st(d.id))||days[days.length-1];
-  const chip=d=>{ const s=st(d.id); return s?`<span class="chip">✅ ${s.ok}/${s.n}</span>`:(d===today?'<span class="chip" style="background:var(--acc,#f59f00);color:#fff">Hôm nay</span>':'<span class="small muted">chưa làm</span>'); };
-  const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}">${d.kind==='test'?'📝 Làm bài kiểm tra':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
-  const done=days.filter(d=>st(d.id)).length;
+  const today=days.find(d=>!mPassed(p,d))||days[days.length-1];
+  const chip=d=>{ const s=st(d.id); return s?`<span class="chip">${s.ok/s.n>=MATH_PASS?'✅':'❌'} ${s.ok}/${s.n}</span>`:(d===today?'<span class="chip" style="background:var(--acc,#f59f00);color:#fff">Hôm nay</span>':'<span class="small muted">chưa làm</span>'); };
+  const btns=(d,big)=>`<button class="btn ${big?'pri':'sm'}" data-dgo="${d.id}" ${p&&!mUnlocked(p,days,days.indexOf(d))?'disabled title="Cần đạt ngày trước từ 70%"':''}>${p&&!mUnlocked(p,days,days.indexOf(d))?'🔒 ':''}${d.kind==='test'?'📝 Làm bài kiểm tra':'▶ Làm '+d.n+' bài'}</button><button class="btn ${big?'':'sm'}" data-dws="${d.id}">📄 In phiếu</button><button class="btn ${big?'':'sm'}" data-dkey="${d.id}">🔑 In kèm đáp án</button><button class="btn ${big?'':'sm'} ghost" data-dwd="${d.id}">⬇ Word</button><button class="btn ${big?'':'sm'} ghost" data-dnew="${d.id}">🔄 Đề khác</button>`;
+  const done=days.filter(d=>mPassed(p,d)).length;
   return `<div class="card"><div class="row between"><h3 style="margin:0">🗓️ Lộ trình mỗi ngày · ${tr.name}</h3><span class="small muted">${done}/${days.length} ngày đã làm</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${done/days.length*100}%"></i></div>
    <div class="box" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:8px 0"><b>Ngày ${today.no}: ${esc(today.title)}</b> <span class="small muted">· ${today.n} bài${today.kind==='test'?', 45 phút':''} · đề số ${mathDayDe(p,today)}</span>
@@ -64,4 +65,38 @@ function mathPlanBind(v,tr){
   $$('[data-dkey]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dkey); wsPrint(mathWsHTML(d,mathDayDe(p,d),true),name(d)); });
   $$('[data-dwd]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dwd); wsSave(mathWsHTML(d,mathDayDe(p,d),true),name(d),true); });
   $$('[data-dnew]',v).forEach(b=>b.onclick=()=>{ const d=find(b.dataset.dnew); if(!p){ toast('Hãy tạo hồ sơ để đổi đề'); return; } p.mde=p.mde||{}; p.mde[d.id]=mathDayDe(p,d)+1; save(); toast('Ngày '+d.no+': đã đổi sang đề số '+p.mde[d.id]); viewMath(v); });
+}
+
+// ===================== KỶ LUẬT: LỘ TRÌNH TĂNG TỐC + LUẬT MỞ BÀI + CHUỖI NGÀY =====================
+// Hạn chót từng chặng (bé đang lớp 7, thi vào 10 tháng 6/2029): Toán 7 làm sớm, lớp 8 học trước,
+// xong chương trình lớp 9 trong hè lớp 8, cả năm lớp 9 luyện đề Sở và PTNK.
+const MATH_ROAD=[
+  {tr:'m7',name:'Toán 7 · HK2 (học sớm)',from:'2027-01-01',to:'2027-02-28'},
+  {tr:'m8',name:'Lớp 8 (học trước)',from:'2027-03-01',to:'2027-12-31'},
+  {tr:'m9',name:'Lớp 9 (xong trong hè lớp 8)',from:'2028-01-01',to:'2028-08-31'},
+  {tr:'ms',name:'Luyện đề Sở TP.HCM',from:'2028-09-01',to:'2029-05-31'},
+  {tr:'mp',name:'Luyện đề PTNK',from:'2028-09-01',to:'2029-05-20'}];
+const MATH_PASS=0.7, MATH_CUTOFF={h:21,m:30};
+function mDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function mKey(t){ const d=new Date(t); if(d.getHours()*60+d.getMinutes()>MATH_CUTOFF.h*60+MATH_CUTOFF.m) d.setDate(d.getDate()+1); // quá giờ chốt tính sang ngày sau
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function mPassed(p,d){ const s=p&&p.mplan&&p.mplan[d.id]; return !!s&&s.ok/s.n>=MATH_PASS; }
+function mUnlocked(p,days,i){ return i===0||mPassed(p,days[i-1]); }
+function mStreak(p){ const log=(p&&p.mlog)||{}; let n=0, rest={}; const d=new Date(); if(!log[mKey(d)]) d.setDate(d.getDate()-1);
+  for(let i=0;i<400;i++){ const k=mKey(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)); const wk=Math.floor((d-new Date(2026,0,5))/6048e5);
+    if(log[k]) n++; else if(!rest[wk]&&n>0){ rest[wk]=1; } else break; d.setDate(d.getDate()-1); } return n; }
+function mathRoadHTML(p){
+  const now=new Date(); const ph=MATH_ROAD.find(r=>now<=mDate(r.to)&&now>=mDate(r.from))||MATH_ROAD.find(r=>now<mDate(r.from))||MATH_ROAD[MATH_ROAD.length-1];
+  const tr=MATH_TR.find(t=>t.id===ph.tr); const days=mathPlan(tr); const done=days.filter(d=>mPassed(p,d)).length;
+  const span=Math.max(1,mDate(ph.to)-mDate(ph.from)); const el=Math.min(1,Math.max(0,(now-mDate(ph.from))/span));
+  const want=Math.min(days.length,Math.ceil(days.length*el)); const diff=done-want;
+  const pace=diff>=0?`<span class="chip" style="background:#d3f9d8">✅ Đúng tiến độ${diff>0?' (vượt '+diff+' ngày)':''}</span>`:`<span class="chip" style="background:#ffe3e3">⚠️ Chậm ${-diff} ngày học</span>`;
+  const st=mStreak(p);
+  return `<div class="card"><div class="row between" style="flex-wrap:wrap"><h3 style="margin:0">🎯 Kế hoạch tăng tốc đến tuyển sinh 10</h3><span class="chip">🔥 Chuỗi ${st} ngày</span></div>
+   <p class="small" style="margin:6px 0">Đang ở chặng <b>${esc(ph.name)}</b>, hạn chót ${mDate(ph.to).toLocaleDateString('vi-VN')}: đã đạt ${done}/${days.length} ngày, theo lịch cần ${want}. ${p?pace:'<span class="small muted">Tạo hồ sơ để theo dõi tiến độ.</span>'}</p>
+   <details><summary class="small" style="cursor:pointer">Lịch các chặng và luật kỷ luật</summary>
+   <table class="small" style="width:100%;margin-top:6px">${MATH_ROAD.map(r=>`<tr${r===ph?' style="font-weight:bold"':''}><td>${esc(r.name)}</td><td>${mDate(r.from).toLocaleDateString('vi-VN')} → ${mDate(r.to).toLocaleDateString('vi-VN')}</td></tr>`).join('')}</table>
+   <ul class="small" style="margin:6px 0 0 18px"><li>Mỗi ngày làm 1 phiếu 20 bài trong lộ trình, phải đạt từ ${MATH_PASS*100}% trở lên mới mở ngày tiếp theo. Chưa đạt thì làm lại (bấm 🔄 Đề khác để lấy đề mới).</li>
+   <li>Đạt phiếu trước ${MATH_CUTOFF.h}:${String(MATH_CUTOFF.m).padStart(2,'0')} thì được tính chuỗi ngày hôm đó; quá giờ chốt tính sang ngày hôm sau.</li>
+   <li>Bỏ một ngày là mất chuỗi; mỗi tuần được tha 1 ngày nghỉ.</li><li>Câu tính bắt buộc ghi phép tính, bỏ trống nháp không được chấm.</li></ul></details></div>`;
 }
